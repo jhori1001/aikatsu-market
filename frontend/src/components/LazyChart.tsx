@@ -20,7 +20,7 @@ const PriceChart = dynamic(
  * まで作ることになり、スマホでは目に見えて重くなる。少し手前から用意して、
  * 指が届く頃には描き終わっているようにする。
  */
-export function LazyChart({ points, dense = false }: { points: ChartPoint[]; dense?: boolean }) {
+export function LazyChart({ points, dense = false, label }: { points: ChartPoint[]; dense?: boolean; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -63,7 +63,7 @@ export function LazyChart({ points, dense = false }: { points: ChartPoint[]; den
   return (
     <div ref={ref}>
       {visible ? (
-        <PriceChart points={points} showLegend={false} dense={dense} />
+        <PriceChart points={points} showLegend={false} dense={dense} label={label} />
       ) : (
         // 高さを先に取っておく。あとから差し込んでも周りがずれない
         <div className="chart-box" />

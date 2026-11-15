@@ -73,21 +73,28 @@ function recentPriced(
   return gap <= STALE_DAYS ? last : null;
 }
 
+const isoDay = (value: string | Date) => new Date(value).toISOString().slice(0, 10);
+
+/**
+ * 前日比・7日間・30日間。最新の日の販売中の平均と、ちょうど daysAgo 日前の販売中の平均を比べる
+ * （カドソバの pricesAtOffset と同じ。2026-11-15）。
+ * どちらかの日に平均が出ていなければ出さない（—）。以前は「その日以前で最後に平均が出た日」まで
+ * さかのぼっていて、オーロラペガサス（パラレル）で 11/3 との差が「前日比・7日間 +2,540円」と出ていた
+ * （11/4〜14 は出品が3件未満で平均無し）。古い数字との比較は誤解のもと。
+ */
 function changeSince(
   priced: { date: string; price: number }[],
   daysAgo: number,
+  latestDate: string | Date | null,
 ): { amount: number | null; ratio: number | null } {
-  if (priced.length === 0) return { amount: null, ratio: null };
-  const latest = priced[priced.length - 1];
-  const target = new Date(latest.date);
+  if (priced.length === 0 || !latestDate) return { amount: null, ratio: null };
+  const latestKey = isoDay(latestDate);
+  const latest = priced.find((p) => isoDay(p.date) === latestKey);
+  if (!latest) return { amount: null, ratio: null };
+  const target = new Date(latestKey);
   target.setUTCDate(target.getUTCDate() - daysAgo);
-  let past: { date: string; price: number } | null = null;
-  for (let i = priced.length - 2; i >= 0; i--) {
-    if (new Date(priced[i].date) <= target) {
-      past = priced[i];
-      break;
-    }
-  }
+  const targetKey = target.toISOString().slice(0, 10);
+  const past = priced.find((p) => isoDay(p.date) === targetKey);
   if (!past) return { amount: null, ratio: null };
   const amount = latest.price - past.price;
   const ratio = past.price !== 0 ? (amount / past.price) * 100 : null;
@@ -104,13 +111,19 @@ export async function getRealSummary(cardPk: number): Promise<RealSummary> {
     asOf: shown?.date ?? null,
     stale: shown !== null && shown.date !== latest?.date,
     askingCount: latest?.askingCount ?? 0,
-    change1: changeSince(priced, 1),
-    change7: changeSince(priced, 7),
-    change30: changeSince(priced, 30),
+    change1: changeSince(priced, 1, latest?.date ?? null),
+    change7: changeSince(priced, 7, latest?.date ?? null),
+    change30: changeSince(priced, 30, latest?.date ?? null),
   };
 }
 
-export type TrackedCardData = { summary: RealSummary; series: { date: string; price: number }[] };
+export type TrackedCardData = {
+  summary: RealSummary;
+  /** 販売中の平均の推移（グラフの主役） */
+  series: { date: string; price: number }[];
+  /** 売れた価格の平均の推移。販売中の平均が線にならない（出品が3件未満の日が続いた）ときのグラフに使う */
+  soldSeries: { date: string; price: number }[];
+};
 
 /** ホームのランキング用。対象カードぶんの要約とグラフ用データをまとめて1回で引く（N+1回避）。 */
 export async function getTrackedData(cardPks: number[]): Promise<Map<number, TrackedCardData>> {
@@ -120,8 +133,9 @@ export async function getTrackedData(cardPks: number[]): Promise<Map<number, Tra
     date: string;
     average_asking_price: number | null;
     asking_count: number;
+    average_price: number | null;
   }>(
-    `select card_pk, date, average_asking_price, asking_count
+    `select card_pk, date, average_asking_price, asking_count, average_price
        from daily_prices
       where card_pk = any($1::bigint[]) and condition_grade = 'all'
       order by card_pk, date`,
@@ -143,14 +157,17 @@ export async function getTrackedData(cardPks: number[]): Promise<Map<number, Tra
     const shown = recentPriced(priced, latest.date);
     result.set(cardPk, {
       series: priced,
+      soldSeries: list
+        .filter((r) => r.average_price !== null)
+        .map((r) => ({ date: r.date, price: r.average_price as number })),
       summary: {
         current: shown?.price ?? null,
         asOf: shown?.date ?? null,
         stale: shown !== null && shown.date !== latest.date,
         askingCount: latest.asking_count,
-        change1: changeSince(priced, 1),
-        change7: changeSince(priced, 7),
-        change30: changeSince(priced, 30),
+        change1: changeSince(priced, 1, latest.date),
+        change7: changeSince(priced, 7, latest.date),
+        change30: changeSince(priced, 30, latest.date),
       },
     });
   }
@@ -254,9 +271,9 @@ export async function getGradeData(cardPk: number, days = 365): Promise<Record<G
       basis: shown ? "asking" : sold !== null ? "sold" : null,
       askingCount: latest?.asking_count ?? 0,
       soldCount: latest?.sample_count ?? 0,
-      change1: changeSince(priced, 1),
-      change7: changeSince(priced, 7),
-      change30: changeSince(priced, 30),
+      change1: changeSince(priced, 1, latest?.date ?? null),
+      change7: changeSince(priced, 7, latest?.date ?? null),
+      change30: changeSince(priced, 30, latest?.date ?? null),
     };
   }
   return out;

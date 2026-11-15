@@ -53,7 +53,13 @@ export function BigTile({
   const useShop = (summary === null || summary.current === null) && shop !== null;
   // 7日ぶんを固定で見せる（カドソバのホームと同じ）。細かく見たい人は詳細ページへ
   const cutoff = miniCutoff();
-  const miniPoints = (data?.series ?? []).filter((p) => dayKey(p.date) >= cutoff);
+  const askingPoints = (data?.series ?? []).filter((p) => dayKey(p.date) >= cutoff);
+  const soldPoints = (data?.soldSeries ?? []).filter((p) => dayKey(p.date) >= cutoff);
+  // 販売中の平均が線にならない（7日のうち平均が出た日が1日以下）ときは、線が引ける売れた価格の平均を出す
+  // （カドソバの PriceChart と同じ「引ける線のうち先頭の1本」。2026-11-15、オーロラペガサスのグラフが
+  // 丸1つしか出ていなかった件。出品が3件未満の日は販売中の平均が出ない）
+  const bySold = askingPoints.length < 2 && soldPoints.length >= 2;
+  const miniPoints = bySold ? soldPoints : askingPoints;
 
   return (
     <Link href={`/cards/${encodeURIComponent(card.official_code)}`} className="big-tile">
@@ -120,7 +126,7 @@ export function BigTile({
             </div>
           )
         ) : miniPoints.length > 0 ? (
-          <LazyChart points={miniPoints} dense={dense} />
+          <LazyChart points={miniPoints} dense={dense} label={bySold ? "売れた価格の平均" : undefined} />
         ) : (
           <div className="chart-box chart-empty">
             <span>記録がたまるとグラフが出ます</span>

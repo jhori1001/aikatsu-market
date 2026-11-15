@@ -97,8 +97,11 @@ export function PriceChart({
   accent = DEFAULT_ACCENT,
   showLegend = true,
   dense = false,
+  label = LABEL,
 }: {
   points: ChartPoint[];
+  /** 線の名前（既定は販売中の平均。売れた価格の線を出すときに変える） */
+  label?: string;
   accent?: string;
   /** 金額の吹き出しを出すか。ホームのタイルのように小さい枠では出さない */
   showLegend?: boolean;
@@ -177,7 +180,7 @@ export function PriceChart({
               />
             ) : null}
             <Area
-              name={LABEL}
+              name={label}
               type="linear"
               dataKey="price"
               stroke={accent}
@@ -199,7 +202,7 @@ export function PriceChart({
       </div>
 
       {/* 凡例を出さない小さいグラフでは、何の線なのかを一言だけ添える */}
-      {!showLegend ? <div className="chart-caption">{LABEL}</div> : null}
+      {!showLegend ? <div className="chart-caption">{label}</div> : null}
     </div>
   );
 }
