@@ -2791,6 +2791,26 @@ th.num {
   margin-right: 4px;
 }
 
+/* 値段は必ず1段に収める（2026-11-15、ユーザー指摘「某カードショップ 180／円 が2段になってる」）。
+   幅が足りないときは店名のほうを「…」で切り、金額は切らない・折り返さない */
+.card-price {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.card-price .card-price-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-price-num {
+  flex: none;
+}
+
 /* ショップ参考価格のグラフ（詳細ページ）は、金額と横並びの「店で見る」
    ボタンぶん幅を取られて実測で幅223px前後しかなく、.detail-hero .chart-box
    の高さ(210px/270px)をそのまま使うと縦長〜正方形になって見えていた

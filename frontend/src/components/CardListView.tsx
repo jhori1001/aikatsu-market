@@ -45,14 +45,14 @@ function CardTile({ row }: { row: ListRow }) {
         {price !== null ? (
           <div className="card-price">
             <span className="card-price-label">フリマ</span>
-            {yen(price)}
+            <span className="card-price-num">{yen(price)}</span>
           </div>
         ) : shop ? (
           // フリマの相場が無いカードだけ。相場ではなく店の定価なので、控えめに店名を添える
           // （カドソバと同じ）
           <div className="card-price shop">
             <span className="card-price-label">{shop.shop}</span>
-            {yen(shop.price)}
+            <span className="card-price-num">{yen(shop.price)}</span>
           </div>
         ) : (
           <div className="card-price none">データ無</div>
