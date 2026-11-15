@@ -6,6 +6,11 @@ name: DB調査
 
 on:
   workflow_dispatch:
+    inputs:
+      code:
+        description: "日ごとの相場と出品を見るカード（official_code、例: E1-32_ER_p1。空なら出さない）"
+        required: false
+        default: ""
 
 jobs:
   inspect:
@@ -216,4 +221,36 @@ jobs:
               for i, r in enumerate(rows, 1):
                   ch = f"{(r.price - r.week_ago) / r.week_ago * 100:+.1f}%" if r.week_ago else "-"
                   print(f"RANK|{i}|{r.official_code}|{r.name}|{r.idol_name}|{'P' if r.is_parallel else ''}|{r.code_suffix}|{r.price}|{r.date}|{ch}")
+          PY
+
+      # 1枚のカードの日ごとの相場（すべて・美品・傷あり）と、採用した出品（2026-11-15、
+      # オーロラペガサスのグラフが1点しか出ない件の調査で足した）
+      - name: カード1枚の日ごとの相場と出品
+        if: ${{ inputs.code != '' }}
+        continue-on-error: true
+        env:
+          CODE: ${{ inputs.code }}
+        run: |
+          python - <<'PY'
+          import os
+          from sqlalchemy import create_engine, text
+          from app.config import settings
+          code = os.environ["CODE"]
+          eng = create_engine(settings.database_url)
+          with eng.connect() as cx:
+              card = cx.execute(text("select id, name, is_parallel from cards where official_code = :c"), {"c": code}).first()
+              print("CARD", code, card)
+              if card:
+                  print("DAILY date grade asking_avg asking_n sold_avg sold_n")
+                  for r in cx.execute(text("""
+                      select date, condition_grade, average_asking_price, asking_count, average_price, sample_count
+                        from daily_prices where card_pk = :p order by date, condition_grade"""), {"p": card.id}):
+                      print("DAILY", r.date, r.condition_grade, r.average_asking_price, r.asking_count, r.average_price, r.sample_count)
+                  print("LIST status adopted price grade first_seen last_seen sold_at title")
+                  for r in cx.execute(text("""
+                      select listing_status, is_adopted, price, condition_grade, first_seen_at, last_seen_at, sold_at, left(title, 50) as title
+                        from sale_listings where card_pk = :p order by first_seen_at"""), {"p": card.id}):
+                      print("LIST", r.listing_status, r.is_adopted, r.price, r.condition_grade,
+                            r.first_seen_at and r.first_seen_at.strftime("%m-%d"), r.last_seen_at and r.last_seen_at.strftime("%m-%d"),
+                            r.sold_at and r.sold_at.strftime("%m-%d"), r.title)
           PY
