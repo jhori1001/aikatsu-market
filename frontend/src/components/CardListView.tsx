@@ -168,7 +168,12 @@ function useMatched(rows: ListRow[], params: Params) {
       if (parallel && !card.is_parallel) return false;
       return true;
     });
-    return sortRows(filtered, sort);
+    const sorted = sortRows(filtered, sort);
+    // 値上がり順は上がったカードだけ、値下がり順は下がったカードだけを出す（順位が付かないカードは出さない。
+    // 2026-11-15、ユーザー指示「値上がり順と値下がり順で順位がついてないやつは表示しなくていいよ」）
+    if (sort === "change_desc") return sorted.filter((r) => r.change7 !== null && r.change7 > 0);
+    if (sort === "change_asc") return sorted.filter((r) => r.change7 !== null && r.change7 < 0);
+    return sorted;
   }, [rows, q, series, rarity, idol, parallel, sort]);
   return { matched, parallel, page, sort };
 }
