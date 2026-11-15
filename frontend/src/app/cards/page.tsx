@@ -46,6 +46,7 @@ export default async function CardsPage() {
     price: prices.get(card.id) ?? null,
     shop: shops.get(card.id)?.normal ?? null,
     change7: tracked.get(card.id)?.summary.change7.ratio ?? null,
+    change7Amount: tracked.get(card.id)?.summary.change7.amount ?? null,
   }));
   const idolOptions = idolList.map((i) => i.idol_name);
 

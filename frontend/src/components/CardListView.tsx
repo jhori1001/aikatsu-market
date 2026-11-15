@@ -28,17 +28,33 @@ export type ListRow = {
   shop: ShopPrice | null;
   /** 7日間の変化率（値上がり・値下がり順用。出せなければ null） */
   change7: number | null;
+  /** 7日間の変化の金額（値上がり・値下がり順のタイルに出す） */
+  change7Amount: number | null;
 };
 
 function cardHref(card: Card) {
   return `/cards/${encodeURIComponent(card.official_code)}`;
 }
 
-function CardTile({ row }: { row: ListRow }) {
+/**
+ * rank: 値上がり順・値下がり順・価格が高い順のときの順位（ホームのランキングと同じ番号バッジを絵の左上に出す）。
+ * showChange: 値上がり・値下がり順のとき、7日でいくら動いたかを出す（2026-11-15、ユーザー指示
+ * 「値上がり順、値下がり順も順位つけて。どれだけ下がったかの表示も欲しい」）
+ */
+function CardTile({ row, rank, showChange }: { row: ListRow; rank?: number; showChange?: boolean }) {
   const { card, price, shop } = row;
+  const ratio = row.change7;
+  const amount = row.change7Amount;
   return (
     <Link href={cardHref(card)} className="card-tile">
-      <CardArt card={card} />
+      {rank ? (
+        <div className="card-tile-art">
+          <CardArt card={card} showChip={false} />
+          <span className={`rank-tile-no ${rank <= 3 ? `medal-${rank}` : ""}`}>{rank}</span>
+        </div>
+      ) : (
+        <CardArt card={card} />
+      )}
       <div className="card-meta">
         <div className="card-name">{card.name ?? "（名称未入力）"}</div>
         <div className="card-sub">{card.idol_name ?? card.official_code}</div>
@@ -57,6 +73,26 @@ function CardTile({ row }: { row: ListRow }) {
         ) : (
           <div className="card-price none">データ無</div>
         )}
+        {showChange ? (
+          ratio !== null && amount !== null && ratio !== 0 ? (
+            <div className={`card-change ${ratio > 0 ? "diff-up" : "diff-down"}`}>
+              <span className="card-change-label">7日</span>
+              <span className="card-change-amount">
+                {amount > 0 ? "+" : "−"}
+                {yen(Math.abs(amount))}
+              </span>
+              <span className="card-change-ratio">
+                ({ratio > 0 ? "+" : "−"}
+                {Math.abs(ratio).toFixed(1)}%)
+              </span>
+            </div>
+          ) : (
+            <div className="card-change none">
+              <span className="card-change-label">7日</span>
+              <span>—</span>
+            </div>
+          )
+        ) : null}
       </div>
     </Link>
   );
@@ -134,7 +170,7 @@ function useMatched(rows: ListRow[], params: Params) {
     });
     return sortRows(filtered, sort);
   }, [rows, q, series, rarity, idol, parallel, sort]);
-  return { matched, parallel, page };
+  return { matched, parallel, page, sort };
 }
 
 /** 一覧の題（絞り込み欄の上に出す。?parallel=1 のときは「パラレル版のカード」）。 */
@@ -161,7 +197,18 @@ export function CardListView({
   /** 無いとき（作り置きのページそのもの）は条件なし・1ページ目 */
   params?: Params;
 }) {
-  const { matched, page } = useMatched(rows, params);
+  const { matched, page, sort } = useMatched(rows, params);
+  // 順位は、その並びに意味がある（値上がり順なら上がったもの、値下がり順なら下がったもの、
+  // 高い順なら値段があるもの）カードだけに振る。並びの外のカードには振らない
+  const rankable = (r: ListRow) =>
+    sort === "change_desc"
+      ? r.change7 !== null && r.change7 > 0
+      : sort === "change_asc"
+        ? r.change7 !== null && r.change7 < 0
+        : sort === "price_desc"
+          ? (r.price ?? r.shop?.price ?? null) !== null
+          : false;
+  const showChange = sort === "change_desc" || sort === "change_asc";
   const total = matched.length;
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
   const items = matched.slice((page - 1) * PER_PAGE, page * PER_PAGE);
@@ -182,9 +229,17 @@ export function CardListView({
         </div>
       ) : (
         <div className="card-grid">
-          {items.map((row) => (
-            <CardTile key={row.card.id} row={row} />
-          ))}
+          {items.map((row, i) => {
+            const no = (page - 1) * PER_PAGE + i + 1;
+            return (
+              <CardTile
+                key={row.card.id}
+                row={row}
+                rank={rankable(row) ? no : undefined}
+                showChange={showChange}
+              />
+            );
+          })}
         </div>
       )}
 
