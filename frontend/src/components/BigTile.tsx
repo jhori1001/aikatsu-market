@@ -5,6 +5,7 @@ import type { Card } from "@/lib/cards";
 import { displayCode } from "@/lib/cardFormat";
 import type { TrackedCardData } from "@/lib/realPrice";
 import type { ShopPrice, ShopPricePoint } from "@/lib/shopPrice";
+import { SHOP_SHORT_LABEL } from "@/lib/shopLabel";
 import { CardArt } from "@/components/CardThumb";
 import { LazyChart } from "@/components/LazyChart";
 import { LazyShopChart } from "@/components/LazyShopChart";
@@ -81,7 +82,7 @@ export function BigTile({
           </div>
 
           <div className="panel big-tile-panel">
-            <div className="stat-label">{useShop ? shop!.shop : "販売中の平均"}</div>
+            <div className="stat-label">{useShop ? SHOP_SHORT_LABEL : "販売中の平均"}</div>
             <div className={`price-hero ${useShop || summary?.current != null ? "" : "no-data"}`}>
               {useShop ? yen(shop!.price) : summary?.current != null ? yen(summary.current) : "データ無"}
             </div>
@@ -119,7 +120,7 @@ export function BigTile({
       <div className="big-tile-chart panel">
         {useShop ? (
           shopPoints.length > 0 ? (
-            <LazyShopChart points={shopPoints} shopLabel={shop!.shop} dense={dense} />
+            <LazyShopChart points={shopPoints} shopLabel={SHOP_SHORT_LABEL} dense={dense} />
           ) : (
             <div className="chart-box chart-empty">
               <span>記録がたまるとグラフが出ます</span>

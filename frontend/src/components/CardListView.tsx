@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import type { Card } from "@/lib/cards";
 import type { ShopPrice } from "@/lib/shopPrice";
+import { SHOP_SHORT_LABEL } from "@/lib/shopLabel";
 import { yen } from "@/lib/format";
 import { CardArt } from "@/components/CardThumb";
 import { useUrlParams } from "@/lib/useUrlParams";
@@ -67,7 +68,7 @@ function CardTile({ row, rank, showChange }: { row: ListRow; rank?: number; show
           // フリマの相場が無いカードだけ。相場ではなく店の定価なので、控えめに店名を添える
           // （カドソバと同じ）
           <div className="card-price shop">
-            <span className="card-price-label">{shop.shop}</span>
+            <span className="card-price-label">{SHOP_SHORT_LABEL}</span>
             <span className="card-price-num">{yen(shop.price)}</span>
           </div>
         ) : (
