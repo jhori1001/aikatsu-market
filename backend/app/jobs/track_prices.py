@@ -215,6 +215,9 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False) -> dict:
                 Card.code_suffix.in_(TARGET_SUFFIXES),
                 # パラレル版は別カードとして図鑑に載せるが、フリマの相場は通常版だけ追う
                 Card.is_parallel.is_(False),
+                # 名前がまだ無いカード（新しい弾が自動で入った直後）は検索できないので待つ。
+                # 番号で検索しても別のカードばかり拾うため（2026-11-15）
+                Card.name.is_not(None),
             )
             if codes:
                 stmt = stmt.where(Card.official_code.in_(codes))

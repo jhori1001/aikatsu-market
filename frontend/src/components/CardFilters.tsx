@@ -17,7 +17,9 @@ const SORTS: SortOption[] = [
 const SERIES_LABEL: Record<string, string> = { E1: "1弾", EP: "プロモ" };
 
 function seriesLabel(code: string): string {
-  return SERIES_LABEL[code] ?? code;
+  // 新しい弾（E2, E3 …）が自動で入っても「2弾」と出す（2026-11-15）
+  const m = /^E(\d+)$/.exec(code);
+  return SERIES_LABEL[code] ?? (m ? `${Number(m[1])}弾` : code);
 }
 
 type Chip = { key: "series" | "rarity" | "idol"; value: string; label: string };

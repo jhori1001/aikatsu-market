@@ -33,6 +33,11 @@ on:
         required: false
         default: ""
 
+# 新しい弾のカードが入ったらお知らせの issue を立てるため
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   track:
     runs-on: ubuntu-latest
@@ -46,6 +51,7 @@ jobs:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       TZ: Asia/Tokyo
       PYTHONIOENCODING: utf-8
+      CRAWLER_USER_AGENT: ${{ secrets.CRAWLER_UA }}
 
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +66,44 @@ jobs:
 
       - name: マイグレーション（sale_listings / daily_prices）
         run: python -m alembic upgrade head
+
+      # 公式のカードリストに新しいカード（2弾など）が出ていたら取り込む（2026-11-15、ユーザー指示
+      # 「新しく更新されたら自動でくみとるようにしといてね」）。公式へは3回ほど読みに行くだけで、
+      # 画像は新しいカードの分しか取らないので、ふだんは十数秒で終わる。
+      # 名前は公式のHTMLに無いので、新しいカードは名前が入るまで相場の記録には加わらない（お知らせの issue を立てる）。
+      - name: 公式から新しいカードを取り込む
+        id: crawl
+        if: ${{ format('{0}', inputs.dry_run) != 'true' && !inputs.code }}
+        continue-on-error: true
+        env:
+          NEW_CARDS_FILE: ${{ runner.temp }}/new_cards.txt
+        run: |
+          python -m app.jobs.crawl
+          if [ -s "$NEW_CARDS_FILE" ]; then
+            echo "count=$(wc -l < "$NEW_CARDS_FILE")" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 新しいカードのお知らせ（issue）
+        if: ${{ !cancelled() && steps.crawl.outputs.count != '' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_CARDS_FILE: ${{ runner.temp }}/new_cards.txt
+        run: |
+          {
+            echo "公式のカードリストに新しいカードが ${{ steps.crawl.outputs.count }} 枚出ていたので、図鑑に取り込みました（画像も保存済み）。"
+            echo ""
+            echo "公式のページにはカード名・アイドル名が無いので、**名前が入るまで相場の記録には加わりません**。"
+            echo "Claude に「新しいカードの名前を読み取って」と頼むと、card-sheets で画像を見て data/card_master_add.csv に足し、import-card-master で取り込みます。"
+            echo "新しい弾なら、某カードショップの参考価格（fetch_shop_prices）の一覧ページも足す必要があります。"
+            echo ""
+            echo '```'
+            cat "$NEW_CARDS_FILE"
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "新しいカードが ${{ steps.crawl.outputs.count }} 枚入りました（$(date +%Y-%m-%d)）" \
+            --body-file "$RUNNER_TEMP/body.md"
 
       - name: 相場を記録する
         run: |

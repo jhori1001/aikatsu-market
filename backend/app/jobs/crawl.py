@@ -24,6 +24,7 @@ import argparse
 import datetime as dt
 import hashlib
 import logging
+import os
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
@@ -148,6 +149,7 @@ def run(*, skip_images: bool = False, dry_run: bool = False) -> dict:
         "requests": 0,
     }
 
+    created_codes: list[str] = []
     with batch_run(JOB_NAME) as ctx:
         with AikatsuCollector() as collector:
             with ctx.step(f"{JOB_NAME}.collect", target_url=collector.BASE_URL):
@@ -201,6 +203,7 @@ def run(*, skip_images: bool = False, dry_run: bool = False) -> dict:
                             card.idol_name = base.idol_name
                         db.add(card)
                         stats["created"] += 1
+                        created_codes.append(collected.official_code)
                         logger.info("新しいカード: %s", collected.official_code)
                     else:
                         changed = _apply_auto_fields(card, collected)
@@ -306,6 +309,11 @@ def run(*, skip_images: bool = False, dry_run: bool = False) -> dict:
 
         ctx.stats = stats
 
+    # 新しく作ったカードの番号を書き出す（毎日のワークフローが、これを見てお知らせの issue を立てる。2026-11-15）
+    out = os.environ.get("NEW_CARDS_FILE")
+    if out and created_codes:
+        with open(out, "w", encoding="utf-8") as fp:
+            fp.write("\n".join(created_codes) + "\n")
     return stats
 
 
