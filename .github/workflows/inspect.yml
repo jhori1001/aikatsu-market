@@ -186,3 +186,34 @@ jobs:
                   mark = "" if not cnt or cnt.most_common(1)[0][0] == idol else "  ←違う？"
                   print(f"  {code:<14} {idol or '-':<10} {top}{mark}")
           PY
+
+      - name: 価格ランキング トップ15（動画用。サイトと同じく7日以内の販売中の平均・すべて）
+        run: |
+          python - <<'PY'
+          from sqlalchemy import create_engine, text
+          from app.config import settings
+          eng = create_engine(settings.database_url)
+          with eng.connect() as cx:
+              rows = cx.execute(text("""
+                  with latest as (select max(date) d from daily_prices),
+                  cur as (
+                    select distinct on (card_pk) card_pk, date, average_asking_price as price
+                      from daily_prices, latest
+                     where condition_grade = 'all' and average_asking_price is not null and date >= latest.d - 7
+                     order by card_pk, date desc
+                  ),
+                  wk as (
+                    select distinct on (card_pk) card_pk, average_asking_price as price
+                      from daily_prices, latest
+                     where condition_grade = 'all' and average_asking_price is not null and date <= latest.d - 7
+                     order by card_pk, date desc
+                  )
+                  select c.official_code, c.name, c.idol_name, c.is_parallel, c.code_suffix, cur.price, cur.date, wk.price as week_ago
+                    from cur join cards c on c.id = cur.card_pk left join wk on wk.card_pk = cur.card_pk
+                   where c.is_active
+                   order by cur.price desc limit 15
+              """)).all()
+              for i, r in enumerate(rows, 1):
+                  ch = f"{(r.price - r.week_ago) / r.week_ago * 100:+.1f}%" if r.week_ago else "-"
+                  print(f"RANK|{i}|{r.official_code}|{r.name}|{r.idol_name}|{'P' if r.is_parallel else ''}|{r.code_suffix}|{r.price}|{r.date}|{ch}")
+          PY
