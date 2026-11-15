@@ -3,7 +3,7 @@
 // 間は詰めるが、早口にはしない（話速 1.12、文と文のあいだ 0.2秒）。
 // 画面はユーザーが撮ったサイトの写真・録画（2026-11-05、public/shots/、リポジトリには入れない）。「実売」とは書かない。
 
-export type Line = { at: number; text: string; file: string; top?: boolean };
+export type Line = { at: number; text: string; file: string; top?: boolean; noSub?: boolean };
 
 // TikTok 版: 「上がってる？下がってる？」で掴んで、グラフ（サイトの画面の写真）→ 画面の録画 → 検索
 export const LINES_TT: Line[] = [
@@ -32,6 +32,23 @@ export const LINES_GM: Line[] = [
   { at: 6.95, text: "高すぎる値段で、買わなくてすむよ。", file: "narr-gm-4.wav", top: true },
   { at: 9.5, text: "ほしいカードは、マイリストにハート！", file: "narr-gm-5.wav" },
   { at: 11.85, text: "カドソバ アイカツで、検索してね！", file: "narr-gm-6.wav" },
+];
+
+// 相場ランキング トップ10（2026-11-15、ユーザー指示「トップ10のランキング動画を作成したい」）。
+// 2026-11-15 時点のパラレル（ER・PR）の販売中の平均（inspect の RANK）。順位・名前・価格は画面に大きく出すので字幕は出さない
+export const LINES_RK: Line[] = [
+  { at: 0.3, text: "アイカツ！アンコール、パラレル相場ランキング！", file: "narr-rk-1.wav", noSub: true },
+  { at: 3.67, text: "10位！天の川コズミックカチューシャ、6500円！", file: "narr-rk-2.wav", noSub: true },
+  { at: 7.63, text: "9位！天の川コズミックブーツ、6610円！", file: "narr-rk-3.wav", noSub: true },
+  { at: 11.46, text: "8位！天の川コズミックワンショルダー、6770円！", file: "narr-rk-4.wav", noSub: true },
+  { at: 15.78, text: "7位！リルリボンストーリー、8830円！", file: "narr-rk-5.wav", noSub: true },
+  { at: 18.91, text: "6位！オーロラペガサス、9060円！", file: "narr-rk-6.wav", noSub: true },
+  { at: 22.03, text: "5位！オーロラキス ドレープスカート、1万1430円！", file: "narr-rk-7.wav", noSub: true },
+  { at: 26.56, text: "4位！オーロラキス バレエシューズ、1万1920円！", file: "narr-rk-8.wav", noSub: true },
+  { at: 31.3, text: "第3位は、オーロラキス キャミソール！1万5580円！", file: "narr-rk-9.wav", noSub: true },
+  { at: 36.39, text: "第2位は、オーロラキス リボン！1万6370円！", file: "narr-rk-10.wav", noSub: true },
+  { at: 41.33, text: "そして第1位は……オデットスワン！4万9430円！", file: "narr-rk-11.wav", noSub: true },
+  { at: 45.9, text: "値動きは、カドソバ アイカツで検索してね！", file: "narr-rk-12.wav" },
 ];
 
 export const CREDIT = "VOICEVOX:春日部つむぎ";

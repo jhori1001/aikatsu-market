@@ -46,7 +46,25 @@ SCRIPT = {
         "値上がりしてるカードも、毎日更新でわかるよ。",
         "カドソバ アイカツで、検索！",
     ]),
+    # 相場ランキング トップ10（2026-11-15時点の販売中の平均。声: 春日部つむぎ）
+    "rk": (8, [
+        "アイカツ！アンコール、パラレル相場ランキング！",
+        "10位！天の川コズミックカチューシャ、6500円！",
+        "9位！天の川コズミックブーツ、6610円！",
+        "8位！天の川コズミックワンショルダー、6770円！",
+        "7位！リルリボンストーリー、8830円！",
+        "6位！オーロラペガサス、9060円！",
+        "5位！オーロラキス ドレープスカート、1万1430円！",
+        "4位！オーロラキス バレエシューズ、1万1920円！",
+        "第3位は、オーロラキス キャミソール！1万5580円！",
+        "第2位は、オーロラキス リボン！1万6370円！",
+        "そして第1位は……オデットスワン！4万9430円！",
+        "値動きは、カドソバ アイカツで検索してね！",
+    ]),
 }
+ONLY = os.environ.get("ONLY")
+if ONLY:
+    SCRIPT = {k: v for k, v in SCRIPT.items() if k in ONLY.split(",")}
 
 ort = Onnxruntime.load_once(filename=os.path.join(VV, "voicevox_onnxruntime-linux-x64-1.17.3", "lib", "libvoicevox_onnxruntime.so.1.17.3"))
 syn = Synthesizer(ort, OpenJtalk(os.path.join(VV, "open_jtalk_dic_utf_8-1.11")))
@@ -58,7 +76,7 @@ lengths = {}
 for ver, (style, lines) in SCRIPT.items():
     for i, text in enumerate(lines, 1):
         q = syn.create_audio_query(text, style)
-        q.speed_scale = 1.12   # テンポよく、でも早すぎない
+        q.speed_scale = 1.18 if ver == "rk" else 1.12   # テンポよく、でも早すぎない（ランキングは本数が多いので少しだけ速く）
         q.intonation_scale = 1.25  # かわいく、抑揚を少し大きく
         q.pitch_scale = 0.02
         q.pre_phoneme_length = 0.05

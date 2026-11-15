@@ -124,6 +124,7 @@ export const Narration: React.FC<{ lines: Line[]; bottom?: number }> = ({ lines,
   const op = interpolate(local, [0, 6], [0, 1], { extrapolateRight: "clamp" });
   // サイトの画面を大きく映している場面は、画面の下側（グラフ）を隠さないよう字幕を上に出す
   const top = cur?.top ?? false;
+  // noSub: 画面に同じ文字が大きく出ている場面（ランキングの順位・カード名・価格）は字幕を出さない
   return (
     <>
       {narration.available
@@ -133,7 +134,7 @@ export const Narration: React.FC<{ lines: Line[]; bottom?: number }> = ({ lines,
             </Sequence>
           ))
         : null}
-      {cur ? (
+      {cur && !cur.noSub ? (
         <AbsoluteFill style={{ justifyContent: top ? "flex-start" : "flex-end", alignItems: "center", paddingBottom: top ? 0 : bottom, paddingTop: top ? 150 : 0 }}>
           <div
             style={{
