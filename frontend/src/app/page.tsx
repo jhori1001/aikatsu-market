@@ -252,7 +252,9 @@ export default async function HomePage() {
             <h2 className="section-head-title">
               総合ランキング <small>販売中の平均の高い順</small>
             </h2>
-            <Link href="/cards?sort=price_desc" className="section-more">
+            {/* 押した先はグラフ付きのランキング（/ranking）。カドソバの総合ランキングと同じ（2026-11-15、ユーザー指示）。
+                一覧（/cards）に飛ばすと絵と値段だけになってグラフが消えてしまう */}
+            <Link href="/ranking" className="section-more">
               すべて見る
             </Link>
           </div>
@@ -288,7 +290,7 @@ export default async function HomePage() {
               </Link>
             ))}
             {/* 6行目は続きへの入口。5枚で止まると、ここで終わりだと思われる */}
-            <Link href="/cards?sort=price_desc" className="rank-row-item rank-row-more">
+            <Link href="/ranking" className="rank-row-item rank-row-more">
               すべて見る
               <span aria-hidden="true">→</span>
             </Link>
