@@ -233,11 +233,15 @@ export const SCROLL = {
   parallel: { from: 240, to: 1300 },
 };
 
-export const CmPromo: React.FC = () => {
+/**
+ * bgm=false: BGM を抜いた版（インスタのリールで、アプリの中の曲を重ねる用。2026-11-15、ユーザー指示
+ * 「このBGMで作って欲しい」。インスタの曲は取り込めない・権利があるので、投稿するときにアプリで付けてもらう）
+ */
+export const CmPromo: React.FC<{ bgm?: boolean }> = ({ bgm = true }) => {
   const s = (i: number) => span(i);
   return (
     <AbsoluteFill style={{ backgroundColor: "#fff0f7" }}>
-      <Bgm file="bgm-pv.wav" />
+      {bgm ? <Bgm file="bgm-pv.wav" /> : null}
       <Sequence from={s(0).from} durationInFrames={s(0).len}>
         <Hook len={s(0).len} />
       </Sequence>

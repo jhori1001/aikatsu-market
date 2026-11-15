@@ -16,5 +16,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="CmRanking" component={CmRanking} durationInFrames={RANKING_FRAMES} fps={30} width={1080} height={1920} />
     {/* プロモーションPV（32秒） */}
     <Composition id="CmPromo" component={CmPromo} durationInFrames={PROMO_FRAMES} fps={30} width={1080} height={1920} />
+    {/* インスタ用: BGM なし（アプリの中の曲を重ねる） */}
+    <Composition id="CmPromoNoBgm" component={CmPromo} durationInFrames={PROMO_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ bgm: false }} />
   </>
 );
