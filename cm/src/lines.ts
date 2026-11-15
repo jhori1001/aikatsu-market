@@ -51,4 +51,16 @@ export const LINES_RK: Line[] = [
   { at: 45.9, text: "値動きは、カドソバ アイカツで検索してね！", file: "narr-rk-12.wav" },
 ];
 
+// プロモーションPV（2026-11-15、ユーザー指示「アイカツのプロモーションPV作成して」）。サイトの画面（スマホの枠）を大きく見せるので字幕は上
+export const LINES_PV: Line[] = [
+  { at: 0.3, text: "アイカツ！アンコールのカード相場、ここでまるわかり！", file: "narr-pv-1.wav", noSub: true },
+  { at: 4.1, text: "毎日更新！フリマの販売中の平均が、すぐわかる！", file: "narr-pv-2.wav", top: true },
+  { at: 8.7, text: "価格ランキングは、グラフつきで値動きもチェック！", file: "narr-pv-3.wav", top: true },
+  { at: 12.8, text: "値上がり・値下がりも、順位でひと目でわかるよ。", file: "narr-pv-4.wav", top: true },
+  { at: 17.1, text: "カードを開けば、美品・傷ありの相場も見られる！", file: "narr-pv-5.wav", top: true },
+  { at: 21.6, text: "パラレルも、ぜんぶそろってる！", file: "narr-pv-6.wav", top: true },
+  { at: 24.8, text: "ほしいカードは、マイリストにハート！", file: "narr-pv-7.wav", top: true },
+  { at: 28.2, text: "カドソバ アイカツで、検索してね！", file: "narr-pv-8.wav" },
+];
+
 export const CREDIT = "VOICEVOX:春日部つむぎ";

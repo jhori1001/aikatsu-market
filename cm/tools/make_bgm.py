@@ -1,6 +1,6 @@
 """CM用のBGMを一から作る（サンプル音源を使わないので権利の心配がない）。
 
-    python tools/make_bgm.py   → public/audio/bgm-a.wav, bgm-b.wav（各15秒）, bgm-rank.wav（50秒）。44.1kHz ステレオ
+    python tools/make_bgm.py   → public/audio/bgm-a.wav, bgm-b.wav（各15秒）, bgm-rank.wav（50秒）, bgm-pv.wav（32秒）。44.1kHz ステレオ
 
 A: キラキラ・明るい（128BPM、C→G→Am→F、ベルとプラック、4つ打ち）
 B: ポップで弾む（120BPM、F→G→Em→Am、シンセのコード刻み、スキップするビート）
@@ -176,4 +176,12 @@ if __name__ == "__main__":
         mel_r += [(s + rep * 16, l, n) for s, l, n in phrase]
     mel_r += [(96, 4, 84)]
     save("public/audio/bgm-rank.wav", render(128, [C, G, A, F], mel_r, "a", 3))
+    # プロモーションPV（32秒、2026-11-15）。B と同じ曲調を長さだけ延ばす
+    DUR = 32.0
+    N = int(SR * DUR)
+    mel_p = []
+    for rep in range(4):
+        mel_p += [(s + rep * 16, l, n) for s, l, n in phrase_b]
+    mel_p += [(64, 2, 84)]
+    save("public/audio/bgm-pv.wav", render(120, [F, G, E, A], mel_p, "b", 4))
     print("ok")
