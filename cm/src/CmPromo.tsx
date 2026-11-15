@@ -23,11 +23,11 @@ export const PROMO_FRAMES = 960;
 
 // 写真の大きさ（px。page-shot は 390px 幅 × 2倍で撮る）。撮り直したらここも直す
 export const SHOTS: Record<string, { file: string; h: number }> = {
-  home: { file: "pv-home.jpg", h: 7200 },
+  home: { file: "pv-home.jpg", h: 6898 },
   ranking: { file: "pv-ranking.jpg", h: 7200 },
-  change: { file: "pv-change.jpg", h: 7200 },
-  detail: { file: "pv-detail.jpg", h: 7200 },
-  parallel: { file: "pv-parallel.jpg", h: 7200 },
+  change: { file: "pv-change.jpg", h: 4248 },
+  detail: { file: "pv-detail.jpg", h: 4870 },
+  parallel: { file: "pv-parallel.jpg", h: 3460 },
 };
 
 const SHOT_W = 780;
@@ -226,11 +226,11 @@ const span = (i: number) => ({ from: CUT[i], len: CUT[i + 1] - CUT[i] + 3 });
 
 // スクロールの位置（写真の px）。撮った写真を見て決める
 export const SCROLL = {
-  home: { from: 0, to: 2600 },
-  ranking: { from: 120, to: 2300 },
-  change: { from: 300, to: 1500 },
-  detail: { from: 0, to: 1300 },
-  parallel: { from: 200, to: 1300 },
+  home: { from: 0, to: 2350 },
+  ranking: { from: 150, to: 2450 },
+  change: { from: 480, to: 1750 },
+  detail: { from: 0, to: 1000 },
+  parallel: { from: 240, to: 1300 },
 };
 
 export const CmPromo: React.FC = () => {
@@ -266,8 +266,9 @@ export const CmPromo: React.FC = () => {
       </Sequence>
       <Sequence from={s(4).from} durationInFrames={s(4).len}>
         <PhoneScene len={s(4).len} bg={["#fff0f7", "#efe7ff"]}>
-          <ScrollPhone shot="detail" {...SCROLL.detail} at0={14} at1={s(4).len - 10}>
-            <Callout at={34} style={{ right: -70, top: 700 }}>
+          {/* 先に「美品・傷あり・すべて」のタブを見せてから、グラフまで下ろす */}
+          <ScrollPhone shot="detail" {...SCROLL.detail} at0={58} at1={s(4).len - 8}>
+            <Callout at={16} style={{ right: -60, top: 330 }}>
               美品・傷あり ✓
             </Callout>
           </ScrollPhone>
