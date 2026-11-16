@@ -206,7 +206,7 @@ export default async function HomePage() {
         <section className="rank-section">
           <div className="section-head accent-pink">
             <h2 className="section-head-title">
-              アクセサリー（横向きカード）ランキング <small>販売中の平均の高い順</small>
+              アクセサリーランキング <small>横向きカード・高い順</small>
             </h2>
             <Link href={`/ranking?by=category&c=${encodeURIComponent("アクセサリー")}`} className="section-more">
               すべて見る
