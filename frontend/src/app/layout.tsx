@@ -16,6 +16,8 @@ const DESCRIPTION =
 const TITLE = `${SITE.game} カード相場・価格推移｜${SITE.name}`;
 
 export const metadata: Metadata = {
+  // AdSense の審査でサイトの持ち主を確かめるための印（コードと二重。どちらか片方で足りる）
+  other: SITE.adsenseClientId ? { "google-adsense-account": SITE.adsenseClientId } : undefined,
   metadataBase: new URL(SITE.url),
   title: { default: TITLE, template: `%s` },
   description: DESCRIPTION,
@@ -67,6 +69,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               `}
             </Script>
           </>
+        ) : null}
+        {/* Google AdSense（2026-11-16）。IDが無いうちは何も読み込まない。広告の枠は審査に通ってから置く */}
+        {SITE.adsenseClientId ? (
+          <Script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClientId}`}
+            crossOrigin="anonymous"
+            strategy="afterInteractive"
+          />
         ) : null}
         <script
           type="application/ld+json"

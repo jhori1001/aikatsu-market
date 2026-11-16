@@ -41,6 +41,12 @@ export const SITE = {
    * ページのパスが /aikatsu で始まるもので分けて見る。2026-11-05、ユーザー指示「アナリティクスで見たい」）
    */
   gaMeasurementId: "G-45NPMSKM91",
+  /**
+   * Google AdSense のサイト運営者ID（ca-pub- で始まるもの）。空なら AdSense のコードは読み込まない。
+   * kadosoba.com（カドソバ・アイカツ共通）で審査を受ける（2026-11-16、ユーザー指示「googleadsense登録しよう」）。
+   * ads.txt はドメインの一番上（カドソバの public/ads.txt）に置く
+   */
+  adsenseClientId: "ca-pub-9769231178612950",
   /** データの取得元。運営者情報・プライバシーポリシーで参照する */
   sources: [
     { name: "アイカツ！アンコール公式カードリスト", what: "カード画像" },
