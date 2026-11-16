@@ -68,7 +68,8 @@ function timeOf(item: RealListing): number {
   return Number.isNaN(t) ? 0 : t;
 }
 
-export function RealSalesTable({ items }: { items: RealListing[] }) {
+/** mercariUrl: 行の「メルカリ」ボタンの行き先（そのカード名のメルカリ検索。無ければボタンを出さない） */
+export function RealSalesTable({ items, mercariUrl }: { items: RealListing[]; mercariUrl?: string }) {
   const [status, setStatus] = useState("all");
   const [grade, setGrade] = useState("all");
   const [sort, setSort] = useState("date");
@@ -194,15 +195,28 @@ export function RealSalesTable({ items }: { items: RealListing[] }) {
                     </a>
                   </td>
                   <td className="col-link">
-                    <a
-                      className="see-btn"
-                      href={item.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${item.title} をYahoo!フリマで見る`}
-                    >
-                      フリマで見る
-                    </a>
+                    <div className="see-pair">
+                      <a
+                        className="see-btn"
+                        href={item.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${item.title} をYahoo!フリマで見る`}
+                      >
+                        フリマ
+                      </a>
+                      {mercariUrl ? (
+                        <a
+                          className="see-btn mercari"
+                          href={mercariUrl}
+                          target="_blank"
+                          rel="sponsored nofollow noreferrer"
+                          aria-label="このカードをメルカリで探す"
+                        >
+                          メルカリ
+                        </a>
+                      ) : null}
+                    </div>
                   </td>
                 </tr>
               ))}

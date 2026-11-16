@@ -244,7 +244,7 @@ export default async function CardDetailPage({
           {listings.length === 0 ? (
             <div className="empty">この カードの出品はまだ見つかっていません。</div>
           ) : (
-            <RealSalesTable items={listings} />
+            <RealSalesTable items={listings} mercariUrl={mercariSearchUrl(keyword, SITE.mercariAffiliateId)} />
           )}
         </>
       ) : null}
