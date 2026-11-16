@@ -7,6 +7,7 @@
 // 入れない」と同じ考え方）。
 
 import { query } from "@/lib/db";
+import { CHANGE_PERIODS, type Change, type ChangePeriod } from "@/lib/periods";
 
 export type RealPricePoint = { date: string; price: number | null; askingCount: number };
 
@@ -117,8 +118,11 @@ export async function getRealSummary(cardPk: number): Promise<RealSummary> {
   };
 }
 
+
 export type TrackedCardData = {
   summary: RealSummary;
+  /** 期間ごとの変化（ちょうど N 日前の販売中の平均と比べる。無ければ null） */
+  changeBy: Record<ChangePeriod, Change>;
   /** 販売中の平均の推移（グラフの主役） */
   series: { date: string; price: number }[];
   /** 売れた価格の平均の推移。販売中の平均が線にならない（出品が3件未満の日が続いた）ときのグラフに使う */
@@ -156,6 +160,9 @@ export async function getTrackedData(cardPks: number[]): Promise<Map<number, Tra
     const latest = list.at(-1)!;
     const shown = recentPriced(priced, latest.date);
     result.set(cardPk, {
+      changeBy: Object.fromEntries(
+        CHANGE_PERIODS.map((d) => [d, changeSince(priced, d, latest.date)]),
+      ) as Record<ChangePeriod, Change>,
       series: priced,
       soldSeries: list
         .filter((r) => r.average_price !== null)

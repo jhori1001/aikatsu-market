@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import type { Card } from "@/lib/cards";
 import type { ShopPrice } from "@/lib/shopPrice";
+import { CHANGE_PERIODS, type Change, type ChangePeriod } from "@/lib/periods";
 import { SHOP_SHORT_LABEL } from "@/lib/shopLabel";
 import { yen } from "@/lib/format";
 import { CardArt } from "@/components/CardThumb";
@@ -27,10 +28,8 @@ export type ListRow = {
   price: number | null;
   /** ショップ参考価格（フリマの相場が無いカードに出す） */
   shop: ShopPrice | null;
-  /** 7日間の変化率（値上がり・値下がり順用。出せなければ null） */
-  change7: number | null;
-  /** 7日間の変化の金額（値上がり・値下がり順のタイルに出す） */
-  change7Amount: number | null;
+  /** 期間ごとの変化（値上がり・値下がり順用。フリマの相場が無いカードは null） */
+  changes: Record<ChangePeriod, Change> | null;
 };
 
 function cardHref(card: Card) {
@@ -42,10 +41,11 @@ function cardHref(card: Card) {
  * showChange: 値上がり・値下がり順のとき、7日でいくら動いたかを出す（2026-11-15、ユーザー指示
  * 「値上がり順、値下がり順も順位つけて。どれだけ下がったかの表示も欲しい」）
  */
-function CardTile({ row, rank, showChange }: { row: ListRow; rank?: number; showChange?: boolean }) {
+function CardTile({ row, rank, period }: { row: ListRow; rank?: number; period?: ChangePeriod }) {
+  const showChange = period !== undefined;
   const { card, price, shop } = row;
-  const ratio = row.change7;
-  const amount = row.change7Amount;
+  const ratio = period ? (row.changes?.[period].ratio ?? null) : null;
+  const amount = period ? (row.changes?.[period].amount ?? null) : null;
   return (
     <Link href={cardHref(card)} className="card-tile">
       {rank ? (
@@ -77,7 +77,7 @@ function CardTile({ row, rank, showChange }: { row: ListRow; rank?: number; show
         {showChange ? (
           ratio !== null && amount !== null && ratio !== 0 ? (
             <div className={`card-change ${ratio > 0 ? "diff-up" : "diff-down"}`}>
-              <span className="card-change-label">7日</span>
+              <span className="card-change-label">{period}日</span>
               <span className="card-change-amount">
                 {amount > 0 ? "+" : "−"}
                 {yen(Math.abs(amount))}
@@ -89,7 +89,7 @@ function CardTile({ row, rank, showChange }: { row: ListRow; rank?: number; show
             </div>
           ) : (
             <div className="card-change none">
-              <span className="card-change-label">7日</span>
+              <span className="card-change-label">{period}日</span>
               <span>—</span>
             </div>
           )
@@ -101,7 +101,15 @@ function CardTile({ row, rank, showChange }: { row: ListRow; rank?: number; show
 
 const SORTS = new Set(["code", "price_desc", "price_asc", "change_desc", "change_asc"]);
 
-function sortRows(rows: ListRow[], sort: string): ListRow[] {
+/** 期間の指定（?d=）。知らない値なら7日 */
+function pickPeriod(value: string): ChangePeriod {
+  const n = Number(value);
+  return (CHANGE_PERIODS as readonly number[]).includes(n) ? (n as ChangePeriod) : 7;
+}
+
+const ratioOf = (r: ListRow, d: ChangePeriod) => r.changes?.[d].ratio ?? null;
+
+function sortRows(rows: ListRow[], sort: string, d: ChangePeriod): ListRow[] {
   // 並びの土台は番号順（rows はサーバーで番号順に並べて渡している）
   const list = [...rows];
   // 値上がり・値下がり順（ホームの「値上がり」「値下がり」の続き）。
@@ -109,8 +117,8 @@ function sortRows(rows: ListRow[], sort: string): ListRow[] {
   if (sort === "change_desc" || sort === "change_asc") {
     const dir = sort === "change_desc" ? -1 : 1;
     list.sort((a, b) => {
-      const ra = a.change7;
-      const rb = b.change7;
+      const ra = ratioOf(a, d);
+      const rb = ratioOf(b, d);
       if (ra === null) return rb === null ? 0 : 1;
       if (rb === null) return -1;
       return dir * (ra - rb);
@@ -156,6 +164,7 @@ function useMatched(rows: ListRow[], params: Params) {
   const parallel = get("parallel") === "1";
   const sort = SORTS.has(get("sort")) ? get("sort") : "code";
   const page = Math.max(1, Number(get("page")) || 1);
+  const period = pickPeriod(get("d"));
 
   const matched = useMemo(() => {
     const filtered = rows.filter(({ card }) => {
@@ -176,14 +185,14 @@ function useMatched(rows: ListRow[], params: Params) {
       if (parallel && !card.is_parallel) return false;
       return true;
     });
-    const sorted = sortRows(filtered, sort);
+    const sorted = sortRows(filtered, sort, period);
     // 値上がり順は上がったカードだけ、値下がり順は下がったカードだけを出す（順位が付かないカードは出さない。
     // 2026-11-15、ユーザー指示「値上がり順と値下がり順で順位がついてないやつは表示しなくていいよ」）
-    if (sort === "change_desc") return sorted.filter((r) => r.change7 !== null && r.change7 > 0);
-    if (sort === "change_asc") return sorted.filter((r) => r.change7 !== null && r.change7 < 0);
+    if (sort === "change_desc") return sorted.filter((r) => (ratioOf(r, period) ?? 0) > 0);
+    if (sort === "change_asc") return sorted.filter((r) => (ratioOf(r, period) ?? 0) < 0);
     return sorted;
-  }, [rows, q, series, rarity, idol, category, ctype, brand, parallel, sort]);
-  return { matched, parallel, page, sort };
+  }, [rows, q, series, rarity, idol, category, ctype, brand, parallel, sort, period]);
+  return { matched, parallel, page, sort, period };
 }
 
 /** 一覧の題（絞り込み欄の上に出す。?parallel=1 のときは「パラレル版のカード」）。 */
@@ -210,18 +219,22 @@ export function CardListView({
   /** 無いとき（作り置きのページそのもの）は条件なし・1ページ目 */
   params?: Params;
 }) {
-  const { matched, page, sort } = useMatched(rows, params);
+  const { matched, page, sort, period } = useMatched(rows, params);
   // 順位は、その並びに意味がある（値上がり順なら上がったもの、値下がり順なら下がったもの、
   // 高い順なら値段があるもの）カードだけに振る。並びの外のカードには振らない
   const rankable = (r: ListRow) =>
-    sort === "change_desc"
-      ? r.change7 !== null && r.change7 > 0
-      : sort === "change_asc"
-        ? r.change7 !== null && r.change7 < 0
-        : sort === "price_desc"
+    sort === "change_desc" || sort === "change_asc"
+      ? true
+      : sort === "price_desc"
           ? (r.price ?? r.shop?.price ?? null) !== null
           : false;
   const showChange = sort === "change_desc" || sort === "change_asc";
+  function periodHref(d: ChangePeriod) {
+    const next = new URLSearchParams(params ? params.toString() : "");
+    next.set("d", String(d));
+    next.delete("page");
+    return `/cards?${next.toString()}`;
+  }
   const total = matched.length;
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
   const items = matched.slice((page - 1) * PER_PAGE, page * PER_PAGE);
@@ -234,11 +247,36 @@ export function CardListView({
 
   return (
     <>
+      {/* 値上がり順・値下がり順の期間（2026-11-16、ユーザー指示「1日・7日・30日・60日・90日に分けて」） */}
+      {showChange ? (
+        <nav className="period-tabs" aria-label="期間">
+          {CHANGE_PERIODS.map((d) => (
+            <Link
+              key={d}
+              href={periodHref(d)}
+              className={`period-tab ${d === period ? "current" : ""}`}
+              aria-current={d === period ? "page" : undefined}
+            >
+              {d}日
+            </Link>
+          ))}
+        </nav>
+      ) : null}
       {items.length === 0 ? (
         <div className="empty">
-          条件に合うカードがありません。
-          <br />
-          「すべて」を押すと絞り込みを解除できます。
+          {showChange ? (
+            <>
+              この期間で{sort === "change_desc" ? "上がった" : "下がった"}カードはありません。
+              <br />
+              相場の記録が{period}日分たまると出てきます。
+            </>
+          ) : (
+            <>
+              条件に合うカードがありません。
+              <br />
+              「すべて」を押すと絞り込みを解除できます。
+            </>
+          )}
         </div>
       ) : (
         <div className="card-grid">
@@ -249,7 +287,7 @@ export function CardListView({
                 key={row.card.id}
                 row={row}
                 rank={rankable(row) ? no : undefined}
-                showChange={showChange}
+                period={showChange ? period : undefined}
               />
             );
           })}

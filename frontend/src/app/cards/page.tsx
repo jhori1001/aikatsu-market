@@ -38,7 +38,7 @@ export default async function CardsPage() {
     getLatestPrices(),
     getLatestShopPrices(),
   ]);
-  // 値上がり・値下がり順用の7日間の変化率。フリマの相場があるカード全部ぶんを渡しておく
+  // 値上がり・値下がり順用の期間ごと（1・7・30・60・90日）の変化。フリマの相場があるカード全部ぶんを渡しておく
   const tracked = await getTrackedData(
     cards.filter((c) => (prices.get(c.id) ?? null) !== null).map((c) => c.id),
   );
@@ -46,8 +46,7 @@ export default async function CardsPage() {
     card,
     price: prices.get(card.id) ?? null,
     shop: shops.get(card.id)?.normal ?? null,
-    change7: tracked.get(card.id)?.summary.change7.ratio ?? null,
-    change7Amount: tracked.get(card.id)?.summary.change7.amount ?? null,
+    changes: tracked.get(card.id)?.changeBy ?? null,
   }));
   const idolOptions = idolList.map((i) => i.idol_name);
   const categoryOptions = orderedOptions(cards.map((c) => c.category), CATEGORY_ORDER);
