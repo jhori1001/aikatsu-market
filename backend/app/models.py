@@ -74,6 +74,11 @@ class Card(Base):
     rarity: Mapped[str | None] = mapped_column(String(16))
     is_parallel: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
+    # 公式のカードリストの絞り込みと同じ分類（0006）。絞り込んだ結果に出てくるかで決める（crawl）
+    category: Mapped[str | None] = mapped_column(String(32))  # トップス／ボトムス／シューズ／トップス&ボトムス／フルコーデ／アクセサリー
+    coord_type: Mapped[str | None] = mapped_column(String(16))  # キュート／クール／セクシー／ポップ
+    brand: Mapped[str | None] = mapped_column(String(64))
+
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     first_seen_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

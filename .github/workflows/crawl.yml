@@ -14,6 +14,10 @@ on:
         description: "画像は取らない（カード情報だけ）"
         required: false
         default: "false"
+      refresh_attributes:
+        description: "カテゴリ・タイプ・ブランドを全部読み直す（ふだんは分類が無いカードがあるときだけ読む）"
+        required: false
+        default: "false"
 
 jobs:
   crawl:
@@ -40,6 +44,9 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
 
+      - name: マイグレーション（0006 カテゴリ・タイプ・ブランド）
+        run: python -m alembic upgrade head
+
       - name: 取り込む
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
@@ -49,6 +56,9 @@ jobs:
           fi
           if [ "${{ inputs.skip_images }}" = "true" ]; then
             ARGS="$ARGS --skip-images"
+          fi
+          if [ "${{ inputs.refresh_attributes }}" = "true" ]; then
+            ARGS="$ARGS --refresh-attributes"
           fi
           python -m app.jobs.crawl $ARGS
 

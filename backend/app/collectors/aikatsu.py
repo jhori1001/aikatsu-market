@@ -201,6 +201,44 @@ class AikatsuCollector:
 
         return list(cards.values())
 
+    # ------------------------------------------------------------------ 分類（カテゴリ・タイプ・ブランド）
+
+    # 公式の絞り込みの名前 → cards の列（0006）
+    ATTRIBUTE_FIELDS = {"category": "category", "type": "coord_type", "brand": "brand"}
+
+    def collect_attributes(self, *, series_values: list[str] | None = None) -> dict[str, dict[str, str]]:
+        """カードごとのカテゴリ・タイプ・ブランドを集める（official_code → {列: 値}）。
+
+        公式のHTMLにはカードごとの分類が書いていない。絞り込み（category=アクセサリー など）をかけた
+        一覧に出てくるかで決める（2026-11-16 実測: 1弾のアクセサリーで11枚、通常版・パラレル版とも出る）。
+        選択肢は都度HTMLから読む（新しいブランドなどが増えても拾える）。弾 × 選択肢の数だけ読みに行く
+        （1弾・プロモで約32回。PoliteClient が間を空ける）。
+        """
+        soup = self._get({"search": "true"})
+        if series_values is None:
+            series_values = [v for v, _ in self._dropdown_values(soup, "series") if v]
+        out: dict[str, dict[str, str]] = {}
+        for field, column in self.ATTRIBUTE_FIELDS.items():
+            values = [v for v, _ in self._dropdown_values(soup, field) if v]
+            if not values:
+                logger.warning("絞り込み %s の選択肢が読めませんでした", field)
+                continue
+            for series in series_values:
+                for value in values:
+                    try:
+                        page = self._get(
+                            {"search": "true", "series": series, field: value, "display": "3", "sort": "1"}
+                        )
+                    except CrawlError as exc:
+                        logger.warning("分類 %s=%s（series=%s）の取得に失敗: %s", field, value, series, exc)
+                        continue
+                    for entry in self._parse_entries(page):
+                        prev = out.setdefault(entry.official_code, {}).get(column)
+                        if prev and prev != value:
+                            logger.warning("%s の %s が2つに出ました: %s / %s", entry.official_code, column, prev, value)
+                        out[entry.official_code][column] = value
+        return out
+
     def fetch_image(self, url: str):
         """画像本体を取得する（表/裏の画像URL用）。"""
         self.request_count += 1

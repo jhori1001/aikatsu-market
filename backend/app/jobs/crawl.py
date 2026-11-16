@@ -138,7 +138,50 @@ def _report_dry_run(collected_cards: list[CollectedCard], stats: dict) -> None:
         logger.info("  %s", line)
 
 
-def run(*, skip_images: bool = False, dry_run: bool = False) -> dict:
+def _sync_attributes(collector: AikatsuCollector, *, force: bool, dry_run: bool, stats: dict) -> None:
+    """カテゴリ・タイプ・ブランド（0006）を公式の絞り込みから付ける。
+
+    ふだんは、分類がまだ無いカード（新しい弾など）があるときだけ読みに行く（公式へのアクセスを増やさない）。
+    force=True なら全部読み直す。dry_run なら数えるだけ。
+    """
+    with session_scope() as db:
+        missing = db.execute(
+            select(Card.official_code).where(Card.is_active.is_(True), Card.category.is_(None))
+        ).scalars().all()
+    if not force and not missing:
+        return
+    logger.info("分類を公式から読みます（分類が無いカード %d 枚%s）", len(missing), "・全部読み直し" if force else "")
+    before = collector.request_count
+    attrs = collector.collect_attributes()
+    stats["requests"] = collector.request_count
+    stats["attr_requests"] = collector.request_count - before
+    stats["attr_found"] = len(attrs)
+    changed = 0
+    with session_scope() as db:
+        for card in db.execute(select(Card)).scalars().all():
+            values = attrs.get(card.official_code)
+            if not values:
+                continue
+            for column, value in values.items():
+                if getattr(card, column) != value:
+                    changed += 1
+                    if not dry_run:
+                        setattr(card, column, value)
+        if dry_run:
+            db.rollback()
+    stats["attr_changed"] = changed
+    # 分類ごとの枚数（ログで確かめる用）
+    from collections import Counter
+    for column in ("category", "coord_type", "brand"):
+        counts = Counter(v.get(column, "（無し）") for v in attrs.values())
+        logger.info("分類 %s: %s", column, dict(counts.most_common()))
+    still = [c for c in missing if c not in attrs or "category" not in attrs[c]]
+    if still:
+        logger.warning("公式の絞り込みに出てこなかったカード %d 枚: %s", len(still), ", ".join(still[:20]))
+    logger.info("分類: 公式から %d 枚ぶん、変わる値 %d 個%s", len(attrs), changed, "（数えるだけ）" if dry_run else "")
+
+
+def run(*, skip_images: bool = False, dry_run: bool = False, refresh_attributes: bool = False) -> dict:
     now = dt.datetime.now(dt.timezone.utc)
     stats: dict = {
         "fetched": 0,
@@ -174,6 +217,8 @@ def run(*, skip_images: bool = False, dry_run: bool = False) -> dict:
 
             if dry_run:
                 _report_dry_run(collected_cards, stats)
+                if refresh_attributes:
+                    _sync_attributes(collector, force=True, dry_run=True, stats=stats)
                 ctx.stats = stats
                 logger.info("--dry-run のため DB へは書き込みませんでした")
                 return stats
@@ -223,6 +268,12 @@ def run(*, skip_images: bool = False, dry_run: bool = False) -> dict:
                 fetched_count=stats["fetched"],
                 message=f"created={stats['created']} updated={stats['updated']}",
             )
+
+            # ---------------- 分類（カテゴリ・タイプ・ブランド） ----------------
+            try:
+                _sync_attributes(collector, force=refresh_attributes, dry_run=False, stats=stats)
+            except Exception as exc:  # noqa: BLE001 - 分類が取れなくてもカードと画像の取り込みは続ける
+                logger.warning("分類の取り込みに失敗しました: %s", exc)
 
             # ---------------- 画像のダウンロード ----------------
             if not skip_images:
@@ -321,12 +372,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="アイカツ！アンコール公式カードリストを収集します")
     parser.add_argument("--dry-run", action="store_true", help="保存せずに数えるだけ")
     parser.add_argument("--skip-images", action="store_true", help="カード情報だけ（画像は取らない）")
+    parser.add_argument("--refresh-attributes", action="store_true", help="カテゴリ・タイプ・ブランドを全部読み直す")
     args = parser.parse_args()
 
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)-5s [%(name)s] %(message)s"
     )
-    stats = run(skip_images=args.skip_images, dry_run=args.dry_run)
+    stats = run(skip_images=args.skip_images, dry_run=args.dry_run, refresh_attributes=args.refresh_attributes)
     logger.info("結果: %s", stats)
 
 
