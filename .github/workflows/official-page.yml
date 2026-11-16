@@ -1,0 +1,79 @@
+name: 公式サイトのページを読む
+
+# アイカツ！アンコール公式（dcd.aikatsu.com）のページを読み、見える文字・リンク・絞り込みの選択肢をログに出す
+# （2026-11-16、ユーザー指示「公式に載ってる遊び方を学習して」。作業環境からは公式を直接開けないため）。
+# 読むだけ。保存しない。1ページごとに5秒あける。robots.txt は無い（collectors/aikatsu.py の調査メモ）
+
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: "読むページ（dcd.aikatsu.com の後ろ。カンマ区切り）"
+        required: false
+        default: "/encore/,/encore/cardlist/?search=true"
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      CRAWLER_USER_AGENT: ${{ secrets.CRAWLER_UA }}
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: 読む
+        env:
+          PATHS: ${{ inputs.paths }}
+        run: |
+          python - <<'PY'
+          import os, re, time
+          import httpx
+          from bs4 import BeautifulSoup
+          ua = os.environ.get("CRAWLER_USER_AGENT") or "aikatsu-market-reader"
+          paths = [p.strip() for p in os.environ["PATHS"].split(",") if p.strip()]
+          with httpx.Client(headers={"User-Agent": ua}, timeout=30, follow_redirects=True) as c:
+              for i, p in enumerate(paths):
+                  if i:
+                      time.sleep(5)
+                  url = "https://dcd.aikatsu.com" + p
+                  r = c.get(url)
+                  print(f"===== {url} http={r.status_code}")
+                  soup = BeautifulSoup(r.text, "lxml")
+                  title = soup.title.get_text(strip=True) if soup.title else ""
+                  print("TITLE", title)
+                  # 絞り込みの選択肢（隠しinput と同じ区画のボタン群）
+                  for hid in soup.select('input[type="hidden"][name]'):
+                      node = hid
+                      for _ in range(6):
+                          node = node.parent
+                          if node is None:
+                              break
+                          dd = node.select_one(".dropdown")
+                          if dd is not None:
+                              opts = [(b.get("data-value") or "", b.get_text(strip=True)) for b in dd.select("button[data-value]")]
+                              if opts:
+                                  print("FILTER", hid["name"], opts[:40])
+                              break
+                  for s in soup(["script", "style", "noscript"]):
+                      s.decompose()
+                  text = re.sub(r"\n\s*\n+", "\n", soup.get_text("\n", strip=True))
+                  print("TEXT-----")
+                  print(text[:6000])
+                  print("LINKS-----")
+                  seen = set()
+                  for a in soup.select("a[href]"):
+                      h = a["href"]
+                      if h in seen or h.startswith("#") or h.startswith("javascript"):
+                          continue
+                      seen.add(h)
+                      print("LINK", h, "|", a.get_text(" ", strip=True)[:40])
+          PY
