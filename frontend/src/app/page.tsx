@@ -172,7 +172,7 @@ export default async function HomePage() {
         <section className="rank-section">
           <div className="section-head accent-pink">
             <h2 className="section-head-title">
-              総合価格ランキング <small>販売中の平均の高い順</small>
+              コーデ価格ランキング <small>販売中の平均の高い順</small>
             </h2>
             <Link href="/ranking" className="section-more">
               すべて見る
@@ -195,7 +195,7 @@ export default async function HomePage() {
         <section className="rank-section">
           <div className="section-head accent-pink">
             <h2 className="section-head-title">
-              総合価格ランキング <small>販売中の平均の高い順</small>
+              コーデ価格ランキング <small>販売中の平均の高い順</small>
             </h2>
           </div>
           <div className="empty">まだ価格データがありません。記録が溜まると表示されます。</div>
