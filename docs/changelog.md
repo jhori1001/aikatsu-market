@@ -2,6 +2,20 @@
 
 新しいものを上に書く。コードの変更だけでなく、DBに何をしたかも書く。
 
+## 2026-11-16（AIのロボットを断る）
+
+### AIのロボットを断る（カドソバと同じ）
+
+何を:
+- `lib/aiBots.ts` にAIのロボットの名前（ChatGPT・Claude・Perplexity・CCBot・Bytespider・Amazonbot・Meta など約30）をまとめた。
+- `middleware.ts`: 名乗って来たAIのロボットには 403 を返す（robots.txt だけは読める）。
+- Google（Googlebot・Google-Extended）とリンクのカード表示用（Twitterbot など）は止めない。
+なぜ: ユーザー指示「ほかの人がAIで読み込ませたり、悪用するときのセキュリティ」「googleのAIはいい」。
+名前を偽るロボットや、人が画面をコピーしてAIに貼るのは防げない（大手のAIに読ませないための対策）。
+- kadosoba.com/aikatsu から来るものはカドソバ側で先に止まる。アイカツの middleware は、aikatsu-market.vercel.app へ直接来るもの用（新しく作った）。
+- robots.txt はドメインの一番上（カドソバの robots.ts）にしか置けないので、そちらで断っている。
+DB: 変えていない。
+
 ## 2026-11-16（リポジトリを非公開にした）
 
 ### GitHub のリポジトリ（jhori1001/aikatsu-market）を公開から非公開に変えた
