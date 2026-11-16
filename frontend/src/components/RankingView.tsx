@@ -14,13 +14,25 @@ import { useUrlParams } from "@/lib/useUrlParams";
  * アイカツには無いので「パラレル」「通常版」にしている。
  */
 
+/**
+ * 2026-11-16、ユーザーと相談して「案B」に: 上に大きなタブ「総合／カテゴリ別／アイドル別」、
+ * 選ぶと下に細かいボタン（総合はすべて・パラレル・通常版、カテゴリ別はフルコーデ・トップス…、アイドル別はアイドル）。
+ * URL: 総合 /ranking?type=parallel、カテゴリ別 /ranking?by=category&c=フルコーデ、アイドル別 /ranking?by=idol&idol=星宮いちご
+ */
 export const TABS = [
   { key: "all", label: "すべて", href: "/ranking" },
   { key: "parallel", label: "パラレル", href: "/ranking?type=parallel" },
   { key: "normal", label: "通常版", href: "/ranking?type=normal" },
 ] as const;
 
+const GROUPS = [
+  { key: "total", label: "総合" },
+  { key: "category", label: "カテゴリ別" },
+  { key: "idol", label: "アイドル別" },
+] as const;
+
 type TabKey = (typeof TABS)[number]["key"];
+type GroupKey = (typeof GROUPS)[number]["key"];
 
 /** グラフを1枚ずつ描くので、際限なく並べない */
 const MAX = 40;
@@ -37,28 +49,80 @@ function pickType(value: string | null | undefined): TabKey {
   return hit ? hit.key : "all";
 }
 
-export function RankingFromUrl(props: { items: RankedItem[] }) {
+const q = (params: Record<string, string>) => `/ranking?${new URLSearchParams(params).toString()}`;
+
+export function RankingFromUrl(props: { items: RankedItem[]; categories: string[]; idols: string[] }) {
   const params = useUrlParams();
-  return <RankingView {...props} type={params.get("type")} />;
+  return (
+    <RankingView
+      {...props}
+      type={params.get("type")}
+      by={params.get("by")}
+      category={params.get("c")}
+      idol={params.get("idol")}
+    />
+  );
 }
 
-export function RankingView({ items, type }: { items: RankedItem[]; type?: string | null }) {
+export function RankingView({
+  items,
+  categories,
+  idols,
+  type,
+  by,
+  category,
+  idol,
+}: {
+  items: RankedItem[];
+  /** 並べられるカテゴリ（公式の並び順）とアイドル（カードの多い順） */
+  categories: string[];
+  idols: string[];
+  type?: string | null;
+  by?: string | null;
+  category?: string | null;
+  idol?: string | null;
+}) {
+  const group: GroupKey = by === "category" ? "category" : by === "idol" ? "idol" : "total";
   const tab = pickType(type);
+  // 指定が無い・知らない値なら先頭（フルコーデ／いちばんカードの多いアイドル）
+  const cat = category && categories.includes(category) ? category : categories[0];
+  const who = idol && idols.includes(idol) ? idol : idols[0];
+
   const shown = items
-    .filter((r) => tab === "all" || (tab === "parallel" ? r.card.is_parallel : !r.card.is_parallel))
+    .filter((r) => {
+      if (group === "category") return r.card.category === cat;
+      if (group === "idol") return r.card.idol_name === who;
+      return tab === "all" || (tab === "parallel" ? r.card.is_parallel : !r.card.is_parallel);
+    })
     .slice(0, MAX);
+
+  const sub =
+    group === "category"
+      ? categories.map((c) => ({ key: c, label: c, href: q({ by: "category", c }), current: c === cat }))
+      : group === "idol"
+        ? idols.map((n) => ({ key: n, label: n, href: q({ by: "idol", idol: n }), current: n === who }))
+        : TABS.map((t) => ({ key: t.key, label: t.label, href: t.href, current: t.key === tab }));
 
   return (
     <>
-      <nav className="rank-tabs">
-        {TABS.map((t) => (
+      <nav className="rank-tabs rank-groups">
+        {GROUPS.map((g) => (
           <Link
-            key={t.key}
-            href={t.href}
-            className={`rank-tab ${t.key === tab ? "current" : ""}`}
-            aria-current={t.key === tab ? "page" : undefined}
+            key={g.key}
+            href={g.key === "total" ? "/ranking" : q({ by: g.key })}
+            className={`rank-tab ${g.key === group ? "current" : ""}`}
+            aria-current={g.key === group ? "page" : undefined}
           >
-            {t.label}
+            {g.label}
+          </Link>
+        ))}
+      </nav>
+
+      {/* 細かいボタン。カテゴリ・アイドルは数が多いので横にスクロール */}
+      <nav className="chip-scroll rank-subtabs" aria-label="ランキングの絞り込み">
+        {sub.map((s) => (
+          <Link key={s.key} href={s.href} className={`chip ${s.current ? "active" : ""}`}>
+            {s.label}
           </Link>
         ))}
       </nav>

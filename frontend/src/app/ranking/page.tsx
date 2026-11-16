@@ -5,6 +5,7 @@ import { getTrackedData } from "@/lib/realPrice";
 import { getLatestShopPrices, getShopMiniHistories } from "@/lib/shopPrice";
 import { SITE } from "@/lib/site";
 import { RankingFromUrl, RankingView, type RankedItem } from "@/components/RankingView";
+import { CATEGORY_ORDER, orderedOptions } from "@/lib/cardAttributes";
 
 // 毎日の更新のあとに1回だけ作り、あとは作り置きを出す（日輪と同じ F2）。
 // タブ（?type=）の切り替えはブラウザ側（RankingView）で行う。
@@ -16,9 +17,6 @@ export const revalidate = false;
  * ホームの「価格ランキング」の「すべて見る」を押した先。ホームと同じ、
  * カードの絵・相場・グラフが1枚に収まったタイルを高い順に並べる。
  */
-
-/** タブごとに最大40枚。タブで重なるので、その和だけ推移を引く */
-const MAX = 40;
 
 export const metadata: Metadata = {
   title: `カードランキング｜${SITE.game}の相場・価格推移｜${SITE.name}`,
@@ -47,13 +45,9 @@ export default async function RankingPage() {
     .filter((r): r is NonNullable<typeof r> => r !== null)
     .sort((a, b) => b.price - a.price);
 
-  const picked = [
-    ...ranked.slice(0, MAX),
-    ...ranked.filter((r) => r.card.is_parallel).slice(0, MAX),
-    ...ranked.filter((r) => !r.card.is_parallel).slice(0, MAX),
-  ].filter((r, i, list) => list.findIndex((x) => x.card.id === r.card.id) === i);
-  const order = new Map(ranked.map((r, i) => [r.card.id, i]));
-  picked.sort((a, b) => (order.get(a.card.id) ?? 0) - (order.get(b.card.id) ?? 0));
+  // カテゴリ別・アイドル別のタブ（2026-11-16）もここから絞るので、値段のあるカードは全部渡す
+  // （アイカツは全部で130枚ほど。グラフはタブで見えている40枚までしか描かない）
+  const picked = ranked;
 
   // ショップ参考価格で出すタイルだけ、その推移を引く
   const shopHistories = await getShopMiniHistories(
@@ -66,6 +60,14 @@ export default async function RankingPage() {
     shopPoints: shopHistories.get(r.card.id) ?? [],
   }));
 
+  // カテゴリ別のボタンは公式の並び順、アイドル別はランキングに載るカードの多い順
+  const categories = orderedOptions(items.map((r) => r.card.category), CATEGORY_ORDER);
+  const idolCount = new Map<string, number>();
+  for (const r of items) {
+    if (r.card.idol_name) idolCount.set(r.card.idol_name, (idolCount.get(r.card.idol_name) ?? 0) + 1);
+  }
+  const idols = [...idolCount.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+
   return (
     <>
       <div className="section-head accent-pink" style={{ marginTop: 4 }}>
@@ -74,8 +76,8 @@ export default async function RankingPage() {
         </h1>
       </div>
 
-      <Suspense fallback={<RankingView items={items} />}>
-        <RankingFromUrl items={items} />
+      <Suspense fallback={<RankingView items={items} categories={categories} idols={idols} />}>
+        <RankingFromUrl items={items} categories={categories} idols={idols} />
       </Suspense>
 
       <div className="home-note">
