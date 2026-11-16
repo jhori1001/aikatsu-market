@@ -699,6 +699,11 @@ button:active {
 
 .auto-marquee {
   overflow: hidden;
+  /* 横の指の動きはこちらで受け、縦のスクロールはブラウザに任せる（AutoMarquee、2026-11-16） */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
 }

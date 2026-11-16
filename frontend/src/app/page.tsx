@@ -10,6 +10,7 @@ import { CardArt } from "@/components/CardThumb";
 import { BigTile } from "@/components/BigTile";
 import { RankTile } from "@/components/RankTile";
 import { Carousel } from "@/components/Carousel";
+import { AutoMarquee } from "@/components/AutoMarquee";
 
 // 毎日の更新のあとに1回だけ作り、あとは作り置きを出す（カドソバの F2 と同じ、2026-11-05）。
 // 作り直しは /api/revalidate が行う。見に来た人やロボットが来てもDB（Neon）は起きない。
@@ -149,8 +150,8 @@ export default async function HomePage() {
               すべて見る
             </Link>
           </div>
-          <div className="auto-marquee">
-            <div className="auto-marquee-track">
+          {/* 常に流れ、指で左右にスライドもできる（AutoMarquee、2026-11-16） */}
+          <AutoMarquee seconds={36}>
               {[0, 1].map((copy) => (
                 <div key={copy} className="auto-marquee-copy" aria-hidden={copy === 1 ? true : undefined}>
                   {rareCards.map((card) => (
@@ -175,8 +176,7 @@ export default async function HomePage() {
                   ))}
                 </div>
               ))}
-            </div>
-          </div>
+          </AutoMarquee>
         </section>
       ) : null}
 
