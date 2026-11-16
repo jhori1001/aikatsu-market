@@ -63,11 +63,18 @@ jobs:
                               if opts:
                                   print("FILTER", hid["name"], opts[:40])
                               break
+                  # カードリストの結果（画像名の幹 = official_code）
+                  stems = []
+                  for img in soup.select(".cardList__item .cardList__img"):
+                      src = img.get("data-src") or img.get("src") or ""
+                      stems.append(src.rsplit("/", 1)[-1].split(".", 1)[0])
+                  if stems:
+                      print("CARDS", len(stems), stems)
                   for s in soup(["script", "style", "noscript"]):
                       s.decompose()
                   text = re.sub(r"\n\s*\n+", "\n", soup.get_text("\n", strip=True))
                   print("TEXT-----")
-                  print(text[:6000])
+                  print(text[:9000])
                   print("LINKS-----")
                   seen = set()
                   for a in soup.select("a[href]"):
