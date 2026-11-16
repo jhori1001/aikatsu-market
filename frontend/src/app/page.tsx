@@ -75,6 +75,8 @@ export default async function HomePage() {
     })
     .filter((r): r is Ranked => r !== null);
   const topPriced = [...ranked].sort((a, b) => b.price - a.price).slice(0, RANK_SIZE);
+  // きらめくレアカード（流れる並び）の絵の下側に出す金額（2026-11-16）
+  const priceById = new Map(ranked.map((r) => [r.card.id, r.price]));
   const overall = topPriced;
   // 横向きのカード（アクセサリー）だけの価格ランキング（2026-11-16、ユーザー指示「横向きのカードだけのランキング、グラフ付き」）。
   // 縦のカードと並べると絵が小さく見えて埋もれるので、別の並びにする
@@ -157,8 +159,18 @@ export default async function HomePage() {
                       href={`/cards/${encodeURIComponent(card.official_code)}`}
                       className="flow-tile"
                     >
-                      <CardArt card={card} />
-                      <span className="flow-tile-name">{card.name ?? card.official_code}</span>
+                      {/* 絵の上のレアリティの印と下の名前は消し、絵の下側に金額の帯、絵の下にレアリティ
+                          （2026-11-16、ユーザー指示。流れている間に読めなかったため） */}
+                      <div className="flow-tile-art">
+                        <CardArt card={card} showChip={false} />
+                        {priceById.has(card.id) ? (
+                          <span className="flow-tile-price">{yen(priceById.get(card.id) ?? null)}</span>
+                        ) : null}
+                      </div>
+                      <span className="flow-tile-rarity">
+                        {card.is_parallel ? "パラレル " : ""}
+                        {card.code_suffix ?? ""}
+                      </span>
                     </Link>
                   ))}
                 </div>
