@@ -745,10 +745,6 @@ button:active {
 .flow-tile-art {
   position: relative;
 }
-/* 横向きのカード（アクセサリー）は枠の下に寄せて、縦向きのカードと絵の下端・札の高さをそろえる（2026-11-16） */
-.flow-tile .card-art.landscape img {
-  object-position: center bottom;
-}
 .flow-tile-price {
   position: absolute;
   left: 50%;
