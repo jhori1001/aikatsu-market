@@ -76,9 +76,15 @@ export default async function HomePage() {
     .filter((r): r is Ranked => r !== null);
   const topPriced = [...ranked].sort((a, b) => b.price - a.price).slice(0, RANK_SIZE);
   const overall = topPriced;
+  // 横向きのカード（アクセサリー）だけの価格ランキング（2026-11-16、ユーザー指示「横向きのカードだけのランキング、グラフ付き」）。
+  // 縦のカードと並べると絵が小さく見えて埋もれるので、別の並びにする
+  const landscapeTop = [...ranked]
+    .filter((r) => r.card.is_landscape)
+    .sort((a, b) => b.price - a.price)
+    .slice(0, RANK_SIZE);
   // ショップ参考価格で出すタイルだけ、その推移を引く
   const shopHistories = await getShopMiniHistories(
-    topPriced.filter((r) => r.data?.summary.current == null).map((r) => r.card.id),
+    [...topPriced, ...landscapeTop].filter((r) => r.data?.summary.current == null).map((r) => r.card.id),
   );
   const gainers = [...priced]
     .filter((p) => (p.data.summary.change7.ratio ?? 0) > 0)
@@ -195,6 +201,30 @@ export default async function HomePage() {
           <div className="empty">まだ価格データがありません。記録が溜まると表示されます。</div>
         </section>
       )}
+
+      {landscapeTop.length > 0 ? (
+        <section className="rank-section">
+          <div className="section-head accent-pink">
+            <h2 className="section-head-title">
+              アクセサリー（横向きカード）ランキング <small>販売中の平均の高い順</small>
+            </h2>
+            <Link href={`/ranking?by=category&c=${encodeURIComponent("アクセサリー")}`} className="section-more">
+              すべて見る
+            </Link>
+          </div>
+          <Carousel variant="snap-one">
+            {landscapeTop.map(({ card, data, shop }) => (
+              <BigTile
+                key={card.id}
+                card={card}
+                data={data}
+                shop={shop}
+                shopPoints={shopHistories.get(card.id)}
+              />
+            ))}
+          </Carousel>
+        </section>
+      ) : null}
 
       {gainers.length > 0 ? (
         <section className="rank-section">
