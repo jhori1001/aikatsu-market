@@ -5,6 +5,7 @@ import { SITE } from "@/lib/site";
 import { getLatestPrices, getTrackedData } from "@/lib/realPrice";
 import { getLatestShopPrices } from "@/lib/shopPrice";
 import { CardFilters } from "@/components/CardFilters";
+import { BRAND_ORDER, CATEGORY_ORDER, TYPE_ORDER, orderedOptions } from "@/lib/cardAttributes";
 import {
   CardListFromUrl,
   CardListHead,
@@ -49,6 +50,9 @@ export default async function CardsPage() {
     change7Amount: tracked.get(card.id)?.summary.change7.amount ?? null,
   }));
   const idolOptions = idolList.map((i) => i.idol_name);
+  const categoryOptions = orderedOptions(cards.map((c) => c.category), CATEGORY_ORDER);
+  const typeOptions = orderedOptions(cards.map((c) => c.coord_type), TYPE_ORDER);
+  const brandOptions = orderedOptions(cards.map((c) => c.brand), BRAND_ORDER);
 
   return (
     <>
@@ -57,7 +61,14 @@ export default async function CardsPage() {
       </Suspense>
 
       <Suspense fallback={<div className="toolbar" />}>
-        <CardFilters seriesOptions={seriesOptions} rarityOptions={rarityOptions} idolOptions={idolOptions} />
+        <CardFilters
+          seriesOptions={seriesOptions}
+          rarityOptions={rarityOptions}
+          idolOptions={idolOptions}
+          categoryOptions={categoryOptions}
+          typeOptions={typeOptions}
+          brandOptions={brandOptions}
+        />
       </Suspense>
 
       {/* 作り置きのHTMLには条件なしの1ページ目を入れておく（検索エンジン向けにも中身がある）。

@@ -3177,3 +3177,13 @@ th.num {
 .card-change-ratio {
   font-size: 10.5px;
 }
+
+/* タイプ・ブランドのプルダウン（2026-11-16）。2つ並べる */
+.attr-selects {
+  display: flex;
+  gap: 8px;
+}
+.attr-selects .idol-select {
+  flex: 1 1 0;
+  min-width: 0;
+}

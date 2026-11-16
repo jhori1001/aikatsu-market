@@ -22,16 +22,23 @@ function seriesLabel(code: string): string {
   return SERIES_LABEL[code] ?? (m ? `${Number(m[1])}弾` : code);
 }
 
-type Chip = { key: "series" | "rarity" | "idol"; value: string; label: string };
+type Chip = { key: "series" | "rarity" | "idol" | "category"; value: string; label: string };
 
 export function CardFilters({
   seriesOptions,
   rarityOptions,
   idolOptions,
+  categoryOptions = [],
+  typeOptions = [],
+  brandOptions = [],
 }: {
   seriesOptions: string[];
   rarityOptions: string[];
   idolOptions: string[];
+  /** 公式と同じ分類（2026-11-16）。実際にあるものだけ、公式の並び順で */
+  categoryOptions?: string[];
+  typeOptions?: string[];
+  brandOptions?: string[];
 }) {
   const router = useRouter();
   // 作り置きのページ（F2）なので、組み立て直後は条件なしで描き、そのあと URL に合わせる
@@ -59,7 +66,16 @@ export function CardFilters({
     label: RARITY_SHORT_LABEL[v] ?? v,
   }));
 
-  const hasFilter = Boolean(params.get("series") || params.get("rarity") || params.get("idol") || params.get("q"));
+  const categoryChips: Chip[] = categoryOptions.map((v) => ({ key: "category", value: v, label: v }));
+  const hasFilter = Boolean(
+    params.get("series") ||
+      params.get("rarity") ||
+      params.get("idol") ||
+      params.get("category") ||
+      params.get("type") ||
+      params.get("brand") ||
+      params.get("q"),
+  );
 
   function ChipRow({ chips }: { chips: Chip[] }) {
     if (chips.length === 0) return null;
@@ -133,6 +149,8 @@ export function CardFilters({
       </div>
 
       <ChipRow chips={rarityChips} />
+      {/* カテゴリ（フルコーデ・トップス…）。公式のカードリストと同じ分け方 */}
+      <ChipRow chips={categoryChips} />
 
       {/* アイドルは人数が多く、ボタンを並べると何行も場所を取るのでプルダウンにする
           （2026-10-30、ユーザー指摘） */}
@@ -150,6 +168,42 @@ export function CardFilters({
             </option>
           ))}
         </select>
+      ) : null}
+
+      {/* タイプとブランドもプルダウン（アイドルと同じ理由で、ボタンだと場所を取る） */}
+      {typeOptions.length > 0 || brandOptions.length > 0 ? (
+        <div className="attr-selects">
+          {typeOptions.length > 0 ? (
+            <select
+              className="idol-select"
+              aria-label="タイプで絞り込む"
+              value={params.get("type") ?? ""}
+              onChange={(e) => apply({ type: e.target.value })}
+            >
+              <option value="">タイプ：すべて</option>
+              {typeOptions.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          ) : null}
+          {brandOptions.length > 0 ? (
+            <select
+              className="idol-select"
+              aria-label="ブランドで絞り込む"
+              value={params.get("brand") ?? ""}
+              onChange={(e) => apply({ brand: e.target.value })}
+            >
+              <option value="">ブランド：すべて</option>
+              {brandOptions.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

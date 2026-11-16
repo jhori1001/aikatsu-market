@@ -128,6 +128,18 @@ export default async function CardDetailPage({
                   {card.idol_name}
                 </Link>
               ) : null}
+              {/* 公式と同じ分類（2026-11-16）。押すと同じ分類のカードを高い順で見られる */}
+              {[
+                ["category", card.category],
+                ["type", card.coord_type],
+                ["brand", card.brand],
+              ].map(([key, value]) =>
+                value ? (
+                  <Link key={key} href={`/cards?${key}=${encodeURIComponent(value)}&sort=price_desc`} className="badge">
+                    {value}
+                  </Link>
+                ) : null,
+              )}
             </div>
           </div>
           <FavoriteButton code={card.official_code} />

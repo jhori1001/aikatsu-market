@@ -148,6 +148,10 @@ function useMatched(rows: ListRow[], params: Params) {
   const series = get("series");
   const rarity = get("rarity");
   const idol = get("idol");
+  // 公式と同じ分類（2026-11-16）。項目別に見る（価格が高い順と組み合わせると項目別ランキングになる）
+  const category = get("category");
+  const ctype = get("type");
+  const brand = get("brand");
   // ホームの「きらめくレアカード」の「すべて見る」から来る（パラレル版だけ）
   const parallel = get("parallel") === "1";
   const sort = SORTS.has(get("sort")) ? get("sort") : "code";
@@ -166,6 +170,9 @@ function useMatched(rows: ListRow[], params: Params) {
       if (series && card.series_code !== series) return false;
       if (rarity && card.code_suffix !== rarity) return false;
       if (idol && card.idol_name !== idol) return false;
+      if (category && card.category !== category) return false;
+      if (ctype && card.coord_type !== ctype) return false;
+      if (brand && card.brand !== brand) return false;
       if (parallel && !card.is_parallel) return false;
       return true;
     });
@@ -175,7 +182,7 @@ function useMatched(rows: ListRow[], params: Params) {
     if (sort === "change_desc") return sorted.filter((r) => r.change7 !== null && r.change7 > 0);
     if (sort === "change_asc") return sorted.filter((r) => r.change7 !== null && r.change7 < 0);
     return sorted;
-  }, [rows, q, series, rarity, idol, parallel, sort]);
+  }, [rows, q, series, rarity, idol, category, ctype, brand, parallel, sort]);
   return { matched, parallel, page, sort };
 }
 
