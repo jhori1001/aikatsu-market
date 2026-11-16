@@ -6,6 +6,15 @@ name: フルアヘッド（アイドル館）の下見
 
 on:
   workflow_dispatch:
+    inputs:
+      list:
+        description: "読む一覧（/shopbrand/ak-…/）。空なら1弾"
+        required: false
+        default: ""
+      skip_terms:
+        description: "robots.txt・利用規約は読み飛ばす（true/false）"
+        required: false
+        default: "true"
 
 jobs:
   probe:
@@ -32,4 +41,7 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: 下見（読み取りだけ）
+        env:
+          PROBE_LIST: ${{ inputs.list }}
+          PROBE_SKIP_TERMS: ${{ inputs.skip_terms }}
         run: python -m app.jobs.probe_fullahead

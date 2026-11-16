@@ -17,12 +17,16 @@
 
 from __future__ import annotations
 
+import os
 import re
 
 from app.collectors.http import PoliteClient
 
 BASE = "https://fullahead-idol.com"
-LIST_URL = BASE + "/shopbrand/ak-e01/"
+# 読む一覧（PROBE_LIST で変えられる。例: プロモの一覧 /shopbrand/ak-xxx/。2026-11-16）
+LIST_URL = BASE + (os.environ.get("PROBE_LIST") or "/shopbrand/ak-e01/")
+# 利用規約などを読み飛ばす（2回目以降の下見用）
+SKIP_TERMS = os.environ.get("PROBE_SKIP_TERMS") == "true"
 USER_AGENT = "aikatsu-market-price-check (+https://aikatsu-market.vercel.app; contact: wanc0968@gmail.com)"
 INTERVAL_SEC = 5.0
 MAX_PAGES = 6
@@ -50,6 +54,8 @@ def decode(res) -> str:
 
 def main() -> int:
     with PoliteClient(min_interval_sec=INTERVAL_SEC, user_agent=USER_AGENT, max_retries=0) as client:
+        if SKIP_TERMS:
+            return _list_only(client)
         print("===== robots.txt =====")
         try:
             res = client.get(BASE + "/robots.txt")
@@ -72,6 +78,11 @@ def main() -> int:
                 for m in re.finditer(word, text):
                     print(f"   [{word}] …{text[max(0, m.start() - 80): m.end() + 80]}…")
 
+        return _list_only(client)
+
+
+def _list_only(client) -> int:
+    if True:
         print("\n===== 一覧 =====")
         total = 0
         for page in range(1, MAX_PAGES + 1):
@@ -86,8 +97,16 @@ def main() -> int:
             if page == 1:
                 t = re.search(r"<title>([^<]*)</title>", html)
                 print(f"  title: {t.group(1) if t else '?'}")
-                pages = sorted(set(re.findall(r"/shopbrand/ak-e01/page(\d+)/", html)), key=int)
+                stem = LIST_URL.replace(BASE, "")
+                pages = sorted(set(re.findall(re.escape(stem) + r"page(\d+)/", html)), key=int)
                 print(f"  ページ送りに出てくる番号: {pages}")
+                # アイカツの一覧（/shopbrand/ak-…/）へのリンクを全部出す（プロモの一覧を探すため）
+                links = {}
+                for href, text in re.findall(r'href="([^"]*/shopbrand/ak[^"/]*/)"[^>]*>(.*?)</a>', html, re.S):
+                    label = re.sub(r"<[^>]+>", "", text).strip()
+                    links.setdefault(href, label)
+                for href, label in links.items():
+                    print(f"  LINK {href} | {label[:40]}")
             items = ITEM_RE.findall(html)
             print(f"  読めた商品: {len(items)}件")
             if not items:
