@@ -25,9 +25,9 @@ on:
         required: false
         default: true
       resolve_limit:
-        description: "売れたか確かめる件数の上限（ふだん200。溜まった分を一気に片付けるときに増やす。1件約4秒）"
+        description: "売れたか確かめる件数の上限（ふだん80。溜まった分を一気に片付けるときに増やす。1件約4秒）"
         required: false
-        default: "200"
+        default: "80"
       code:
         description: "対象を1枚に絞る（official_code、例: E1-78_PR / 空なら全ER・PR）"
         required: false
@@ -118,7 +118,7 @@ jobs:
 
       # 検索に出なくなった「販売中」の出品を商品ページで確かめ、売却済み・掲載終了にする
       # （カドソバと同じ。2026-11-11、ユーザー指示「売り切れ・掲載終了が販売中になってる 日輪と同じにして」）。
-      # 採用した出品だけ、1回に最大200件（約13分）。数えるだけのときは先頭20件だけ確かめて保存しない。
+      # 採用した出品だけ、1回に最大80件（約5分半。2026-11-16 に200件から減らした）。数えるだけのときは先頭20件だけ確かめて保存しない。
       - name: 売れた・掲載終了した出品を確かめる
         if: ${{ !cancelled() && !inputs.code }}
         continue-on-error: true
@@ -128,7 +128,7 @@ jobs:
             ARGS="--dry-run"
           fi
           LIMIT="${{ inputs.resolve_limit }}"
-          python -m app.jobs.resolve_listings $ARGS --limit "${LIMIT:-200}"
+          python -m app.jobs.resolve_listings $ARGS --limit "${LIMIT:-80}"
 
       # サイトの作り置きのページを作り直させる（カドソバの F2 と同じ、2026-11-05）。
       # 公開ページは毎日の更新のあとに1回だけ作り、あとは作り置きを出す形なので、
