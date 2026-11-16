@@ -704,8 +704,28 @@ button:active {
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+  position: relative;
+}
+
+/* 両端をふわっと消す。前は動く中身に mask-image をかけていたが、スマホでは毎回まるごと描き直しになって重かった
+   （2026-11-16、ユーザー「少しまだ重い」）。上に背景色のグラデの板を重ねるだけにする（中身は描き直さない） */
+.auto-marquee::before,
+.auto-marquee::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  z-index: 1;
+  pointer-events: none;
+}
+.auto-marquee::before {
+  left: 0;
+  background: linear-gradient(to right, var(--bg), transparent);
+}
+.auto-marquee::after {
+  right: 0;
+  background: linear-gradient(to left, var(--bg), transparent);
 }
 
 .auto-marquee-track {
