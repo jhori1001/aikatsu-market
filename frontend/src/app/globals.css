@@ -1861,7 +1861,14 @@ button:active {
   font-variant-numeric: tabular-nums;
 }
 
-/* レアリティ・アイドル。ラベルは控えめに、値だけ読めればよい */
+/* 前日比（カドソバの総合ランキングと同じ、2026-11-16） */
+.rank-row-delta {
+  margin-left: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+/* 7日前・レアリティ・アイドル。ラベルは控えめに、値だけ読めればよい */
 .rank-row-kv {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
