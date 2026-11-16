@@ -2,6 +2,19 @@
 
 新しいものを上に書く。コードの変更だけでなく、DBに何をしたかも書く。
 
+## 2026-11-16（リポジトリを非公開にした）
+
+### GitHub のリポジトリ（jhori1001/aikatsu-market）を公開から非公開に変えた
+
+何を: ユーザーが GitHub の Settings → Danger Zone → Change visibility で非公開にした（カドソバの nichirin-market と同じ）。
+なぜ: これまで公開になっていて、コード（相場の取り方・判定のルール）、この変更記録、GitHub Actions のログ
+（inspect の出品タイトル・価格、card-sheets・page-shot の base64 のカード画像・画面写真）が誰でも見られた。
+ユーザー「流石に非公開にした方がええよな」。切り替えた時点でフォーク0・スター0。
+影響: サイト（kadosoba.com/aikatsu、Vercel）・AdSense の審査・Secrets・毎日の更新は変わらない。
+GitHub Actions は、公開のあいだは無料・無制限だったが、これからはカドソバと同じ**月2,000分の無料枠**から引かれる
+（アイカツの毎日の更新で月500分前後増える見込み）。Actions の消費を報告するときは両方の合計で数える。
+DB: 変えていない。
+
 ## 2026-11-16（Google AdSense の準備）
 
 ### Google AdSense の審査の準備（kadosoba.com、カドソバ・アイカツ共通）
