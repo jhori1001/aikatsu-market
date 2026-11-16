@@ -146,7 +146,14 @@ def _sync_attributes(collector: AikatsuCollector, *, force: bool, dry_run: bool,
     """
     with session_scope() as db:
         missing = db.execute(
-            select(Card.official_code).where(Card.is_active.is_(True), Card.category.is_(None))
+            # 3つとも無いカード（新しく入ったカード）だけを数える。公式でもカテゴリが付いていないプロモ
+            # （EP-003_N など9枚、2026-11-16）があるので、category だけで見ると毎晩読み直しになる
+            select(Card.official_code).where(
+                Card.is_active.is_(True),
+                Card.category.is_(None),
+                Card.coord_type.is_(None),
+                Card.brand.is_(None),
+            )
         ).scalars().all()
     if not force and not missing:
         return
@@ -175,7 +182,7 @@ def _sync_attributes(collector: AikatsuCollector, *, force: bool, dry_run: bool,
     for column in ("category", "coord_type", "brand"):
         counts = Counter(v.get(column, "（無し）") for v in attrs.values())
         logger.info("分類 %s: %s", column, dict(counts.most_common()))
-    still = [c for c in missing if c not in attrs or "category" not in attrs[c]]
+    still = [c for c in missing if c not in attrs]
     if still:
         logger.warning("公式の絞り込みに出てこなかったカード %d 枚: %s", len(still), ", ".join(still[:20]))
     logger.info("分類: 公式から %d 枚ぶん、変わる値 %d 個%s", len(attrs), changed, "（数えるだけ）" if dry_run else "")
