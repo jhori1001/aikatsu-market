@@ -1009,9 +1009,12 @@ button:active {
   display: block;
 }
 
-/* 詳細ページは単独表示なので、横長カードは箱自体を横長にできる */
-.detail-art.landscape {
-  aspect-ratio: 870 / 600;
+/* 横長カードも箱は縦カードと同じ比率にし、絵は上下の真ん中に全部見せる（2026-11-16、ユーザー指示）。
+   以前は箱ごと横長にしていたが、「押すと大きくなります」が絵にかぶっていた。縦長の箱なら絵の下に余白ができ、
+   そこに収まる */
+.detail-art.landscape img {
+  object-fit: contain;
+  object-position: center center;
 }
 
 .art-open {
