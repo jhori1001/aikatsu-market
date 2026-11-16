@@ -14,5 +14,8 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // ページだけに通す（2026-11-16）。Vercel では middleware が配信の作り置きより先に、リクエストごとに動き、
+  // その分の CPU が無料枠（Fluid Active CPU 月4時間）から引かれる。1ページで数十枚出るカード画像（/img/cards/…webp）や
+  // robots.txt・sitemap.xml・ads.txt など「.拡張子」で終わるものまで通していたので、それを外す
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.[A-Za-z0-9]+$).*)"],
 };
