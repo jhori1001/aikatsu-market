@@ -78,6 +78,8 @@ export default async function HomePage() {
   const topPriced = [...ranked].sort((a, b) => b.price - a.price).slice(0, RANK_SIZE);
   // きらめくレアカード（流れる並び）の絵の下側に出す金額（2026-11-16）
   const priceById = new Map(ranked.map((r) => [r.card.id, r.price]));
+  // 総合ランキングの行に出す「前日比」と「7日前」（カドソバの総合ランキングと同じ表示、2026-11-16 ユーザー指示）。
+  // フリマの相場があるカードはその変化、無いカードはショップ参考価格の推移から出す（下で shopHistories を引いてから）
   const overall = topPriced;
   // 横向きのカード（アクセサリー）だけの価格ランキング（2026-11-16、ユーザー指示「横向きのカードだけのランキング、グラフ付き」）。
   // 縦のカードと並べると絵が小さく見えて埋もれるので、別の並びにする
@@ -89,6 +91,29 @@ export default async function HomePage() {
   const shopHistories = await getShopMiniHistories(
     [...topPriced, ...landscapeTop].filter((r) => r.data?.summary.current == null).map((r) => r.card.id),
   );
+  const dayMs = 86_400_000;
+  const overallRows = overall.map((r) => {
+    if (r.data?.summary.current != null) {
+      const s = r.data.summary;
+      return {
+        ...r,
+        delta: s.change1.amount,
+        deltaRatio: s.change1.ratio,
+        before7: s.change7.amount != null ? r.price - s.change7.amount : null,
+      };
+    }
+    // ショップ参考価格: 最後の点が今の値段。1つ前の点と比べ、7日前はその日以前で一番近い点
+    const hist = shopHistories.get(r.card.id) ?? [];
+    const last = hist[hist.length - 1];
+    const prev = hist.length >= 2 ? hist[hist.length - 2] : null;
+    let before7: number | null = null;
+    if (last) {
+      const target = new Date(last.date).getTime() - 7 * dayMs;
+      for (const p of hist) if (new Date(p.date).getTime() <= target) before7 = p.price;
+    }
+    const delta = prev ? r.price - prev.price : null;
+    return { ...r, delta, deltaRatio: prev && prev.price > 0 && delta !== null ? (delta / prev.price) * 100 : null, before7 };
+  });
   const gainers = [...priced]
     .filter((p) => (p.data.summary.change7.ratio ?? 0) > 0)
     .sort((a, b) => (b.data.summary.change7.ratio ?? 0) - (a.data.summary.change7.ratio ?? 0))
@@ -301,7 +326,7 @@ export default async function HomePage() {
             </Link>
           </div>
           <div className="rank-list">
-            {overall.map(({ card, price }, i) => (
+            {overallRows.map(({ card, price, delta, deltaRatio, before7 }, i) => (
               <Link
                 key={card.id}
                 href={`/cards/${encodeURIComponent(card.official_code)}`}
@@ -313,8 +338,23 @@ export default async function HomePage() {
                 </div>
                 <div className="rank-row-body">
                   <div className="rank-row-name">{card.name ?? card.official_code}</div>
-                  <div className="rank-row-price">{yen(price)}</div>
+                  <div className="rank-row-price">
+                    {yen(price)}
+                    {delta != null && delta !== 0 ? (
+                      <span className={`rank-row-delta ${delta > 0 ? "diff-up" : "diff-down"}`}>
+                        （{delta > 0 ? "+" : ""}
+                        {yen(delta)}
+                        {deltaRatio != null ? ` ${deltaRatio > 0 ? "+" : ""}${deltaRatio.toFixed(1)}%` : ""}）
+                      </span>
+                    ) : null}
+                  </div>
                   <dl className="rank-row-kv">
+                    {before7 !== null ? (
+                      <>
+                        <dt>7日前</dt>
+                        <dd>{yen(before7)}</dd>
+                      </>
+                    ) : null}
                     {card.code_suffix ? (
                       <>
                         <dt>レアリティ</dt>
