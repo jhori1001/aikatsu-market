@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { displayCode, getCard } from "@/lib/cards";
+import { displayCode, getAllCardCodes, getCard } from "@/lib/cards";
 import { SITE } from "@/lib/site";
 import { RARITY_SHORT_LABEL, rarityClass } from "@/lib/rarity";
 import { getGradeData, getRealPriceSeries, getRealSummary, getRealListings, type Grade, type GradeData } from "@/lib/realPrice";
@@ -19,15 +19,17 @@ import { ShopPriceSection } from "@/components/ShopPriceSection";
 import { ProtectionGoods } from "@/components/ProtectionGoods";
 
 // 毎日の更新のあとに1回だけ作り、あとは作り置きを出す（カドソバの F2 と同じ、2026-11-05）。
-// ビルドのときにはDBを読まない（generateStaticParams は空）。最初に開かれたときに作って保存し、
-// 作り直しは /api/revalidate が行う。DBが落ちていれば例外のまま（前の作り置きを残す）。
+// 全カードのページをビルドのときに作る（2026-11-17、カドソバと同じ）。毎日の更新の最後に Vercel の Deploy Hook で
+// ビルドし直す。サイトが動いている最中に作り直すと Vercel の無料枠（Fluid Active CPU 月4時間）を使うが、ビルドは入らない。
+// Deploy Hook が無いときは、これまでどおり /api/revalidate で作り直す。DBが落ちていれば例外のまま（前の作り置きを残す）。
 // 無い番号は notFound()（404）。
 export const dynamic = "force-static";
 export const revalidate = false;
 export const dynamicParams = true;
 
 export async function generateStaticParams(): Promise<{ id: string }[]> {
-  return [];
+  const codes = await getAllCardCodes();
+  return codes.map((id) => ({ id }));
 }
 
 // フリマの相場を追跡しているのはER・PR(26枚)だけ。
