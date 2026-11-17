@@ -3,3 +3,5 @@ out/
 public/audio/bgm-*.wav
 public/fonts/*.ttf
 public/shots/
+# カード画像はリポジトリに入れない（CLAUDE.md の約束）
+public/cards/

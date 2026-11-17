@@ -38,3 +38,20 @@ npx remotion render src/index.ts CmShorts out/cm-shorts.mp4
 - 配る版は音量をそろえる: `ffmpeg -i out/cm-tiktok.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k cm-tiktok.mp4`
 - 値段は 2026-11-04 の実際の相場（販売中の出品の平均）。「実売」とは書かない。
 - 画像はサイトのバナー（`public/img/`）とサイトの写真・録画（`public/shots/`）。フォントは Zen Maru Gothic（SIL Open Font License）。
+
+## 「前回からどれだけ動いた？」動画（`CmDiff`、2026-11-17〜、約28秒）
+
+前回の動画（CmRanking、11/15 のパラレル TOP10）と今日を比べ、順位の入れ替わり（線）→ 上がったカード → 下がったカード → 1位 → 「全カードのグラフはプロフィールのリンクから」。
+カドソバの `RankingDiff`（nichirin-market/cm）と同じ流れ。**GitHub Actions も DB も使わない**（公開サイトの作り置きのカードのページを読むだけ）。
+
+```
+python tools/make_diff_data.py      # src/diff.json・src/snapshots/<今日>.json・public/cards/（絵。リポジトリには入れない）
+VV=<VOICEVOX一式> <その venv の python> tools/make_diff_narration.py   # 台本・声（narr-df-*.wav）・src/diff-timeline.json
+npx remotion render src/index.ts CmDiff out/diff-raw.mp4
+ffmpeg -i out/diff-raw.mp4 -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p \
+  -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:a aac -b:a 192k -movflags +faststart out/aikatsu-diff.mp4
+```
+
+- 「前回」は `src/snapshots/` の一番新しい日。作るたびに今日の分が足される
+- 値動きはカードのページのグラフと同じ点（パラレル版の販売中の平均、出品3件以上の日）。BGM はランキング動画の `bgm-rank.wav`（`tools/setup.sh` で作る）
+- 売る側の言葉（売りどき・儲かる）は使わない
