@@ -3306,3 +3306,13 @@ th.num {
 .see-btn.mercari:active {
   background: #c62828;
 }
+
+/* サイトの目的（転売・投資のためではない、2026-11-23）。注記より少しだけ目立たせる */
+.footer-purpose {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.08);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
