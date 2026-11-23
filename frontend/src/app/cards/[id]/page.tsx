@@ -25,7 +25,7 @@ import { ProtectionGoods } from "@/components/ProtectionGoods";
 // 無い番号は notFound()（404）。
 export const dynamic = "force-static";
 export const revalidate = false;
-export const dynamicParams = true;
+export const dynamicParams = false;
 
 export async function generateStaticParams(): Promise<{ id: string }[]> {
   const codes = await getAllCardCodes();

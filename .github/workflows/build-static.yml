@@ -1,0 +1,55 @@
+name: サイトを書き出す（Cloudflare 用）
+
+# 2026-11-23〜。Vercel の無料枠（計算時間 月4時間）を超えてサイトが止まったため、
+# 全ページとカード画像を作り置きのファイルに書き出して Cloudflare Pages に置く形にした。
+# ここではアイカツの分を書き出して「aikatsu-site」として残すだけ。
+# 出すのはカドソバ（jhori1001/nichirin-market）の deploy-cloudflare.yml で、
+# この最新の書き出しを /aikatsu に入れて、カドソバの書き出しと一緒に出す。
+# 毎晩の相場（1:13）・ショップ価格（1:23）のあと、1:35 に書き出す（カドソバ側は 1:50 に出す）。
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "35 16 * * *"
+  push:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/build-static.yml"]
+
+concurrency:
+  group: build-static
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # カード画像を DB から public/img/cards/<カード番号>/ に書き出す（リポジトリには入れない）
+      - name: カード画像を書き出す
+        run: SITE_KEY=official_code node scripts/export-images.mjs
+      - name: 全ページを書き出す
+        run: npm run build
+      - name: 書き出しの中身
+        run: |
+          echo "ファイル数: $(find out -type f | wc -l)"
+          echo "カードのページ: $(find out/cards -name '*.html' | wc -l)"
+          du -sh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aikatsu-site
+          path: frontend/out
+          retention-days: 7
+          if-no-files-found: error

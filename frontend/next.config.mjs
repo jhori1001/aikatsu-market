@@ -16,6 +16,9 @@ const basePath = "/aikatsu";
 const nextConfig = {
   reactStrictMode: true,
   basePath,
+  // 2026-11-23 から Cloudflare Pages に作り置きのファイルだけを置く（静的書き出し）。Vercel の無料枠を超えて止まったため。
+  // 毎晩 .github/workflows/build-static.yml で書き出し、カドソバ（nichirin-market）の書き出しの /aikatsu に入れて一緒に出す
+  output: "export",
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
   // ホームディレクトリなど上位に別の package-lock.json があると
   // Next がワークスペースルートを誤検出するため、明示しておく
