@@ -6,6 +6,7 @@ import { CmTikTok } from "./CmTikTok";
 import { CmRanking, RANKING_FRAMES } from "./CmRanking";
 import { CmPromo, PROMO_FRAMES } from "./CmPromo";
 import { CmDiff, DIFF_FRAMES } from "./CmDiff";
+import { CmChance, CHANCE_FRAMES } from "./CmChance";
 
 // 15秒（30fps × 450フレーム）、縦型 1080×1920。TikTok 用と YouTube ショート用の2本
 export const RemotionRoot: React.FC = () => (
@@ -20,6 +21,8 @@ export const RemotionRoot: React.FC = () => (
     {/* インスタ用: BGM なし（アプリの中の曲を重ねる） */}
     <Composition id="CmPromoNoBgm" component={CmPromo} durationInFrames={PROMO_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ bgm: false }} />
     {/* 前回のパラレルTOP10からどれだけ動いたか（2026-11-17〜、約28秒） */}
+    {/* 買うなら今がチャンス！？ パラレルTOP10・直近30日（2026-11-24〜、約57秒） */}
+    <Composition id="CmChance" component={CmChance} durationInFrames={CHANCE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="CmDiff" component={CmDiff} durationInFrames={DIFF_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );

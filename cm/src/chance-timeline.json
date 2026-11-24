@@ -1,0 +1,182 @@
+{
+ "fps": 30,
+ "total": 56.97,
+ "scenes": [
+  {
+   "key": "hook",
+   "start": 0.0,
+   "dur": 6.39,
+   "voices": [
+    {
+     "file": "narr-ch-hook-1.wav",
+     "at": 0.15
+    },
+    {
+     "file": "narr-ch-hook-2.wav",
+     "at": 2.14
+    }
+   ]
+  },
+  {
+   "key": "r10",
+   "start": 6.39,
+   "dur": 4.93,
+   "voices": [
+    {
+     "file": "narr-ch-r10.wav",
+     "at": 0.15
+    }
+   ],
+   "code": "E1-34_PR_p1"
+  },
+  {
+   "key": "r9",
+   "start": 11.32,
+   "dur": 4.89,
+   "voices": [
+    {
+     "file": "narr-ch-r9.wav",
+     "at": 0.15
+    }
+   ],
+   "code": "E1-33_PR_p1"
+  },
+  {
+   "key": "r8",
+   "start": 16.21,
+   "dur": 3.75,
+   "voices": [
+    {
+     "file": "narr-ch-r8.wav",
+     "at": 0.15
+    }
+   ],
+   "code": "E1-32_ER_p1"
+  },
+  {
+   "key": "r7",
+   "start": 19.95,
+   "dur": 3.51,
+   "voices": [
+    {
+     "file": "narr-ch-r7.wav",
+     "at": 0.15
+    }
+   ],
+   "code": "E1-31_ER_p1"
+  },
+  {
+   "key": "r6",
+   "start": 23.47,
+   "dur": 3.8,
+   "voices": [
+    {
+     "file": "narr-ch-r6.wav",
+     "at": 0.15
+    }
+   ],
+   "code": "E1-50_ER_p1"
+  },
+  {
+   "key": "r5",
+   "start": 27.27,
+   "dur": 3.74,
+   "voices": [
+    {
+     "file": "narr-ch-r5.wav",
+     "at": 0.15
+    }
+   ],
+   "code": "E1-03_PR_p1"
+  },
+  {
+   "key": "r4",
+   "start": 31.0,
+   "dur": 4.58,
+   "voices": [
+    {
+     "file": "narr-ch-r4.wav",
+     "at": 0.15
+    }
+   ],
+   "code": "E1-02_PR_p1"
+  },
+  {
+   "key": "r3",
+   "start": 35.58,
+   "dur": 4.89,
+   "voices": [
+    {
+     "file": "narr-ch-r3-lead.wav",
+     "at": 0.15
+    },
+    {
+     "file": "narr-ch-r3-name.wav",
+     "at": 1.27
+    },
+    {
+     "file": "narr-ch-r3-price.wav",
+     "at": 2.73
+    }
+   ],
+   "code": "E1-04_PR_p1",
+   "name_at": 1.27,
+   "price_at": 2.73
+  },
+  {
+   "key": "r2",
+   "start": 40.47,
+   "dur": 5.07,
+   "voices": [
+    {
+     "file": "narr-ch-r2-lead.wav",
+     "at": 0.15
+    },
+    {
+     "file": "narr-ch-r2-name.wav",
+     "at": 1.15
+    },
+    {
+     "file": "narr-ch-r2-price.wav",
+     "at": 2.77
+    }
+   ],
+   "code": "E1-01_PR_p1",
+   "name_at": 1.15,
+   "price_at": 2.77
+  },
+  {
+   "key": "r1",
+   "start": 45.54,
+   "dur": 5.55,
+   "voices": [
+    {
+     "file": "narr-ch-r1-lead.wav",
+     "at": 0.15
+    },
+    {
+     "file": "narr-ch-r1-name.wav",
+     "at": 1.71
+    },
+    {
+     "file": "narr-ch-r1-price.wav",
+     "at": 2.6
+    }
+   ],
+   "code": "E1-30_ER_p1",
+   "name_at": 1.71,
+   "price_at": 2.6
+  },
+  {
+   "key": "end",
+   "start": 51.08,
+   "dur": 5.89,
+   "voices": [
+    {
+     "file": "narr-ch-end.wav",
+     "at": 0.2
+    }
+   ]
+  }
+ ]
+}
