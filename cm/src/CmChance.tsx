@@ -67,11 +67,11 @@ const Graph: React.FC<{ it: Item; at: number }> = ({ it, at }) => {
   const frame = useCurrentFrame();
   const pts = it.graph;
   if (pts.length < 2) return null;
-  const width = 900, height = 330;
+  const width = 900, height = 500;
   const ps = pts.map((p) => p.price);
   const lo = Math.min(...ps), hi = Math.max(...ps);
   const pad = (hi - lo) * 0.28 || hi * 0.05;
-  const L = 40, R = width - 40, T = 64, B = height - 60;
+  const L = 40, R = width - 40, T = 70, B = height - 64;
   // 横軸は日付（欠けた日があっても間隔が正しくなるように）
   const t0 = Date.parse(data.start), t1 = Date.parse(data.date);
   const X = (d: string) => L + ((Date.parse(d) - t0) / (t1 - t0)) * (R - L);
@@ -173,22 +173,24 @@ const RankScene: React.FC<{ it: Item }> = ({ it }) => {
           {it.rank}位
         </BigText>
       </div>
-      <div style={{ position: "absolute", top: 410, left: 60, right: 60, display: "flex", alignItems: "center", justifyContent: "center", gap: 36 }}>
-        <Img src={art(it)} style={{ width: it.wide ? 400 : 300, borderRadius: 20, border: "6px solid #fff", boxShadow: "0 24px 50px rgba(232,64,138,0.3)", transform: `translateY(${(1 - cardIn) * 900 + bob}px) rotate(${it.rank % 2 ? -3 : 3}deg)` }} />
+      <div style={{ position: "absolute", top: 395, left: 60, right: 60, display: "flex", alignItems: "center", justifyContent: "center", gap: 36 }}>
+        <Img src={art(it)} style={{ width: it.wide ? 360 : 250, borderRadius: 20, border: "6px solid #fff", boxShadow: "0 24px 50px rgba(232,64,138,0.3)", transform: `translateY(${(1 - cardIn) * 900 + bob}px) rotate(${it.rank % 2 ? -3 : 3}deg)` }} />
         <div style={{ maxWidth: 520, opacity: cardIn }}>
           <div style={{ fontFamily, fontWeight: 900, fontSize: it.name.length > 12 ? 48 : 60, color: INK, lineHeight: 1.15 }}>{it.name}</div>
           <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap", alignItems: "center" }}>
             <span style={{ fontFamily, fontWeight: 900, fontSize: 30, color: "#fff", background: `linear-gradient(135deg, #ff9ad5, ${LAVENDER})`, padding: "4px 18px", borderRadius: 999 }}>パラレル {it.rarity}</span>
             {it.idol ? <span style={{ fontFamily, fontWeight: 700, fontSize: 34, color: "#8a6b7c" }}>{it.idol}</span> : null}
           </div>
+          <div style={{ marginTop: 22, display: "flex" }}>
+            <PeakChip it={it} at={44} />
+          </div>
         </div>
       </div>
-      <div style={{ position: "absolute", top: 870, left: 90 }}>
+      <div style={{ position: "absolute", top: 775, left: 90 }}>
         <Graph it={it} at={10} />
       </div>
-      <div style={{ position: "absolute", top: 1255, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
-        <Price value={it.price} at={14} size={120} />
-        <PeakChip it={it} at={44} />
+      <div style={{ position: "absolute", top: 1318, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+        <Price value={it.price} at={14} size={115} />
       </div>
     </AbsoluteFill>
   );
