@@ -294,7 +294,7 @@ const End: React.FC = () => {
 
 export const CHANCE_FRAMES = Math.round(tl.total * FPS);
 
-export const CmChance: React.FC = () => {
+export const CmChance: React.FC<{ bgm?: boolean }> = ({ bgm = true }) => {
   const frame = useCurrentFrame();
   const body = (s: Scene) => {
     if (s.key === "hook") return <Hook />;
@@ -306,7 +306,7 @@ export const CmChance: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#fff0f7" }}>
       {/* BGM はランキング動画（CmRanking）の曲を使い回す */}
-      <Audio src={staticFile("audio/bgm-rank.wav")} volume={0.3 * fadeOut} />
+      {bgm ? <Audio src={staticFile("audio/bgm-rank.wav")} volume={0.3 * fadeOut} /> : null}
       {(tl.scenes as Scene[]).map((s) => (
         <Sequence key={s.key} from={Math.round(s.start * FPS)} durationInFrames={Math.round(s.dur * FPS)}>
           {body(s)}

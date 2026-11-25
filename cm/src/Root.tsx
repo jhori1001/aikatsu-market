@@ -23,6 +23,8 @@ export const RemotionRoot: React.FC = () => (
     {/* 前回のパラレルTOP10からどれだけ動いたか（2026-11-17〜、約28秒） */}
     {/* 買うなら今がチャンス！？ パラレルTOP10・直近30日（2026-11-24〜、約57秒） */}
     <Composition id="CmChance" component={CmChance} durationInFrames={CHANCE_FRAMES} fps={30} width={1080} height={1920} />
+    {/* BGM なし（アプリの中の曲を重ねる用） */}
+    <Composition id="CmChanceNoBgm" component={CmChance} durationInFrames={CHANCE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ bgm: false }} />
     <Composition id="CmDiff" component={CmDiff} durationInFrames={DIFF_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
