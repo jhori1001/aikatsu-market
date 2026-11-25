@@ -129,7 +129,7 @@ const Hook: React.FC = () => {
         <BigText size={120} color={INK} style={{ transform: `scale(${a})`, whiteSpace: "nowrap" }}>
           買うなら今が
         </BigText>
-        <BigText size={190} color={PINK_DARK} style={{ transform: `scale(${b}) rotate(${-4 + Math.sin(frame / 5) * 1.5}deg)`, whiteSpace: "nowrap", lineHeight: 1.05 }}>
+        <BigText size={150} color={PINK_DARK} style={{ transform: `scale(${b}) rotate(${-4 + Math.sin(frame / 5) * 1.5}deg)`, whiteSpace: "nowrap", lineHeight: 1.05 }}>
           チャンス！？
         </BigText>
         <div style={{ marginTop: 30, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, opacity: c, transform: `scale(${0.8 + 0.2 * c})` }}>
