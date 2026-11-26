@@ -4,6 +4,21 @@
  * サイト名は「カドソバ」、アドレスは kadosoba.com/aikatsu（2026-11-05 に公開）。
  */
 
+/**
+ * AdSense の審査中かどうか（2026-11-26、「有用性の低いコンテンツ」で落ちたため。カドソバと同じスイッチ）。
+ *
+ * true のあいだは:
+ *   - フリマの相場を取っていないカード（ER・PR 以外）のページを検索に出さない（noindex・サイトマップから外す）
+ *   - Amazon の保護グッズ紹介を出さない
+ * **審査に受かったら false に戻す**（ユーザー指示「審査受かったら戻す」。ここ1か所で両方戻る）
+ */
+export const REVIEW_MODE = true;
+
+/** 検索に出すカードか（公式コード E1-30_ER_p1 などで判定）。審査中はフリマの相場を取っている ER・PR だけ */
+export function indexableCode(code: string): boolean {
+  return !REVIEW_MODE || /_(ER|PR)(_|$)/.test(code);
+}
+
 export const SITE = {
   name: "カドソバ",
   tagline: "フリマの出品データでわかる、アイカツ！アンコールのカード相場",
@@ -26,7 +41,7 @@ export const SITE = {
    * カード保護グッズ（Amazonアソシエイト）紹介セクションを出すかどうか。
    * 2026-11-05 ユーザー指示「日輪と同じ場所配置で置いて」により公開（リンクは日輪と同じ）。
    */
-  showProtectionGoods: true,
+  showProtectionGoods: !REVIEW_MODE, // 審査中は出さない（REVIEW_MODE を参照）
   /**
    * メルカリアンバサダーのアフィリエイトID（カドソバ＝日輪と同じ）。
    *
@@ -66,6 +81,7 @@ export function asset(path: string): string {
 }
 
 export const PAGES = [
+  { href: "/guide", label: "ガイド" },
   { href: "/about", label: "運営者情報" },
   { href: "/terms", label: "利用規約" },
   { href: "/privacy", label: "プライバシーポリシー" },

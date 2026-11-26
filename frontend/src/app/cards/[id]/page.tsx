@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { displayCode, getAllCardCodes, getCard } from "@/lib/cards";
-import { SITE } from "@/lib/site";
+import { SITE, indexableCode } from "@/lib/site";
 import { RARITY_SHORT_LABEL, rarityClass } from "@/lib/rarity";
 import { getGradeData, getRealPriceSeries, getRealSummary, getRealListings, type Grade, type GradeData } from "@/lib/realPrice";
 import { DetailPrice, DetailPriceFromUrl } from "@/components/DetailPrice";
@@ -60,6 +60,8 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `/cards/${encodeURIComponent(id)}` },
+    // 審査中（REVIEW_MODE）は、フリマの相場を取っていないカードを検索に出さない。リンクはたどってよい
+    ...(indexableCode(card.official_code) ? {} : { robots: { index: false, follow: true } }),
     openGraph: { title, description, type: "article" },
   };
 }

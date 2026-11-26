@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllCardCodes } from "@/lib/cards";
-import { PAGES, SITE } from "@/lib/site";
+import { PAGES, SITE, indexableCode } from "@/lib/site";
+import { GUIDES } from "@/lib/guides";
 
 /**
  * サイトマップ（kadosoba.com/aikatsu/sitemap.xml）。カード1枚ずつのページまで検索エンジンに知らせる。
@@ -25,9 +26,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly" as const,
       priority: 0.3,
     })),
+    // ガイド（読み物。2026-11-26〜）
+    ...GUIDES.map((g) => ({
+      url: `${SITE.url}/guide/${g.slug}`,
+      lastModified: new Date(g.updated),
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
   ];
   const codes = await getAllCardCodes();
-  const cards: MetadataRoute.Sitemap = codes.map((code) => ({
+  // 審査中（REVIEW_MODE）は、フリマの相場を取っていないカードを載せない
+  const cards: MetadataRoute.Sitemap = codes.filter(indexableCode).map((code) => ({
     url: `${SITE.url}/cards/${encodeURIComponent(code)}`,
     lastModified: now,
     changeFrequency: "daily",
