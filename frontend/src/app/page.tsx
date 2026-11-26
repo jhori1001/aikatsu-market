@@ -10,7 +10,7 @@ import { CardArt } from "@/components/CardThumb";
 import { BigTile } from "@/components/BigTile";
 import { RankTile } from "@/components/RankTile";
 import { Carousel } from "@/components/Carousel";
-import { AutoMarquee } from "@/components/AutoMarquee";
+import { RareStrip } from "@/components/RareStrip";
 
 // 毎日の更新のあとに1回だけ作り、あとは作り置きを出す（カドソバの F2 と同じ、2026-11-05）。
 // 作り直しは /api/revalidate が行う。見に来た人やロボットが来てもDB（Neon）は起きない。
@@ -165,45 +165,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {rareCards.length > 0 ? (
-        <section className="rank-section">
-          <div className="section-head accent-gold">
-            <h2 className="section-head-title">
-              きらめくレアカード <small>パラレル版</small>
-            </h2>
-            <Link href="/cards?parallel=1" className="section-more">
-              すべて見る
-            </Link>
-          </div>
-          {/* 常に流れ、指で左右にスライドもできる（AutoMarquee、2026-11-16） */}
-          <AutoMarquee seconds={36}>
-              {[0, 1].map((copy) => (
-                <div key={copy} className="auto-marquee-copy" aria-hidden={copy === 1 ? true : undefined}>
-                  {rareCards.map((card) => (
-                    <Link
-                      key={card.id}
-                      href={`/cards/${encodeURIComponent(card.official_code)}`}
-                      className="flow-tile"
-                    >
-                      {/* 絵の上のレアリティの印と下の名前は消し、絵の下側に金額の帯、絵の下にレアリティ
-                          （2026-11-16、ユーザー指示。流れている間に読めなかったため） */}
-                      <div className="flow-tile-art">
-                        <CardArt card={card} showChip={false} />
-                        {priceById.has(card.id) ? (
-                          <span className="flow-tile-price">{yen(priceById.get(card.id) ?? null)}</span>
-                        ) : null}
-                      </div>
-                      <span className="flow-tile-rarity">
-                        {card.is_parallel ? "パラレル " : ""}
-                        {card.code_suffix ?? ""}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              ))}
-          </AutoMarquee>
-        </section>
-      ) : null}
+      {/* きらめくレアカード（カードのページでも同じ帯を使う。components/RareStrip.tsx） */}
+      <RareStrip cards={rareCards} priceById={priceById} home />
 
       {topPriced.length > 0 ? (
         <section className="rank-section">

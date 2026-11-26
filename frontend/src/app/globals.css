@@ -3423,3 +3423,13 @@ th.num {
   font-size: 15px;
 }
 .guide-total strong { font-size: 20px; color: var(--accent-dark); }
+
+/* カードのページの、きらめくレアカードの帯（2026-11-26〜） */
+.strip-norarity .auto-marquee-copy { padding-bottom: 14px; }
+.strip-compact { margin: 4px 0 10px; }
+.strip-compact .section-head { margin-bottom: 6px; }
+.strip-compact .section-head-title { font-size: 13px; }
+.strip-compact .section-more { font-size: 11px; }
+.strip-compact .auto-marquee-copy { gap: 10px; }
+.strip-compact .flow-tile { width: 54px; }
+.strip-compact .flow-tile-price { font-size: 9px; padding: 2px 6px; }

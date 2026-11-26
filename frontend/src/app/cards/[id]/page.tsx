@@ -17,6 +17,7 @@ import { RealSalesTable } from "@/components/RealSalesTable";
 import { ShopRef } from "@/components/ShopRef";
 import { ShopPriceSection } from "@/components/ShopPriceSection";
 import { ProtectionGoods } from "@/components/ProtectionGoods";
+import { RareStrip, getRareStrip } from "@/components/RareStrip";
 
 // 毎日の更新のあとに1回だけ作り、あとは作り置きを出す（カドソバの F2 と同じ、2026-11-05）。
 // 全カードのページをビルドのときに作る（2026-11-17、カドソバと同じ）。毎日の更新の最後に Vercel の Deploy Hook で
@@ -76,6 +77,8 @@ export default async function CardDetailPage({
   if (!card) notFound();
 
   const tracked = isTracked(card);
+  // 帯に流すきらめくレアカード（2026-11-26〜。書き出しの間に1回だけ読む）
+  const rare = await getRareStrip();
   const keyword = searchKeyword(card);
 
   let priceSeries: { date: string; price: number }[] = [];
@@ -109,6 +112,9 @@ export default async function CardDetailPage({
 
   return (
     <>
+      {/* 一番上に、きらめくレアカードの帯（小さめ。2026-11-26、ユーザー指示） */}
+      <RareStrip cards={rare.cards} priceById={rare.priceById} compact />
+
       <p className="breadcrumb">
         <Link href="/cards">カード一覧</Link>
       </p>
@@ -242,6 +248,9 @@ export default async function CardDetailPage({
 
       {tracked ? (
         <>
+          {/* 内訳の上にも同じ帯（ホームと同じ大きさ。2026-11-26、ユーザー指示） */}
+          <RareStrip cards={rare.cards} priceById={rare.priceById} />
+
           <h2 className="section-title">
             出品・取引の内訳 <small>相場の根拠</small>
           </h2>
