@@ -3433,3 +3433,133 @@ th.num {
 .strip-compact .auto-marquee-copy { gap: 10px; }
 .strip-compact .flow-tile { width: 54px; }
 .strip-compact .flow-tile-price { font-size: 9px; padding: 2px 6px; }
+
+/* ---------------- カードのページの名前を1行に（2026-11-27〜） ----------------
+   名前の箱の幅（cqi）を文字数（--n）で割って文字の大きさを決める。長い名前ほど小さく、最大 22px */
+.detail-head-main {
+  flex: 1 1 auto;
+  container-type: inline-size;
+}
+.detail-name {
+  white-space: nowrap;
+  font-size: min(22px, calc(100cqi / var(--n, 10)));
+  overflow: hidden;
+  text-overflow: clip;
+}
+/* スマホでは「すきに追加」をハートだけにして、名前の幅を広げる */
+@media (max-width: 559px) {
+  .detail-head .fav-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .detail-head .fav-btn span { font-size: 20px; }
+  .detail-head .fav-btn .fav-btn-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+/* ---------------- カード一覧の絞り込み（2026-11-27〜） ---------------- */
+.search-row-icon { position: relative; }
+.search-row-icon input { flex: 1; padding-right: 44px; }
+.search-icon-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 17px;
+  cursor: pointer;
+}
+.filter-bar { display: flex; gap: 8px; align-items: center; }
+.filter-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.filter-open.open, .filter-open.has { border-color: var(--accent); color: var(--accent-dark); }
+.filter-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11.5px;
+  line-height: 20px;
+  text-align: center;
+}
+.filter-active { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-tag {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.filter-clear {
+  padding: 5px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.filter-group-title, .filter-field > span {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  display: block;
+}
+.filter-panel .chip-scroll { flex-wrap: wrap; overflow: visible; }
+.filter-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.filter-selects .filter-field:first-child { grid-column: 1 / -1; }
+.filter-selects .idol-select { width: 100%; }
+.filter-close {
+  align-self: center;
+  padding: 8px 28px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-dim);
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fav-btn { position: relative; }
+.fav-btn .fav-btn-text { font-size: inherit; }

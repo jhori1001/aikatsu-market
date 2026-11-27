@@ -67,16 +67,6 @@ export function CardFilters({
   }));
 
   const categoryChips: Chip[] = categoryOptions.map((v) => ({ key: "category", value: v, label: v }));
-  const hasFilter = Boolean(
-    params.get("series") ||
-      params.get("rarity") ||
-      params.get("idol") ||
-      params.get("category") ||
-      params.get("type") ||
-      params.get("brand") ||
-      params.get("q"),
-  );
-
   function ChipRow({ chips }: { chips: Chip[] }) {
     if (chips.length === 0) return null;
     return (
@@ -98,10 +88,41 @@ export function CardFilters({
     );
   }
 
+  // 絞り込みの中身（2026-11-27、ユーザー指摘「カード一覧のところゴチャゴチャしてる」）。
+  // 画面には「検索」「並び順」「絞り込み」だけを出し、条件は「絞り込み」を押したときに開く。
+  // 選んでいる条件は、×で外せる小さな札で並べる
+  const [open, setOpen] = useState(false);
+  const active: { key: string; label: string }[] = [
+    ...(params.get("series") ? [{ key: "series", label: seriesLabel(params.get("series")!) }] : []),
+    ...(params.get("rarity") ? [{ key: "rarity", label: RARITY_SHORT_LABEL[params.get("rarity")!] ?? params.get("rarity")! }] : []),
+    ...(params.get("category") ? [{ key: "category", label: params.get("category")! }] : []),
+    ...(params.get("idol") ? [{ key: "idol", label: params.get("idol")! }] : []),
+    ...(params.get("type") ? [{ key: "type", label: params.get("type")! }] : []),
+    ...(params.get("brand") ? [{ key: "brand", label: params.get("brand")! }] : []),
+    ...(params.get("q") ? [{ key: "q", label: `「${params.get("q")}」` }] : []),
+  ];
+
+  function Select({ k, label, options }: { k: string; label: string; options: string[] }) {
+    if (options.length === 0) return null;
+    return (
+      <label className="filter-field">
+        <span>{label}</span>
+        <select className="idol-select" value={params.get(k) ?? ""} onChange={(e) => apply({ [k]: e.target.value })}>
+          <option value="">すべて</option>
+          {options.map((v) => (
+            <option key={v} value={v}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
+
   return (
     <div className="toolbar">
       <form
-        className="search-row"
+        className="search-row search-row-icon"
         onSubmit={(e) => {
           e.preventDefault();
           apply({ q });
@@ -114,95 +135,70 @@ export function CardFilters({
           onChange={(e) => setQ(e.target.value)}
           enterKeyHint="search"
         />
-        <button type="submit" className="primary">
-          検索
+        <button type="submit" className="search-icon-btn" aria-label="検索">
+          🔍
         </button>
       </form>
 
-      <SortSheet
-        options={SORTS}
-        current={params.get("sort") ?? "code"}
-        onChange={(value) => apply({ sort: value })}
-      />
-
-      <div className="chip-scroll">
+      <div className="filter-bar">
+        <SortSheet
+          options={SORTS}
+          current={params.get("sort") ?? "code"}
+          onChange={(value) => apply({ sort: value })}
+        />
         <button
           type="button"
-          className={`chip ${hasFilter ? "" : "active"}`}
-          onClick={() => router.push("/cards")}
+          className={`filter-open ${open ? "open" : ""} ${active.length ? "has" : ""}`}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
         >
-          すべて
+          絞り込み
+          {active.length ? <span className="filter-count">{active.length}</span> : null}
+          <span className="sort-btn-caret" aria-hidden="true">
+            {open ? "▲" : "▼"}
+          </span>
         </button>
-        {seriesChips.map((chip) => {
-          const active = params.get(chip.key) === chip.value;
-          return (
-            <button
-              key={`${chip.key}:${chip.value}`}
-              type="button"
-              className={`chip ${active ? "active" : ""}`}
-              onClick={() => apply({ [chip.key]: active ? "" : chip.value })}
-            >
-              {chip.label}
-            </button>
-          );
-        })}
       </div>
 
-      <ChipRow chips={rarityChips} />
-      {/* カテゴリ（フルコーデ・トップス…）。公式のカードリストと同じ分け方 */}
-      <ChipRow chips={categoryChips} />
-
-      {/* アイドルは人数が多く、ボタンを並べると何行も場所を取るのでプルダウンにする
-          （2026-10-30、ユーザー指摘） */}
-      {idolOptions.length > 0 ? (
-        <select
-          className="idol-select"
-          aria-label="アイドルで絞り込む"
-          value={params.get("idol") ?? ""}
-          onChange={(e) => apply({ idol: e.target.value })}
-        >
-          <option value="">アイドル：すべて</option>
-          {idolOptions.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
+      {active.length ? (
+        <div className="filter-active">
+          {active.map((a) => (
+            <button key={a.key} type="button" className="filter-tag" onClick={() => apply({ [a.key]: "" })}>
+              {a.label} <span aria-hidden="true">×</span>
+            </button>
           ))}
-        </select>
+          <button type="button" className="filter-clear" onClick={() => router.push("/cards")}>
+            すべて解除
+          </button>
+        </div>
       ) : null}
 
-      {/* タイプとブランドもプルダウン（アイドルと同じ理由で、ボタンだと場所を取る） */}
-      {typeOptions.length > 0 || brandOptions.length > 0 ? (
-        <div className="attr-selects">
-          {typeOptions.length > 0 ? (
-            <select
-              className="idol-select"
-              aria-label="タイプで絞り込む"
-              value={params.get("type") ?? ""}
-              onChange={(e) => apply({ type: e.target.value })}
-            >
-              <option value="">タイプ：すべて</option>
-              {typeOptions.map((v) => (
-                <option key={v} value={v}>
-                  {v}
-                </option>
-              ))}
-            </select>
+      {open ? (
+        <div className="filter-panel">
+          {seriesChips.length > 1 ? (
+            <div className="filter-group">
+              <div className="filter-group-title">弾</div>
+              <ChipRow chips={seriesChips} />
+            </div>
           ) : null}
-          {brandOptions.length > 0 ? (
-            <select
-              className="idol-select"
-              aria-label="ブランドで絞り込む"
-              value={params.get("brand") ?? ""}
-              onChange={(e) => apply({ brand: e.target.value })}
-            >
-              <option value="">ブランド：すべて</option>
-              {brandOptions.map((v) => (
-                <option key={v} value={v}>
-                  {v}
-                </option>
-              ))}
-            </select>
+          <div className="filter-group">
+            <div className="filter-group-title">レアリティ</div>
+            <ChipRow chips={rarityChips} />
+          </div>
+          {categoryChips.length ? (
+            <div className="filter-group">
+              <div className="filter-group-title">部位</div>
+              <ChipRow chips={categoryChips} />
+            </div>
           ) : null}
+          <div className="filter-selects">
+            <Select k="idol" label="アイドル" options={idolOptions} />
+            <Select k="type" label="タイプ" options={typeOptions} />
+            <Select k="brand" label="ブランド" options={brandOptions} />
+          </div>
+          <button type="button" className="filter-close" onClick={() => setOpen(false)}>
+            閉じる
+          </button>
         </div>
       ) : null}
     </div>

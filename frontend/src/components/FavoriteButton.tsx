@@ -22,7 +22,7 @@ export function FavoriteButton({ code }: { code: string }) {
       aria-pressed={active}
     >
       <span aria-hidden="true">{active ? "♥" : "♡"}</span>
-      {active ? "すき済み" : "すきに追加"}
+      <span className="fav-btn-text">{active ? "すき済み" : "すきに追加"}</span>
     </button>
   );
 }

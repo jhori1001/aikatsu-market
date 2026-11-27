@@ -122,7 +122,11 @@ export default async function CardDetailPage({
       <div className="detail-hero">
         <div className="detail-head">
           <div className="detail-head-main">
-            <h1 className="page-title" style={{ marginTop: 0 }}>
+            {/* 名前は1行に収める（2026-11-27、ユーザー指示「2行になってるから1行に」）。文字数に合わせて文字を小さくする */}
+            <h1
+              className="page-title detail-name"
+              style={{ marginTop: 0, ["--n" as string]: Math.max(8, (card.name ?? "（名称未入力）").length) }}
+            >
               {card.name ?? "（名称未入力）"}
             </h1>
             <div className="chip-row">
