@@ -35,7 +35,9 @@ BASE = "https://fullahead-idol.com"
 LIST_URLS = [BASE + "/shopbrand/ak-e01/"]
 USER_AGENT = "aikatsu-market-price-check (+https://aikatsu-market.vercel.app; contact: wanc0968@gmail.com)"
 INTERVAL_SEC = 5.0
-MAX_PAGES = 4
+# 1ページ約50件。カドソバでは3弾（2026-12-03）で4ページを超えて打ち切っていたので、
+# 同じく10ページまで読み、空のページか、前のページと同じ商品しか無いページで止める
+MAX_PAGES = 10
 
 # 下見（probe_fullahead.py）で実際に97件読めた形。商品ページへのリンクは
 # 商品名の直前にある <a href> から別に拾う（店の見た目の作りが変わっても
@@ -115,11 +117,20 @@ def fetch_all() -> tuple[list[ShopItem], bool, list[str]]:
                     if page == 1:
                         complete = False
                     break
+                # 最後のページを過ぎると、同じ商品を返すことがある。新しい商品が無ければ終わり
+                seen = {(x.title, x.price) for x in items}
+                if page > 1 and all((x.title, x.price) in seen for x in got):
+                    logger.info("フルアヘッド %s は前のページと同じ商品だけなので、ここで終わり", url)
+                    break
                 for item in got:
                     if item.stock is None:
                         i = html.find(item.title)
                         unknown_stock.append(html[i: i + 700] if i >= 0 else item.title)
                 items.extend(got)
+            else:
+                # 上限まで読んでもまだ商品があった。全部読めていない可能性がある
+                logger.warning("フルアヘッド %s: %dページまで読んでもまだ続いています", list_url, MAX_PAGES)
+                complete = False
             if not complete:
                 break
     finally:
