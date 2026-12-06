@@ -2140,6 +2140,13 @@ button:active {
   white-space: nowrap;
 }
 
+/* 種別は「確認中」を足して5つになったので、スマホでは左右を詰めて1行に収める（2026-12-06） */
+@media (max-width: 719px) {
+  .filter-row .segmented.tone-status button {
+    padding: 7px 2px;
+  }
+}
+
 .filter-label {
   font-size: 11.5px;
   font-weight: 700;

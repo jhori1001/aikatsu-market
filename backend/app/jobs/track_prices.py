@@ -295,7 +295,7 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False) -> dict:
                             .where(
                                 SaleListing.source == SaleSource.YAHOO_FLEA,
                                 SaleListing.external_id.in_(sold_ids),
-                                SaleListing.listing_status == ListingStatus.OPEN,
+                                SaleListing.listing_status.in_([ListingStatus.OPEN, ListingStatus.UNKNOWN]),
                             )
                             .values(listing_status=ListingStatus.SOLD, sold_at=now, resolved_at=now)
                         )
@@ -327,6 +327,8 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False) -> dict:
                             "item_condition": listing.condition,
                             "condition_grade": classify(listing.condition),
                             "last_seen_at": now,
+                            # 検索で販売中に見えたので、前に確かめた印（取引中など）は消す
+                            "resolved_at": None,
                         }
                         stmt = insert(SaleListing).values(**values)
                         # 同じ出品が別のカードの検索でも見つかることがある。そのときに

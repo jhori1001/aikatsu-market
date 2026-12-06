@@ -22,6 +22,7 @@ const STATUS: [string, string][] = [
   ["sold", "売却済み"],
   ["open", "販売中"],
   ["withdrawn", "取消"],
+  ["unconfirmed", "確認中"],
 ];
 
 const GRADE: [string, string][] = [
@@ -59,6 +60,8 @@ const STATUS_LABEL: Record<string, string> = {
   open: "販売中",
   sold: "売却済み",
   withdrawn: "取消",
+  // 検索から消えたが、売れたか・取消かをまだ確かめていない（「販売中」とは言い切らない）
+  unconfirmed: "確認中",
   unknown: "不明",
 };
 

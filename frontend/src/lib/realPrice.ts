@@ -40,7 +40,10 @@ export type RealListing = {
   lastSeenAt: string;
   /** 売れた日時（商品ページの更新日時）。売切のときだけ */
   soldAt: string | null;
-  /** open（販売中）/ sold（売却済み）/ withdrawn（掲載終了）。resolve_listings が商品ページで確かめる */
+  /**
+   * open（販売中。最新の記録の日の検索で見えた）/ sold（売却済み）/ withdrawn（掲載終了）/
+   * unconfirmed（確認中。検索から消えたが、商品ページでまだ確かめていない・取引中）
+   */
   listingStatus: string;
   /** Yahoo!フリマの状態コード（new / used10 …）。古い記録には無い */
   itemCondition: string | null;
@@ -207,7 +210,19 @@ export async function getRealListings(cardPk: number, limit = 200): Promise<Real
     item_condition: string | null;
     condition_grade: string | null;
   }>(
-    `select id, title, price, url, first_seen_at, last_seen_at, sold_at, listing_status,
+    // 「販売中」と言えるのは、いちばん新しい記録の日の検索で見えた出品だけ（2026-12-06、ユーザー指摘
+    // 「売り切れが販売中になってる」）。それより前に検索から消えた出品は、商品ページで売れたか・取消かを
+    // 確かめるまで分からないので「確認中」（unconfirmed）にする。商品ページで取引中（HOLD）だった
+    // 出品（unknown）も同じ。確かめは1晩80件ずつで追いつかず、12/06 時点で 2,041件が「販売中」のまま残っていた
+    `select id, title, price, url, first_seen_at, last_seen_at, sold_at,
+            case
+              when listing_status = 'open'
+               and (last_seen_at at time zone 'Asia/Tokyo')::date
+                   < (select max(date) from daily_prices where card_pk = $1)
+                then 'unconfirmed'
+              when listing_status = 'unknown' then 'unconfirmed'
+              else listing_status
+            end as listing_status,
             item_condition, condition_grade
        from sale_listings
       where card_pk = $1 and is_adopted is true

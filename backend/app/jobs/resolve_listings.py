@@ -9,6 +9,7 @@
     3. 売り切れなら sold（売れた日時は商品ページの更新日時）
        ページが無ければ withdrawn（掲載終了。売れたとは決めつけない）
        まだ販売中なら last_seen_at を今にする（検索に出なかっただけ）
+       取引中（HOLD）など分からなければ unknown にし、RECHECK_DAYS 日後に確かめ直す（2026-12-06〜）
 
 「売却済みだけに絞り込む検索」（robots.txt で禁止）は使わない。
 相場（販売中の平均）は track_prices がその日の検索結果だけから出すので、ここは相場を変えない。
@@ -24,7 +25,7 @@ import datetime as dt
 import logging
 from collections import Counter
 
-from sqlalchemy import or_, select
+from sqlalchemy import and_, func, or_, select
 
 from app.collectors.yahoo_flea import YahooFleaCollector
 from app.db import session_scope
@@ -41,6 +42,8 @@ STALE_HOURS = 6
 # 商品ページの更新日時を使うので、確かめるのが遅れても日付はずれない）。GitHub Actions の無料枠の節約
 BATCH_SIZE = 80
 DRY_RUN_SAMPLE = 20
+# 取引中（HOLD）だった出品を、もう一度確かめるまでの日数
+RECHECK_DAYS = 3
 
 
 def main() -> None:
@@ -52,13 +55,23 @@ def main() -> None:
 
     now = dt.datetime.now(dt.timezone.utc)
     cutoff = now - dt.timedelta(hours=STALE_HOURS)
+    recheck_cutoff = now - dt.timedelta(days=RECHECK_DAYS)
     with session_scope() as db:
         stale_q = select(SaleListing.id).where(
             SaleListing.source == SaleSource.YAHOO_FLEA,
-            SaleListing.listing_status == ListingStatus.OPEN,
             # 画面に出すのは採用した出品だけなので、除外した出品は確かめない（数を絞るため）
             SaleListing.is_adopted.is_(True),
-            or_(SaleListing.last_seen_at.is_(None), SaleListing.last_seen_at < cutoff),
+            or_(
+                and_(
+                    SaleListing.listing_status == ListingStatus.OPEN,
+                    or_(SaleListing.last_seen_at.is_(None), SaleListing.last_seen_at < cutoff),
+                ),
+                # 前に確かめたとき取引中（HOLD）だった出品は、数日おいて確かめ直す
+                and_(
+                    SaleListing.listing_status == ListingStatus.UNKNOWN,
+                    SaleListing.resolved_at < recheck_cutoff,
+                ),
+            ),
         )
         total = len(db.execute(stale_q).all())
         limit = min(args.limit, DRY_RUN_SAMPLE) if args.dry_run else args.limit
@@ -67,7 +80,7 @@ def main() -> None:
             for r in db.execute(
                 select(SaleListing.id, SaleListing.external_id)
                 .where(SaleListing.id.in_(stale_q))
-                .order_by(SaleListing.last_seen_at.asc())
+                .order_by(func.coalesce(SaleListing.resolved_at, SaleListing.last_seen_at).asc())
                 .limit(limit)
             ).all()
         ]
@@ -112,9 +125,17 @@ def main() -> None:
                     row.sold_at = detail.update_date or now
                     if detail.price:
                         row.price = detail.price
-                else:
-                    # 検索に出なかっただけ、または状態が分からない。販売中のまま、次は少し先に回す
+                elif verdict == "まだ販売中":
+                    # 検索に出なかっただけ。販売中のまま、次は少し先に回す
+                    row.listing_status = ListingStatus.OPEN
+                    row.resolved_at = None
                     row.last_seen_at = now
+                else:
+                    # 取引中（HOLD）など。売れたとも販売中とも言い切れないので unknown（画面は「確認中」）。
+                    # 以前は販売中のまま last_seen_at を今にしていたので、その日の「販売中の平均」を
+                    # 計算し直すと取引中の出品がまざった（2026-12-06）。RECHECK_DAYS 日後に確かめ直す
+                    row.listing_status = ListingStatus.UNKNOWN
+                    row.resolved_at = now
 
     print("結果: " + (", ".join(f"{k} {v}件" for k, v in counts.most_common()) or "なし"))
     if unknown:
