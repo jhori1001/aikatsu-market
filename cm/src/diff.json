@@ -1,6 +1,10 @@
 {
  "date": "2026-12-05",
- "prev_date": "2026-11-21",
+ "prev_date": "2026-11-28",
+ "span": {
+  "label": "1週間",
+  "read": "一週間"
+ },
  "items": [
   {
    "code": "E1-30_ER_p1",
@@ -13,10 +17,10 @@
    "rank": 1,
    "price": 60150,
    "prev_rank": 1,
-   "from": 39470,
+   "from": 58000,
    "to": 60150,
-   "change": 20680,
-   "change_ratio": 52.4,
+   "change": 2150,
+   "change_ratio": 3.7,
    "graph": [
     {
      "date": "2026-11-21",
@@ -86,11 +90,11 @@
    "asking_count": 7,
    "rank": 2,
    "price": 18340,
-   "prev_rank": 8,
-   "from": 8270,
+   "prev_rank": 6,
+   "from": 10750,
    "to": 18340,
-   "change": 10070,
-   "change_ratio": 121.8,
+   "change": 7590,
+   "change_ratio": 70.6,
    "graph": [
     {
      "date": "2026-11-21",
@@ -137,10 +141,10 @@
    "rank": 3,
    "price": 16780,
    "prev_rank": 7,
-   "from": 8410,
+   "from": 8690,
    "to": 16780,
-   "change": 8370,
-   "change_ratio": 99.5,
+   "change": 8090,
+   "change_ratio": 93.1,
    "graph": [
     {
      "date": "2026-11-21",
@@ -194,11 +198,11 @@
    "asking_count": 6,
    "rank": 4,
    "price": 14590,
-   "prev_rank": 6,
-   "from": 9090,
+   "prev_rank": 8,
+   "from": 8590,
    "to": 14590,
-   "change": 5500,
-   "change_ratio": 60.5,
+   "change": 6000,
+   "change_ratio": 69.8,
    "graph": [
     {
      "date": "2026-11-21",
@@ -257,10 +261,10 @@
    "rank": 5,
    "price": 14410,
    "prev_rank": 2,
-   "from": 15730,
+   "from": 15840,
    "to": 14410,
-   "change": -1320,
-   "change_ratio": -8.4,
+   "change": -1430,
+   "change_ratio": -9.0,
    "graph": [
     {
      "date": "2026-11-21",
@@ -331,10 +335,10 @@
    "rank": 6,
    "price": 11860,
    "prev_rank": 3,
-   "from": 12720,
+   "from": 14610,
    "to": 11860,
-   "change": -860,
-   "change_ratio": -6.8,
+   "change": -2750,
+   "change_ratio": -18.8,
    "graph": [
     {
      "date": "2026-11-21",
@@ -405,10 +409,10 @@
    "rank": 7,
    "price": 10570,
    "prev_rank": 5,
-   "from": 10530,
+   "from": 11790,
    "to": 10570,
-   "change": 40,
-   "change_ratio": 0.4,
+   "change": -1220,
+   "change_ratio": -10.3,
    "graph": [
     {
      "date": "2026-11-21",
@@ -479,10 +483,10 @@
    "rank": 8,
    "price": 9940,
    "prev_rank": 4,
-   "from": 10700,
+   "from": 11810,
    "to": 9940,
-   "change": -760,
-   "change_ratio": -7.1,
+   "change": -1870,
+   "change_ratio": -15.8,
    "graph": [
     {
      "date": "2026-11-21",
@@ -553,10 +557,10 @@
    "rank": 9,
    "price": 5270,
    "prev_rank": null,
-   "from": 5360,
+   "from": 5400,
    "to": 5270,
-   "change": -90,
-   "change_ratio": -1.7,
+   "change": -130,
+   "change_ratio": -2.4,
    "graph": [
     {
      "date": "2026-11-21",
@@ -626,11 +630,11 @@
    "asking_count": 27,
    "rank": 10,
    "price": 5200,
-   "prev_rank": 9,
-   "from": 5450,
+   "prev_rank": 10,
+   "from": 5770,
    "to": 5200,
-   "change": -250,
-   "change_ratio": -4.6,
+   "change": -570,
+   "change_ratio": -9.9,
    "graph": [
     {
      "date": "2026-11-21",

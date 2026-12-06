@@ -108,7 +108,12 @@ def main() -> None:
             "change_ratio": round((b - a) / a * 100, 1) if a and b else None,
             "graph": [p for p in c["series"] if p["date"] >= start],
         })
-    json.dump({"date": today, "prev_date": prev["date"], "items": items},
+    # N日前と比べるときの呼び方（画面は「2週間」、声は「二週間」）。前回の動画と比べるときは無し
+    span = None
+    if args.days:
+        span = {7: ("1週間", "一週間"), 14: ("2週間", "二週間")}.get(args.days, (f"{args.days}日", None))
+        span = {"label": span[0], "read": span[1]}
+    json.dump({"date": today, "prev_date": prev["date"], "span": span, "items": items},
               open(os.path.join(ROOT, "src", "diff.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump({"date": today, "items": [{"rank": x["rank"], "code": x["code"], "name": x["name"], "price": x["price"]} for x in items]},
               open(os.path.join(SNAP, f"{today}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

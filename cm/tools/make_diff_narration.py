@@ -54,6 +54,9 @@ def main() -> None:
     items = diff["items"]
     days = (dt.date.fromisoformat(diff["date"]) - dt.date.fromisoformat(diff["prev_date"])).days
     p = pick(items)
+    # N日前と比べるとき（make_diff_data.py --days）は「この二週間で」のように言う
+    span = diff.get("span")
+    span_read = (span.get("read") or f"{kanji(days)}日") if span else None
     new, up, down, top = p["new"], p["up"], p["down"], p["top"]
 
     new_line = (f"{new['name']}が、{RANK[new['rank']]}でトップテン入り！" if new["prev_rank"] is None
@@ -64,9 +67,9 @@ def main() -> None:
                  else f"{down['name']}は、少し値下がり。")
     top_line = f"一位は{top['name']}！"
     if top["change"] and top["change"] > 0:
-        top_line += ("この二週間で" if days == 14 else f"{kanji(days)}日で") + f"、{kanji(top['change'])}円アップ！"
+        top_line += (f"この{span_read}で" if span else f"{kanji(days)}日で") + f"、{kanji(top['change'])}円アップ！"
     script = [
-        ("hook", "アイカツ、パラレルのトップテン。この二週間で、どう動いた？" if days == 14 else f"前回のパラレル、トップテン。{kanji(days)}日でどう動いた？"),
+        ("hook", f"アイカツ、パラレルのトップテン。この{span_read}で、どう動いた？" if span else f"前回のパラレル、トップテン。{kanji(days)}日でどう動いた？"),
         ("chart", new_line),
         ("up", up_line),
         ("down", down_line),
@@ -101,7 +104,8 @@ def main() -> None:
         dur = round(max(minimum[key], lengths[key] + 0.6), 2)
         scenes.append({"key": key, "start": round(t, 2), "dur": dur, "narr": lengths[key]})
         t += dur
-    tl = {"fps": 30, "total": round(t, 2), "scenes": scenes, "days": days, **{k: v["code"] for k, v in p.items()}}
+    tl = {"fps": 30, "total": round(t, 2), "scenes": scenes, "days": days, "span_label": span["label"] if span else None,
+          **{k: v["code"] for k, v in p.items()}}
     json.dump(tl, open(os.path.join(ROOT, "src", "diff-timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"合計 {t:.2f}s", {k: v["name"] for k, v in p.items()})
 

@@ -19,7 +19,8 @@ const FPS = tl.fps;
 const DOWN = "#6f8cff";
 const byCode = (c: string) => diff.items.find((x) => x.code === c) as Item;
 // 比べる相手の呼び方（N日前と比べるときは「2週間前」など。2026-12-06〜）
-const PREV = tl.days === 14 ? "2週間前" : "前回";
+const SPAN = (tl as { span_label?: string | null }).span_label ?? null;
+const PREV = SPAN ? `${SPAN}前` : "前回";
 const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 const sign = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "±");
 const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
@@ -156,9 +157,9 @@ const Hook: React.FC = () => {
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-start", paddingTop: 260, flexDirection: "column", gap: 26 }}>
         <div style={{ fontFamily, fontWeight: 900, fontSize: 46, color: INK, opacity: a, letterSpacing: "0.06em" }}>アイカツ！アンコール パラレルTOP10</div>
         <BigText size={124} color={INK} style={{ transform: `scale(${a})` }}>
-          {tl.days === 14 ? (
+          {SPAN ? (
             <>
-              この<span style={{ color: PINK_DARK }}>2週間</span>で
+              この<span style={{ color: PINK_DARK }}>{SPAN}</span>で
             </>
           ) : (
             <>
