@@ -255,16 +255,26 @@ class YahooFleaCollector:
         html = self._get(url, params)
         return parse_search_html(html, keyword)
 
-    def search_all(self, keyword: str, max_pages: int | None = None) -> list[FleaListing]:
+    def search_all(
+        self, keyword: str, max_pages: int | None = None, *, until_sold: bool = False
+    ) -> list[FleaListing]:
         """必要なだけページを辿る。1ページ100件。
 
         ページ番号は1始まり。総件数から必要ページ数を計算し、
         存在しないページを叩かないようにする（叩くと404が返る）。
+
+        until_sold=True: 販売中の出品が終わり、売り切れが出てきたページで止める。
+        検索結果は販売中が先・売り切れが後ろに並ぶので（2026-12-06 に確かめた。
+        「オーロラキスキャミソール」2,222件: 1〜2ページ目は全部販売中、3ページ目は販売中71・売り切れ29、
+        5ページ目はほぼ売り切れ、10ページ目は全部売り切れ）、そこまで読めば販売中は全部見え、
+        売れたばかりの出品も売り切れとして見える。
         """
         limit = min(max_pages or self.MAX_PAGES, self.MAX_PAGES)
         first = self.search(keyword)
         collected: list[FleaListing] = list(first.listings)
         seen: set[str] = {x.item_id for x in collected}
+        if until_sold and any(not x.is_open for x in first.listings):
+            return collected
 
         per_page = first.total_returned or len(collected)
         if per_page <= 0:
@@ -285,6 +295,8 @@ class YahooFleaCollector:
             new = [x for x in result.listings if x.item_id not in seen]
             seen.update(x.item_id for x in new)
             collected.extend(new)
+            if until_sold and any(not x.is_open for x in result.listings):
+                break
         return collected
 
     def fetch_item(self, item_id: str) -> FleaItemDetail | None:

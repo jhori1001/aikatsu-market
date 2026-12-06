@@ -44,6 +44,8 @@ logger = logging.getLogger(__name__)
 JOB_NAME = "track_prices"
 TARGET_SUFFIXES = ("ER", "PR")
 MIN_SAMPLES_FOR_AVERAGE = 3
+# 1枚あたり読む検索ページの上限（1ページ100件、約3.5秒）
+MAX_SEARCH_PAGES = 10
 
 # 外れ値の除き方はカドソバ（services/pricing.py）と同じ: 中央値の6倍超・6分の1未満を先に落とし、
 # IQR法と中央値の0.5〜2倍のガードをかける（2026-11-11、E1-02_PR_p1 に 899,999円の出品が採用され、
@@ -250,7 +252,11 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False) -> dict:
             for card in cards:
                 keyword = card.name or card.official_code
                 try:
-                    listings = collector.search_all(keyword, max_pages=2)
+                    # 販売中が終わって売り切れが出てくるページまで読む（2026-12-06）。以前は2ページ（200件）で
+                    # 打ち切っていて、26枚とも毎晩200件ちょうどだった。3ページ目以降の販売中を見落とし、
+                    # 売れた出品も検索の「売り切れ」に届かず、商品ページの確かめ（1晩80件）待ちが 2,041件たまり、
+                    # 画面に「販売中」のまま出ていた（ユーザー指摘「アイカツがおかしい」）。上限は10ページ
+                    listings = collector.search_all(keyword, max_pages=MAX_SEARCH_PAGES, until_sold=True)
                 except CrawlError as exc:
                     ctx.log(
                         f"{JOB_NAME}.search",
