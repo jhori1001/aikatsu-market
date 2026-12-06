@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import diff from "./diff.json";
 import tl from "./diff-timeline.json";
-import { BigText, INK, LAVENDER, PINK, PINK_DARK, PinkBg, fontFamily, usePop, yen } from "./common";
+import { BigText, INK, LAVENDER, PINK, PINK_DARK, PinkBg, Sparkles, fontFamily, usePop, yen } from "./common";
 
 /*
  * 「前回のパラレルTOP10、N日でどう動いた？」（縦型 1080×1920、30fps）。2026-11-17〜。
@@ -118,10 +118,42 @@ const Hook: React.FC = () => {
   const a = usePop(0, 10);
   const b = usePop(10, 10);
   const c = usePop(20, 12);
+  // 冒頭にカードを3枚（2026-12-06、ユーザー指示「冒頭はカードを載せたい、3枚ぐらい」）。
+  // この動画で取り上げるカード（上がった・1位・TOP10入り）を扇形に。真ん中が1位
+  const fan = usePop(14, 13);
+  const fanCards = [...new Set([tl.up, tl.top, tl.new])].map(byCode).filter(Boolean);
   return (
     <AbsoluteFill>
       <PinkBg />
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 30 }}>
+      <Sparkles count={30} />
+      <AbsoluteFill style={{ alignItems: "center", top: 1010 }}>
+        <div style={{ position: "relative", width: 1000, height: 460 }}>
+          {fanCards.map((it, i) => {
+            const k = i - (fanCards.length - 1) / 2;
+            const w = it.wide ? 330 : 250;
+            const center = it.code === tl.top;
+            return (
+              <Img
+                key={it.code}
+                src={art(it)}
+                style={{
+                  position: "absolute",
+                  left: 500 - w / 2 + k * 250 * fan,
+                  top: Math.abs(k) * 40 * fan + (it.wide ? 90 : 0),
+                  width: center ? w * 1.15 : w,
+                  marginLeft: center ? -w * 0.075 : 0,
+                  borderRadius: 18,
+                  border: "6px solid #ffffff",
+                  boxShadow: "0 24px 50px rgba(232,64,138,0.3)",
+                  transform: `rotate(${k * 9 * fan}deg) translateY(${(1 - fan) * 800}px)`,
+                  zIndex: center ? 5 : 1,
+                }}
+              />
+            );
+          })}
+        </div>
+      </AbsoluteFill>
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-start", paddingTop: 260, flexDirection: "column", gap: 26 }}>
         <div style={{ fontFamily, fontWeight: 900, fontSize: 46, color: INK, opacity: a, letterSpacing: "0.06em" }}>アイカツ！アンコール パラレルTOP10</div>
         <BigText size={124} color={INK} style={{ transform: `scale(${a})` }}>
           {tl.days === 14 ? (
