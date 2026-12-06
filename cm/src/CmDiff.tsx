@@ -18,6 +18,8 @@ type Item = (typeof diff.items)[number];
 const FPS = tl.fps;
 const DOWN = "#6f8cff";
 const byCode = (c: string) => diff.items.find((x) => x.code === c) as Item;
+// 比べる相手の呼び方（N日前と比べるときは「2週間前」など。2026-12-06〜）
+const PREV = tl.days === 14 ? "2週間前" : "前回";
 const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 const sign = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "±");
 const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
@@ -69,8 +71,8 @@ const Graph: React.FC<{ it: Item; at: number; color: string }> = ({ it, at, colo
     i < 0 ? null : (
       <g opacity={interpolate(prog, [i / iNow - 0.05, i / iNow], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
         <circle cx={X(i)} cy={Y(pts[i].price)} r={strong ? 15 : 12} fill="#ffffff" stroke={strong ? color : "#c9a9bb"} strokeWidth={7} />
-        <text x={X(i) + (strong ? 10 : -18)} y={Y(pts[i].price) + (higher(i) ? -30 : 52)} textAnchor="end" fontFamily={fontFamily} fontWeight={900} fontSize={strong ? 42 : 32} fill={strong ? color : "#8a6b7c"}>
-          {strong ? "今日 " : "前回 "}
+        <text x={X(i) < 300 ? X(i) - 12 : X(i) + (strong ? 10 : -18)} y={Y(pts[i].price) + (higher(i) ? -30 : 52)} textAnchor={X(i) < 300 ? "start" : "end"} fontFamily={fontFamily} fontWeight={900} fontSize={strong ? 42 : 32} fill={strong ? color : "#8a6b7c"}>
+          {strong ? "今日 " : `${PREV} `}
           {yen(pts[i].price)}
         </text>
       </g>
@@ -122,9 +124,17 @@ const Hook: React.FC = () => {
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 30 }}>
         <div style={{ fontFamily, fontWeight: 900, fontSize: 46, color: INK, opacity: a, letterSpacing: "0.06em" }}>アイカツ！アンコール パラレルTOP10</div>
         <BigText size={124} color={INK} style={{ transform: `scale(${a})` }}>
-          前回から
-          <br />
-          <span style={{ color: PINK_DARK }}>{tl.days}日</span>で
+          {tl.days === 14 ? (
+            <>
+              この<span style={{ color: PINK_DARK }}>2週間</span>で
+            </>
+          ) : (
+            <>
+              前回から
+              <br />
+              <span style={{ color: PINK_DARK }}>{tl.days}日</span>で
+            </>
+          )}
         </BigText>
         <BigText size={134} color={PINK_DARK} style={{ transform: `scale(${b}) rotate(${-3 + Math.sin(frame / 5) * 1.2}deg)` }}>
           どう動いた？
@@ -148,9 +158,9 @@ const Chart: React.FC = () => {
   return (
     <AbsoluteFill>
       <PinkBg />
-      <Heading kicker={`前回 ${md(diff.prev_date)} → 今日 ${md(diff.date)}`}>順位の動き</Heading>
+      <Heading kicker={`${PREV} ${md(diff.prev_date)} → 今日 ${md(diff.date)}`}>順位の動き</Heading>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <text x={xL} y={y0 - 66} textAnchor="middle" fontFamily={fontFamily} fontWeight={900} fontSize={32} fill="#8a6b7c">前回</text>
+        <text x={xL} y={y0 - 66} textAnchor="middle" fontFamily={fontFamily} fontWeight={900} fontSize={32} fill="#8a6b7c">{PREV}</text>
         <text x={xR} y={y0 - 66} textAnchor="middle" fontFamily={fontFamily} fontWeight={900} fontSize={32} fill={INK}>今日</text>
         {diff.items.map((it) => {
           const isNew = it.prev_rank === null;
@@ -259,7 +269,7 @@ const End: React.FC = () => {
         <div style={{ fontFamily, fontWeight: 700, fontSize: 24, color: "#8a6b7c", textAlign: "center", lineHeight: 1.7 }}>
           ※ パラレル版の、フリマで販売中の出品の平均（出品3件以上の日）を
           <br />
-          前回 {md(diff.prev_date)} と今日 {md(diff.date)} で比べた参考値です
+          {PREV} {md(diff.prev_date)} と今日 {md(diff.date)} で比べた参考値です
           <br />
           非公式のファンサイトです　VOICEVOX:春日部つむぎ
         </div>

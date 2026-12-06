@@ -64,9 +64,9 @@ def main() -> None:
                  else f"{down['name']}は、少し値下がり。")
     top_line = f"一位は{top['name']}！"
     if top["change"] and top["change"] > 0:
-        top_line += f"{kanji(days)}日で、{kanji(top['change'])}円アップ！"
+        top_line += ("この二週間で" if days == 14 else f"{kanji(days)}日で") + f"、{kanji(top['change'])}円アップ！"
     script = [
-        ("hook", f"前回のパラレル、トップテン。{kanji(days)}日でどう動いた？"),
+        ("hook", "アイカツ、パラレルのトップテン。この二週間で、どう動いた？" if days == 14 else f"前回のパラレル、トップテン。{kanji(days)}日でどう動いた？"),
         ("chart", new_line),
         ("up", up_line),
         ("down", down_line),

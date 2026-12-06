@@ -68,13 +68,24 @@ def card(code: str) -> dict | None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--prev")
+    # 2026-12-06〜: 前回の動画ではなく「N日前」と比べる（各カードのページの推移から、N日前の順位と金額を作る）
+    ap.add_argument("--days", type=int)
     args = ap.parse_args()
-    today = dt.date.today().isoformat()
-    snaps = sorted(p for p in glob.glob(os.path.join(SNAP, "*.json")) if not p.endswith(f"{today}.json"))
-    prev = json.load(open(os.path.join(SNAP, f"{args.prev}.json") if args.prev else snaps[-1], encoding="utf-8"))
+    cards = [c for c in (card(code) for code in parallel_codes()) if c and c["current"]]
+    if args.days:
+        today = max(p["date"] for c in cards for p in c["series"])
+        pdate = (dt.date.fromisoformat(today) - dt.timedelta(days=args.days)).isoformat()
+        def at(c):
+            ps = [p for p in c["series"] if p["date"] <= pdate]
+            return ps[-1]["price"] if ps else None
+        old = sorted([c for c in cards if at(c)], key=lambda c: -at(c))
+        prev = {"date": pdate, "items": [{"rank": i + 1, "code": c["code"]} for i, c in enumerate(old[:TOP])]}
+    else:
+        today = dt.date.today().isoformat()
+        snaps = sorted(p for p in glob.glob(os.path.join(SNAP, "*.json")) if not p.endswith(f"{today}.json"))
+        prev = json.load(open(os.path.join(SNAP, f"{args.prev}.json") if args.prev else snaps[-1], encoding="utf-8"))
     prev_rank = {x["code"]: x["rank"] for x in prev["items"]}
 
-    cards = [c for c in (card(code) for code in parallel_codes()) if c and c["current"]]
     cards.sort(key=lambda c: -c["current"])
     os.makedirs(os.path.join(ROOT, "public", "cards"), exist_ok=True)
     start = (dt.date.fromisoformat(today) - dt.timedelta(days=GRAPH_DAYS)).isoformat()
@@ -84,7 +95,8 @@ def main() -> None:
         if not os.path.exists(path):
             open(path, "wb").write(get(f"/img/cards/{c['code']}/front-large.webp"))
         ser = {p["date"]: p["price"] for p in c["series"]}
-        a, b = ser.get(prev["date"]), ser.get(today)
+        a = ser.get(prev["date"]) or next((p["price"] for p in reversed(c["series"]) if p["date"] <= prev["date"]), None)
+        b = ser.get(today)
         items.append({
             **{k: c[k] for k in ("code", "rarity", "name", "idol", "wide", "basis", "asking_count")},
             "rank": i + 1,
