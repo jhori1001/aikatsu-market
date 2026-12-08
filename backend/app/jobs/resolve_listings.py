@@ -42,6 +42,10 @@ STALE_HOURS = 6
 # 商品ページの更新日時を使うので、確かめるのが遅れても日付はずれない）。GitHub Actions の無料枠の節約
 BATCH_SIZE = 80
 DRY_RUN_SAMPLE = 20
+# 確かめ待ちが溜まっているあいだだけ、1晩に確かめる件数を増やす（2026-12-06、ユーザー指示
+# 「12月17日に診断でるから正直片付けたい」）。12/7 時点で 1,857件 → 1晩250件で 12/16 までに片付く。
+# 溜まりが BATCH_SIZE の2倍以下になれば、自動で BATCH_SIZE（80件）に戻る。250件は約17分
+CATCH_UP_SIZE = 250
 # 取引中（HOLD）だった出品を、もう一度確かめるまでの日数
 RECHECK_DAYS = 3
 
@@ -74,7 +78,11 @@ def main() -> None:
             ),
         )
         total = len(db.execute(stale_q).all())
-        limit = min(args.limit, DRY_RUN_SAMPLE) if args.dry_run else args.limit
+        limit = args.limit
+        if total > BATCH_SIZE * 2 and limit == BATCH_SIZE:
+            limit = CATCH_UP_SIZE
+        if args.dry_run:
+            limit = min(limit, DRY_RUN_SAMPLE)
         targets = [
             (r.id, r.external_id)
             for r in db.execute(
