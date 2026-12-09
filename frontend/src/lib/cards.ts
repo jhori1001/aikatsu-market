@@ -186,7 +186,8 @@ export async function getRareCards(limit = 14): Promise<Card[]> {
  * ホームの数字（カドソバのヒーローと同じ3つ）。
  * - 収録カード: 図鑑に載っているカードの数
  * - 追跡中の出品: いちばん新しい記録の日に販売中だった、相場に採用している出品の数
- * - 更新状態: 毎日の相場の記録（track_prices）が2日以内に成功していれば Active
+ * - 更新状態: 毎日の相場の記録（track_prices）が2日以内に成功（一部失敗＝partial も含む）していれば Active
+ *   （2026-12-09: 12/8 が partial で「停止中」と出たため。partial も相場は更新されている）
  */
 export async function getHomeStats(): Promise<{
   total: number;
@@ -201,7 +202,7 @@ export async function getHomeStats(): Promise<{
            and (l.last_seen_at at time zone 'Asia/Tokyo')::date =
                (select max(date) from daily_prices)) as tracked,
        exists(select 1 from batches b
-               where b.name = 'track_prices' and b.status = 'success'
+               where b.name = 'track_prices' and b.status in ('success', 'partial')
                  and b.finished_at > now() - interval '48 hours') as active`,
   );
   const r = rows[0];
