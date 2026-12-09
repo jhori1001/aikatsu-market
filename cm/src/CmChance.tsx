@@ -306,7 +306,7 @@ export const CmChance: React.FC<{ bgm?: boolean }> = ({ bgm = true }) => {
   return (
     <AbsoluteFill style={{ background: "#fff0f7" }}>
       {/* BGM はランキング動画（CmRanking）の曲を使い回す */}
-      {bgm ? <Audio src={staticFile("audio/bgm-rank.wav")} volume={0.3 * fadeOut} /> : null}
+      {bgm ? <Audio src={staticFile("audio/bgm-aikatsu.mp3")} loop volume={0.22 * fadeOut} /> : null}
       {(tl.scenes as Scene[]).map((s) => (
         <Sequence key={s.key} from={Math.round(s.start * FPS)} durationInFrames={Math.round(s.dur * FPS)}>
           {body(s)}

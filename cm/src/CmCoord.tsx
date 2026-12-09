@@ -164,7 +164,7 @@ export const CmCoord: React.FC = () => {
   const fadeOut = interpolate(frame, [COORD_FRAMES - 30, COORD_FRAMES], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <AbsoluteFill style={{ background: "#fff0f7" }}>
-      <Audio src={staticFile("audio/bgm-rank.wav")} volume={0.3 * fadeOut} />
+      <Audio src={staticFile("audio/bgm-aikatsu.mp3")} loop volume={0.22 * fadeOut} />
       {tl.scenes.map((s) => {
         const len = Math.round(s.dur * FPS);
         const i = s.key.startsWith("c") ? Number(s.key.slice(1)) : -1;

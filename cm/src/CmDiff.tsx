@@ -327,7 +327,7 @@ export const CmDiff: React.FC = () => {
   const fadeOut = interpolate(frame, [DIFF_FRAMES - 30, DIFF_FRAMES], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <AbsoluteFill style={{ background: "#fff0f7" }}>
-      <Audio src={staticFile("audio/bgm-rank.wav")} volume={0.32 * fadeOut} />
+      <Audio src={staticFile("audio/bgm-aikatsu.mp3")} loop volume={0.22 * fadeOut} />
       {tl.scenes.map((s) => (
         <Sequence key={s.key} from={Math.round(s.start * FPS)} durationInFrames={Math.round(s.dur * FPS)}>
           {body[s.key]}
