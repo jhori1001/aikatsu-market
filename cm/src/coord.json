@@ -1,0 +1,218 @@
+{
+ "date": "2026-12-09",
+ "count": 6,
+ "coords": [
+  {
+   "title": "クリアネイビーコー",
+   "idol": "音城ノエル",
+   "brand": "エンジェリーシュガー",
+   "items": [
+    {
+     "code": "E1-17_R",
+     "name": "クリアネイビーコートップス",
+     "idol": "音城ノエル",
+     "brand": "エンジェリーシュガー",
+     "category": "トップス",
+     "rarity": "R",
+     "wide": false,
+     "price": 80,
+     "basis": "shop"
+    },
+    {
+     "code": "E1-18_R",
+     "name": "クリアネイビーコートスカート",
+     "idol": "音城ノエル",
+     "brand": "エンジェリーシュガー",
+     "category": "ボトムス",
+     "rarity": "R",
+     "wide": false,
+     "price": 80,
+     "basis": "shop"
+    },
+    {
+     "code": "E1-19_R",
+     "name": "クリアネイビーコーパンプス",
+     "idol": "音城ノエル",
+     "brand": "エンジェリーシュガー",
+     "category": "シューズ",
+     "rarity": "R",
+     "wide": false,
+     "price": 80,
+     "basis": "shop"
+    },
+    {
+     "code": "E1-20_R",
+     "name": "クリアネイビーコーアクセ",
+     "idol": "音城ノエル",
+     "brand": "エンジェリーシュガー",
+     "category": "アクセサリー",
+     "rarity": "R",
+     "wide": true,
+     "price": 80,
+     "basis": "shop"
+    }
+   ],
+   "total": 320,
+   "display": "クリアネイビー"
+  },
+  {
+   "title": "チャーミーリボン",
+   "idol": "姫石らき",
+   "brand": "メープルリボン",
+   "items": [
+    {
+     "code": "E1-13_R",
+     "name": "チャーミーリボントップス",
+     "idol": "姫石らき",
+     "brand": "メープルリボン",
+     "category": "トップス",
+     "rarity": "R",
+     "wide": false,
+     "price": 80,
+     "basis": "shop"
+    },
+    {
+     "code": "E1-14_R",
+     "name": "チャーミーリボンスカート",
+     "idol": "姫石らき",
+     "brand": "メープルリボン",
+     "category": "ボトムス",
+     "rarity": "R",
+     "wide": false,
+     "price": 80,
+     "basis": "shop"
+    },
+    {
+     "code": "E1-15_R",
+     "name": "チャーミーリボンサンダル",
+     "idol": "姫石らき",
+     "brand": "メープルリボン",
+     "category": "シューズ",
+     "rarity": "R",
+     "wide": false,
+     "price": 80,
+     "basis": "shop"
+    },
+    {
+     "code": "E1-16_R",
+     "name": "チャーミーリボンアクセ",
+     "idol": "姫石らき",
+     "brand": "メープルリボン",
+     "category": "アクセサリー",
+     "rarity": "R",
+     "wide": true,
+     "price": 80,
+     "basis": "shop"
+    }
+   ],
+   "total": 320,
+   "display": "チャーミーリボン"
+  },
+  {
+   "title": "天の川コズミック",
+   "idol": "霧矢あおい",
+   "brand": "フューチャリングガール",
+   "items": [
+    {
+     "code": "E1-33_PR",
+     "name": "天の川コズミックワンショルダー",
+     "idol": "霧矢あおい",
+     "brand": "フューチャリングガール",
+     "category": "トップス",
+     "rarity": "PR",
+     "wide": false,
+     "price": 740,
+     "basis": "flea"
+    },
+    {
+     "code": "E1-34_PR",
+     "name": "天の川コズミックスカート",
+     "idol": "霧矢あおい",
+     "brand": "フューチャリングガール",
+     "category": "ボトムス",
+     "rarity": "PR",
+     "wide": false,
+     "price": 770,
+     "basis": "flea"
+    },
+    {
+     "code": "E1-35_PR",
+     "name": "天の川コズミックブーツ",
+     "idol": "霧矢あおい",
+     "brand": "フューチャリングガール",
+     "category": "シューズ",
+     "rarity": "PR",
+     "wide": false,
+     "price": 830,
+     "basis": "flea"
+    },
+    {
+     "code": "E1-36_PR",
+     "name": "天の川コズミックカチューシャ",
+     "idol": "霧矢あおい",
+     "brand": "フューチャリングガール",
+     "category": "アクセサリー",
+     "rarity": "PR",
+     "wide": true,
+     "price": 960,
+     "basis": "flea"
+    }
+   ],
+   "total": 3300,
+   "display": "天の川コズミック"
+  },
+  {
+   "title": "オーロラキス",
+   "idol": "星宮いちご",
+   "brand": "エンジェリーシュガー",
+   "items": [
+    {
+     "code": "E1-01_PR",
+     "name": "オーロラキスキャミソール",
+     "idol": "星宮いちご",
+     "brand": "エンジェリーシュガー",
+     "category": "トップス",
+     "rarity": "PR",
+     "wide": false,
+     "price": 1670,
+     "basis": "flea"
+    },
+    {
+     "code": "E1-02_PR",
+     "name": "オーロラキスドレープスカート",
+     "idol": "星宮いちご",
+     "brand": "エンジェリーシュガー",
+     "category": "ボトムス",
+     "rarity": "PR",
+     "wide": false,
+     "price": 1770,
+     "basis": "flea"
+    },
+    {
+     "code": "E1-03_PR",
+     "name": "オーロラキスバレエシューズ",
+     "idol": "星宮いちご",
+     "brand": "エンジェリーシュガー",
+     "category": "シューズ",
+     "rarity": "PR",
+     "wide": false,
+     "price": 1520,
+     "basis": "flea"
+    },
+    {
+     "code": "E1-04_PR",
+     "name": "オーロラキスリボン",
+     "idol": "星宮いちご",
+     "brand": "エンジェリーシュガー",
+     "category": "アクセサリー",
+     "rarity": "PR",
+     "wide": true,
+     "price": 2060,
+     "basis": "flea"
+    }
+   ],
+   "total": 7020,
+   "display": "オーロラキス"
+  }
+ ]
+}

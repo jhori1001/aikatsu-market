@@ -7,6 +7,7 @@ import { CmRanking, RANKING_FRAMES } from "./CmRanking";
 import { CmPromo, PROMO_FRAMES } from "./CmPromo";
 import { CmDiff, DIFF_FRAMES } from "./CmDiff";
 import { CmChance, CHANCE_FRAMES } from "./CmChance";
+import { CmCoord, COORD_FRAMES } from "./CmCoord";
 
 // 15秒（30fps × 450フレーム）、縦型 1080×1920。TikTok 用と YouTube ショート用の2本
 export const RemotionRoot: React.FC = () => (
@@ -25,6 +26,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="CmChance" component={CmChance} durationInFrames={CHANCE_FRAMES} fps={30} width={1080} height={1920} />
     {/* BGM なし（アプリの中の曲を重ねる用） */}
     <Composition id="CmChanceNoBgm" component={CmChance} durationInFrames={CHANCE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ bgm: false }} />
+    {/* 推しコーデ一式いくら？（2026-12-09〜） */}
+    <Composition id="CmCoord" component={CmCoord} durationInFrames={COORD_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="CmDiff" component={CmDiff} durationInFrames={DIFF_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
