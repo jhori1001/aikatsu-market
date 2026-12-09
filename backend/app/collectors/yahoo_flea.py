@@ -263,17 +263,24 @@ class YahooFleaCollector:
         ページ番号は1始まり。総件数から必要ページ数を計算し、
         存在しないページを叩かないようにする（叩くと404が返る）。
 
-        until_sold=True: 販売中の出品が終わり、売り切れが出てきたページで止める。
-        検索結果は販売中が先・売り切れが後ろに並ぶので（2026-12-06 に確かめた。
-        「オーロラキスキャミソール」2,222件: 1〜2ページ目は全部販売中、3ページ目は販売中71・売り切れ29、
-        5ページ目はほぼ売り切れ、10ページ目は全部売り切れ）、そこまで読めば販売中は全部見え、
-        売れたばかりの出品も売り切れとして見える。
+        until_sold=True: 販売中が1件も無いページまで読んで止める。
+        検索結果はおおむね販売中が先・売り切れが後ろに並ぶが、きれいには分かれない
+        （「オーロラキスキャミソール」2,222件: 1〜2ページ目は全部販売中、3ページ目 販売中71・売り切れ29、
+        4ページ目 29・71、5ページ目 4・96、6ページ目 5・95、7〜8・10ページ目は全部売り切れ）。
+        2026-12-06〜08 は売り切れが出た最初のページで止めていて、4ページ目以降の販売中を毎晩取りこぼし、
+        確かめ待ちが減らなかった（12/8: 250件確かめても 1,857 → 1,918件）。
         """
         limit = min(max_pages or self.MAX_PAGES, self.MAX_PAGES)
-        first = self.search(keyword)
+        try:
+            first = self.search(keyword)
+        except CrawlError as exc:
+            # 1件も出品が無い言葉は 404 が返る（2弾の出たばかりのカードなど）。失敗ではなく0件
+            if exc.http_status == 404:
+                return []
+            raise
         collected: list[FleaListing] = list(first.listings)
         seen: set[str] = {x.item_id for x in collected}
-        if until_sold and any(not x.is_open for x in first.listings):
+        if until_sold and not any(x.is_open for x in first.listings):
             return collected
 
         per_page = first.total_returned or len(collected)
@@ -295,7 +302,7 @@ class YahooFleaCollector:
             new = [x for x in result.listings if x.item_id not in seen]
             seen.update(x.item_id for x in new)
             collected.extend(new)
-            if until_sold and any(not x.is_open for x in result.listings):
+            if until_sold and not any(x.is_open for x in result.listings):
                 break
         return collected
 
