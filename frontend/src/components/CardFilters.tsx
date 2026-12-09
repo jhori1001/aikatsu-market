@@ -153,7 +153,7 @@ export function CardFilters({
           onClick={() => setOpen((v) => !v)}
         >
           絞り込み
-          {active.length ? <span className="filter-open-count">{active.length}</span> : null}
+          {active.length ? <span className="filter-count">{active.length}</span> : null}
           <span className="sort-btn-caret" aria-hidden="true">
             {open ? "▲" : "▼"}
           </span>
