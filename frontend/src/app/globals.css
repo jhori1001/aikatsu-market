@@ -3503,7 +3503,9 @@ th.num {
   cursor: pointer;
 }
 .filter-open.open, .filter-open.has { border-color: var(--accent); color: var(--accent-dark); }
-.filter-count {
+/* 「絞り込み」ボタンの件数の札。内訳の表の .filter-count（「133件」）と名前が重なり、表の件数まで札になっていた
+   （2026-12-09、ユーザー指摘）ので名前を分けた */
+.filter-open-count {
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
