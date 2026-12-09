@@ -21,8 +21,15 @@ export function PriceSection({
   const [range, setRange] = useState<number | null>(30);
 
   const visible = useMemo(() => {
-    if (range === null) return points;
-    return points.slice(Math.max(0, points.length - range));
+    if (range === null || points.length === 0) return points;
+    // 最後の N 点ではなく日付で区切る（抜けた日があると N 日より前までさかのぼっていた）。
+    // 「7日間」の差はちょうど7日前と比べるので、その日も入れる（N+1 日分。2026-12-09、ユーザー指摘「7日間の表示おかしい」）
+    // DB の日付は Date で来ることもあるので、"2026-12-09" の形にそろえて比べる
+    const day = (d: string | Date) => (typeof d === "string" ? d : new Date(d).toISOString()).slice(0, 10);
+    const last = new Date(day(points[points.length - 1].date));
+    last.setUTCDate(last.getUTCDate() - range);
+    const since = last.toISOString().slice(0, 10);
+    return points.filter((p) => day(p.date) >= since);
   }, [points, range]);
 
   return (

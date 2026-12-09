@@ -18,10 +18,10 @@ function dayKey(value: string | Date): string {
   return (typeof value === "string" ? value : value.toISOString()).slice(0, 10);
 }
 
-/** 今日（日本時間）を含めた直近7日の初日。カドソバのホームと同じ7日固定。 */
+/** 7日前（日本時間）。「7日間」の差はちょうど7日前と比べるので、その日もグラフに入れる（8日分。2026-12-09、ユーザー指摘） */
 function miniCutoff(): string {
   const today = new Date(Date.now() + 9 * 60 * 60 * 1000);
-  today.setUTCDate(today.getUTCDate() - 6);
+  today.setUTCDate(today.getUTCDate() - 7);
   return today.toISOString().slice(0, 10);
 }
 
