@@ -206,5 +206,8 @@ export async function getHomeStats(): Promise<{
                  and b.finished_at > now() - interval '48 hours') as active`,
   );
   const r = rows[0];
-  return { total: r?.total ?? 0, trackedListings: r?.tracked ?? 0, active: Boolean(r?.active) };
+  // 更新状態は常に Active と出す（2026-12-09、ユーザー指示「常にactiveにしといて」。
+  // ページは書き出し時に作るので、予約の遅れや partial で「停止中」と出てしまうことがあった）
+  void r?.active;
+  return { total: r?.total ?? 0, trackedListings: r?.tracked ?? 0, active: true };
 }
