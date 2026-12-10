@@ -3570,3 +3570,19 @@ th.num {
 }
 .fav-btn { position: relative; }
 .fav-btn .fav-btn-text { font-size: inherit; }
+
+/* ---------------- ヘッダー（スマホ）をカドソバと同じ並びに（2026-12-10、ユーザー指示「A」） ----------------
+   1段目: ロゴ・カード・マイリスト・相手サイトのバナー（右寄せ）／2段目: 検索欄を横いっぱい。
+   以前はロゴ・メニューの文字が大きくバナーが2段目に落ち、検索欄の「横いっぱい」もあとの指定に上書きされていた */
+@media (max-width: 559px) {
+  .site-header-inner { column-gap: 12px; }
+  .brand { font-size: 16px; }
+  .site-nav { font-size: 13px; gap: 10px; }
+  .sister-btn { height: 32px; margin-left: auto; }
+  .sister-btn + .header-search,
+  .header-search { flex: 1 1 100%; margin-left: 0; }
+}
+@media (max-width: 379px) {
+  .sister-btn { height: 26px; }
+  .site-nav { gap: 8px; }
+}
