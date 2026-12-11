@@ -3,6 +3,7 @@ import { getAllCardCodes } from "@/lib/cards";
 import { PAGES, SITE, indexableCode } from "@/lib/site";
 import { GUIDES } from "@/lib/guides";
 import { COLUMN_ARTICLES } from "@/lib/column";
+import { getPosts, postHref } from "@/lib/columnPosts";
 
 /**
  * サイトマップ（kadosoba.com/aikatsu/sitemap.xml）。カード1枚ずつのページまで検索エンジンに知らせる。
@@ -33,6 +34,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: a.daily ? now : new Date(a.updated),
       changeFrequency: a.daily ? ("daily" as const) : ("weekly" as const),
       priority: 0.8,
+    })),
+    // 日付つきのコラム記事（2026-12-11〜、1日1本たまっていく）と、その一覧
+    { url: `${SITE.url}/column/archive`, lastModified: now, changeFrequency: "daily" as const, priority: 0.5 },
+    ...getPosts().map((p) => ({
+      url: `${SITE.url}${postHref(p)}`,
+      lastModified: new Date(p.date),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
     // ガイド（読み物。2026-11-26〜）
     ...GUIDES.map((g) => ({

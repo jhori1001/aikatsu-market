@@ -5,6 +5,7 @@ import { getTrackedData, type TrackedCardData } from "@/lib/realPrice";
 import { SITE, asset } from "@/lib/site";
 import { yen } from "@/lib/guideData";
 import { Point } from "@/components/GuideParts";
+import { getPosts, mdDate, postHref } from "@/lib/columnPosts";
 
 export const dynamic = "force-static";
 
@@ -171,6 +172,21 @@ export default async function Page() {
         くわしくは<Link href="/guide/how-to-read-prices">相場の見方</Link>、パラレル版と通常版の違いは
         <Link href="/guide/parallel-list">ER・PRとパラレルの一覧</Link>で説明しています。
       </Point>
+
+      {getPosts().length ? (
+        <>
+          <h2>最近の相場まとめ記事</h2>
+          <p>日ごとの動きや、アイドル別・コーデ別の値段は、日付つきの記事にまとめています。</p>
+          <ul className="column-archive">
+            {getPosts().slice(0, 5).map((p) => (
+              <li key={p.slug}>
+                <time dateTime={p.date}>{mdDate(p.date)}</time>
+                <Link href={postHref(p)}>{p.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
 
       <h2>ほかのコラム</h2>
       <ul className="guide-more">
