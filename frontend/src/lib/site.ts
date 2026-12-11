@@ -82,7 +82,7 @@ export function asset(path: string): string {
 }
 
 export const PAGES = [
-  { href: "/guide", label: "ガイド" },
+  { href: "/column", label: "コラム" },
   { href: "/about", label: "運営者情報" },
   { href: "/terms", label: "利用規約" },
   { href: "/privacy", label: "プライバシーポリシー" },

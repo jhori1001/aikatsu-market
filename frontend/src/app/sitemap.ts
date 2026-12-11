@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getAllCardCodes } from "@/lib/cards";
 import { PAGES, SITE, indexableCode } from "@/lib/site";
 import { GUIDES } from "@/lib/guides";
+import { COLUMN_ARTICLES } from "@/lib/column";
 
 /**
  * サイトマップ（kadosoba.com/aikatsu/sitemap.xml）。カード1枚ずつのページまで検索エンジンに知らせる。
@@ -25,6 +26,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "yearly" as const,
       priority: 0.3,
+    })),
+    // コラム（2026-12-11〜）。毎日更新の記事は daily
+    ...COLUMN_ARTICLES.map((a) => ({
+      url: `${SITE.url}${a.href}`,
+      lastModified: a.daily ? now : new Date(a.updated),
+      changeFrequency: a.daily ? ("daily" as const) : ("weekly" as const),
+      priority: 0.8,
     })),
     // ガイド（読み物。2026-11-26〜）
     ...GUIDES.map((g) => ({
