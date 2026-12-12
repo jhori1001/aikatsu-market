@@ -3657,3 +3657,165 @@ th.num {
 .column-compact th, .column-compact td { white-space: normal; padding: 6px 5px; font-size: 13px; }
 .column-compact td { white-space: nowrap; text-align: right; }
 .column-compact thead th { white-space: nowrap; font-size: 12px; text-align: center; }
+
+/* ================= 日付つきコラム記事（2026-12-12〜 作り直し）=================
+   ユーザー指示「なんかダサい、こんな感じにして」（トレカ攻略サイトの記事）。
+   目次・帯の見出し・ポイントの箱・大きい絵のランキング・色つきの表 */
+.post { max-width: 44rem; margin: 0 auto; padding-bottom: 32px; font-size: 15px; line-height: 1.85; color: var(--text); }
+.post p { margin: 0 0 1em; }
+.post a { color: var(--accent-dark); font-weight: 700; }
+.post-crumb { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 12px; font-size: 12px; color: var(--text-faint); }
+.post-crumb a { color: var(--text-dim); font-weight: 600; text-decoration: none; }
+
+.post-head { margin-bottom: 18px; }
+.post-eye {
+  position: relative;
+  height: 190px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,.75) 0 2px, transparent 3px) 0 0 / 34px 34px,
+    linear-gradient(135deg, #ffd1e6 0%, #ffe9f4 45%, #e9ddff 100%);
+  box-shadow: var(--shadow);
+}
+.post-eye-label {
+  position: absolute; left: 14px; top: 12px; z-index: 5;
+  padding: 3px 10px; border-radius: 999px;
+  background: rgba(255,255,255,.85); color: var(--accent-dark);
+  font-size: 11px; font-weight: 800;
+}
+.post-eye-cards { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.post-eye-card {
+  height: 150px; width: auto; border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(58,34,51,.25);
+  border: 3px solid #fff; background: #fff;
+}
+.post-eye-card.is-wide { height: 104px; }
+.post-eye-card.is-1 { z-index: 3; transform: translateY(6px); }
+.post-eye-card.is-2 { z-index: 2; transform: translateX(-58px) rotate(-9deg) scale(.86); order: -1; margin-right: -90px; }
+.post-eye-card.is-3 { z-index: 1; transform: translateX(58px) rotate(9deg) scale(.86); margin-left: -90px; }
+.post-cat {
+  display: inline-flex; gap: 6px; align-items: center; margin: 0 0 8px !important;
+  padding: 2px 12px; border-radius: 999px; background: var(--accent); color: #fff;
+  font-size: 12px; font-weight: 800;
+}
+.post-title { font-family: "Zen Maru Gothic", sans-serif; font-size: 22px; line-height: 1.5; font-weight: 900; margin: 0 0 10px; }
+@media (min-width: 720px) { .post-title { font-size: 27px; } .post-eye { height: 240px; } .post-eye-card { height: 190px; } }
+.post-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-dim); font-weight: 600; margin: 0 !important; }
+.post-lead {
+  padding: 14px 16px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--border);
+}
+
+.post-toc { margin: 22px 0; border: 2px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; }
+.post-toc-title { margin: 0 !important; padding: 8px 14px; background: var(--accent-soft); color: var(--accent-dark); font-weight: 900; font-size: 14px; }
+.post-toc-title::before { content: "☰ "; }
+.post-toc ol { margin: 0; padding: 10px 14px 12px 34px; counter-reset: toc; }
+.post-toc li { font-size: 14px; line-height: 1.6; padding: 4px 0; border-bottom: 1px dashed var(--border); }
+.post-toc li:last-child { border-bottom: 0; }
+.post-toc a { color: var(--text); font-weight: 700; text-decoration: none; }
+
+.post-summary {
+  position: relative; margin: 22px 0; padding: 26px 16px 12px;
+  border: 2px solid var(--accent); border-radius: var(--radius-sm); background: #fff;
+}
+.post-summary-title {
+  position: absolute; top: -13px; left: 12px; margin: 0 !important;
+  padding: 2px 14px; border-radius: 999px; background: var(--accent); color: #fff;
+  font-weight: 900; font-size: 13px; line-height: 1.6;
+}
+.post-summary-title::before { content: "✔ "; }
+.post-summary ul { margin: 0; padding: 0; list-style: none; }
+.post-summary li { position: relative; padding: 6px 0 6px 24px; border-bottom: 1px dashed var(--border); font-size: 14px; line-height: 1.7; }
+.post-summary li:last-child { border-bottom: 0; }
+.post-summary li::before { content: "♦"; position: absolute; left: 4px; color: var(--accent); }
+
+.post-h2 {
+  margin: 36px 0 16px; padding: 12px 14px 12px 16px;
+  border-radius: 10px; color: #fff; font-size: 18px; line-height: 1.5; font-weight: 900;
+  background: linear-gradient(100deg, var(--accent) 0%, #ff8cc0 70%, var(--lavender) 100%);
+  box-shadow: 0 3px 0 var(--accent-dark);
+  scroll-margin-top: calc(var(--header-h) + 60px);
+}
+.post-h3 { margin: 26px 0 12px; padding: 4px 0 4px 12px; border-left: 5px solid var(--accent); font-size: 16px; font-weight: 900; }
+.post-list { padding-left: 1.3em; }
+.post-list li { margin: 4px 0; }
+
+.post-figure { margin: 16px 0 20px; }
+.post-figure figcaption { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+.post-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.post-rank-link {
+  display: grid; grid-template-columns: 44px 76px minmax(0, 1fr); gap: 10px; align-items: center;
+  padding: 10px; border-radius: var(--radius-sm); background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  color: var(--text) !important; text-decoration: none !important;
+}
+.post-rank-no { display: grid; place-items: center; font-family: "Zen Maru Gothic", sans-serif; font-size: 22px; font-weight: 900; line-height: 1; color: var(--text-dim); }
+.post-rank-no small { font-size: 11px; margin-top: 2px; }
+.post-rank-crown { font-size: 18px; line-height: 1; margin-bottom: 2px; }
+.post-rank-item.is-1 .post-rank-link { border: 2px solid var(--gold); background: linear-gradient(180deg, #fffaf0, #fff); }
+.post-rank-item.is-1 .post-rank-no { color: var(--gold); }
+.post-rank-item.is-2 .post-rank-no { color: #9aa3b5; }
+.post-rank-item.is-3 .post-rank-no { color: #c98a5a; }
+.post-rank-pic { display: grid; place-items: center; }
+.post-rank-pic img { width: 66px; height: auto; border-radius: 5px; box-shadow: 0 2px 6px rgba(58,34,51,.2); }
+.post-rank-pic.is-wide img { width: 76px; }
+.post-rank-item.is-top .post-rank-link { grid-template-columns: 44px 96px minmax(0, 1fr); }
+.post-rank-item.is-top .post-rank-pic img { width: 88px; }
+.post-rank-item.is-top .post-rank-pic.is-wide img { width: 96px; }
+.post-rank-body { display: grid; gap: 2px; min-width: 0; }
+.post-rank-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.post-tag { padding: 0 7px; border-radius: 4px; font-size: 10px; font-weight: 800; line-height: 1.7; color: #fff; background: var(--text-dim); }
+.post-tag-er { background: #e8408a; }
+.post-tag-pr { background: #a78bfa; }
+.post-tag-p { background: linear-gradient(90deg, #ffb3d6, #b9a3ff, #8fd3ff); }
+.post-rank-name { font-size: 14px; line-height: 1.4; font-weight: 900; }
+.post-rank-idol { font-size: 11px; color: var(--text-dim); font-weight: 700; }
+.post-rank-price { font-family: "Zen Maru Gothic", sans-serif; font-size: 19px; font-weight: 900; color: var(--accent-dark); line-height: 1.3; }
+.post-rank-price small { margin-left: 6px; font-family: inherit; font-size: 11px; color: var(--text-faint); font-weight: 700; }
+.post-rank-note { justify-self: start; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); font-size: 12px; font-weight: 800; }
+.post-rank-note em { font-style: normal; font-weight: 700; color: var(--text-dim); margin-right: 4px; font-size: 11px; }
+.post-rank-note.is-up { background: #ffe6ee; color: #e0336f; }
+.post-rank-note.is-down { background: #e8f0ff; color: #3d6fd6; }
+
+.post-table-wrap { margin: 16px 0 20px; overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); }
+.post-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.5; background: var(--surface); }
+.post-table caption { caption-side: top; text-align: left; padding: 8px 10px 4px; font-size: 12px; color: var(--text-dim); }
+.post-table thead th { background: var(--accent); color: #fff; font-weight: 800; padding: 8px 6px; white-space: nowrap; font-size: 12px; }
+.post-table tbody th, .post-table td { padding: 8px 6px; border-top: 1px solid var(--border); }
+.post-table tbody th { text-align: left; font-weight: 700; background: var(--accent-soft); }
+.post-table td { text-align: right; white-space: nowrap; }
+.post-table td:last-child { white-space: normal; text-align: left; }
+.post-table tbody tr:nth-child(even) td { background: var(--bg-soft); }
+
+.post-box { margin: 20px 0; padding: 12px 14px; border-radius: var(--radius-sm); border-left: 5px solid var(--lavender); background: var(--lavender-soft); font-size: 14px; }
+.post-box p { margin: 0 !important; }
+.post-box-title { font-weight: 900; margin-bottom: 4px !important; display: flex; gap: 6px; align-items: center; }
+.post-box-warn { border-left-color: var(--gold); background: var(--gold-soft); }
+.post-box-note { border-left-color: var(--text-faint); background: var(--surface-2); font-size: 13px; color: var(--text-dim); }
+
+.post-banner {
+  display: flex; align-items: center; gap: 12px; margin: 24px 0; padding: 14px 16px;
+  border-radius: var(--radius); color: #fff !important; text-decoration: none !important; font-weight: 900; font-size: 16px;
+  background: linear-gradient(100deg, var(--accent), var(--lavender)); box-shadow: var(--shadow);
+}
+.post-banner > span:nth-child(2) { flex: 1; display: grid; line-height: 1.4; }
+.post-banner small { font-size: 11px; opacity: .9; }
+.post-banner-icon { font-size: 28px; }
+
+.post-related { margin: 28px 0 12px; }
+.post-related-title { font-size: 16px; font-weight: 900; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 3px solid var(--accent); }
+.post-related ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.post-related a {
+  display: flex; gap: 12px; align-items: center; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface);
+  color: var(--text) !important; text-decoration: none !important;
+}
+.post-related-icon { font-size: 26px; }
+.post-related strong { display: block; font-size: 14px; line-height: 1.5; }
+.post-related small { font-size: 11px; color: var(--text-faint); }
+.post-more { text-align: center; font-size: 14px; }
+.post-foot { font-size: 12px; color: var(--text-faint); }
+.post-rank.is-single .post-rank-link { grid-template-columns: 96px minmax(0, 1fr); }
+.post-rank.is-single .post-rank-no { display: none; }
