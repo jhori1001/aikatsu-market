@@ -11,6 +11,7 @@ import { BigTile } from "@/components/BigTile";
 import { RankTile } from "@/components/RankTile";
 import { Carousel } from "@/components/Carousel";
 import { RareStrip } from "@/components/RareStrip";
+import { getPosts, mdDate, postHref } from "@/lib/columnPosts";
 
 // 毎日の更新のあとに1回だけ作り、あとは作り置きを出す（カドソバの F2 と同じ、2026-11-05）。
 // 作り直しは /api/revalidate が行う。見に来た人やロボットが来てもDB（Neon）は起きない。
@@ -201,6 +202,40 @@ export default async function HomePage() {
           <div className="empty">まだ価格データがありません。記録が溜まると表示されます。</div>
         </section>
       )}
+
+      {/* コラム（2026-12-12〜、ユーザー指示「コラムってホーム画面のどこにある？」）。毎日更新のランキングと新しい記事3本 */}
+      <section className="rank-section">
+        <div className="section-head accent-pink">
+          <h2 className="section-head-title">
+            コラム <small>相場まとめ・読み物（毎日更新）</small>
+          </h2>
+          <Link href="/column" className="section-more">
+            すべて見る
+          </Link>
+        </div>
+        <ul className="home-column">
+          <li>
+            <Link href="/column/parallel-ranking">
+              <span className="home-column-icon" aria-hidden="true">👑</span>
+              <span className="home-column-body">
+                <strong>パラレル相場ランキング</strong>
+                <small>毎日更新</small>
+              </span>
+            </Link>
+          </li>
+          {getPosts().slice(0, 3).map((p) => (
+            <li key={p.slug}>
+              <Link href={postHref(p)}>
+                <span className="home-column-icon" aria-hidden="true">{p.icon}</span>
+                <span className="home-column-body">
+                  <strong>{p.title}</strong>
+                  <small>{mdDate(p.date)}</small>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {landscapeTop.length > 0 ? (
         <section className="rank-section">
