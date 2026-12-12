@@ -3657,22 +3657,3 @@ th.num {
 .column-compact th, .column-compact td { white-space: normal; padding: 6px 5px; font-size: 13px; }
 .column-compact td { white-space: nowrap; text-align: right; }
 .column-compact thead th { white-space: nowrap; font-size: 12px; text-align: center; }
-
-/* ホームのコラム（2026-12-12〜） */
-.home-column { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-@media (min-width: 720px) { .home-column { grid-template-columns: 1fr 1fr; } }
-.home-column a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--line, #f1d6e4);
-  border-radius: 14px;
-  background: var(--surface, #fff);
-  color: var(--text);
-  text-decoration: none;
-}
-.home-column-icon { font-size: 24px; line-height: 1; flex: 0 0 auto; }
-.home-column-body { display: grid; gap: 2px; min-width: 0; }
-.home-column-body strong { font-size: 14px; font-weight: 800; line-height: 1.45; }
-.home-column-body small { font-size: 11px; color: var(--text-dim); font-weight: 700; }
