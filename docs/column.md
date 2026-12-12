@@ -36,6 +36,7 @@
    - 冒頭の「この記事のポイント」は数字つきで3〜4点
    - 数字は**データと必ず合わせる**。「上がり続けている」などの言い方は、30日だけでなく直近7日の点も見てから書く
    - 毎回ちがう言葉で書く（前の記事の文を使い回さない）。買取店の値段など、ほかのサイトの数字は載せない
+   - **グラフ（chart）を1つ以上入れる**（ユーザー「画像とか取り入れた方がいいよね」）。点は coldata.json の series からそのまま写す。1つのグラフに桁のちがう線を並べない
    - リンクはサイトの中だけ（カードのページ `/cards/<コード>`・ガイド・ランキング記事）
 6. **確かめる**: `python3 scripts/column/check_post.py frontend/content/column/<slug>.json <スクラッチ>/coldata.json` が ok
 7. コミットして push（`[skip ci]`、最後に Co-Authored-By と Claude-Session の行）。`docs/changelog.md` は記事ごとには書かない（仕組みを変えたときだけ）
@@ -62,7 +63,8 @@
       { "code": "E1-30_ER_p1", "name": "オデットスワン", "idol": "大空あかり", "rarity": "ER", "parallel": true, "wide": false,
         "price": 62530, "count": 43, "note": "+54%", "tone": "up" } ] },
     { "type": "table", "head": ["カード", "パラレル"], "rows": [["…", "…"]], "caption": "…" },
-    { "type": "point", "title": "…", "text": "…", "tone": "info | warn" }
+    { "type": "point", "title": "…", "text": "…", "tone": "info | warn" },
+    { "type": "chart", "title": "〇〇の値動き", "series": [{ "label": "販売中の平均（美品）", "points": [["2026-11-10", 40650], ["…", 0]] }], "caption": "…" }
   ]
 }
 ```

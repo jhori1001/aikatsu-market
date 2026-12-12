@@ -36,7 +36,9 @@ export type PostBlock =
   | { type: "ol"; items: string[] }
   | { type: "cards"; rows: PostCardRow[]; noteLabel?: string; caption?: string }
   | { type: "table"; head: string[]; rows: string[][]; caption?: string }
-  | { type: "point"; title: string; text: string; tone?: "info" | "warn" };
+  | { type: "point"; title: string; text: string; tone?: "info" | "warn" }
+  /** 値動きのグラフ（2026-12-12〜）。points は [日付, 円]。線は2本まで（1本目がピンク、2本目が紫） */
+  | { type: "chart"; title: string; series: { label: string; points: [string, number][] }[]; caption?: string };
 
 export type ColumnPost = {
   slug: string;

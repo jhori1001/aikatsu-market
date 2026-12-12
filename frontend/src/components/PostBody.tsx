@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { PostBlock, PostCardRow } from "@/lib/columnPosts";
 import { asset } from "@/lib/site";
 import { yen } from "@/lib/guideData";
+import { PostChart } from "@/components/PostChart";
 
 /**
  * 日付つきコラム記事の本文（JSON のブロックを画面にする）。
@@ -153,6 +154,9 @@ export function PostBody({ blocks }: { blocks: PostBlock[] }) {
             </table>
           </div>,
         );
+        break;
+      case "chart":
+        out.push(<PostChart key={i} title={b.title} series={b.series} caption={b.caption} />);
         break;
       case "point":
         out.push(

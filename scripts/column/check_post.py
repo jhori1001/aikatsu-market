@@ -11,7 +11,7 @@ import os
 import re
 import sys
 
-KINDS = {"h2", "h3", "p", "ul", "ol", "cards", "table", "point"}
+KINDS = {"h2", "h3", "p", "ul", "ol", "cards", "table", "point", "chart"}
 CATS = {"ranking", "news", "idol", "beginner"}
 MIN_CHARS = 1500
 
