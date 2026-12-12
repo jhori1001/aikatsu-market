@@ -35,7 +35,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const related = all.filter((x) => x.slug !== p.slug).slice(0, 4);
   // アイキャッチ: 本文の最初のランキングの上から3枚（サイトの自前の画像）
   const firstRows = (p.blocks.find((b) => b.type === "cards") as { rows: PostCardRow[] } | undefined)?.rows ?? [];
-  const eye = firstRows.slice(0, 3);
+  const eye = (p.eye?.length ? p.eye : firstRows).slice(0, 3);
   const ld = {
     "@context": "https://schema.org",
     "@type": "Article",

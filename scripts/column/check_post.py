@@ -56,6 +56,19 @@ def main() -> None:
     for url in re.findall(r"\]\(([^)]+)\)", body):
         if not url.startswith("/"):
             errs.append(f"外へのリンク {url}（サイトの中だけにする）")
+    # アイキャッチ（2026-12-12〜 必ず。ユーザー指示「アイキャッチ画像は今後絶対入れたい」）
+    eye = p.get("eye") or []
+    if not 1 <= len(eye) <= 3:
+        errs.append("eye（アイキャッチのカード）を1〜3枚入れる")
+    if data:
+        known = {c["code"]: c for c in data["cards"]}
+        for e in eye:
+            if e.get("code") not in known:
+                errs.append(f"eye のカード {e.get('code')} がデータに無い")
+            elif bool(e.get("wide")) != known[e["code"]]["wide"]:
+                errs.append(f"eye の {e['code']} の wide がデータと違う")
+    if not any(b["type"] == "chart" for b in p.get("blocks", [])):
+        errs.append("グラフ（chart）が1つも無い")
     if sum(1 for b in p.get("blocks", []) if b["type"] == "h2") < 3:
         errs.append("見出し（h2）が3つ未満")
     others = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(os.path.dirname(path), "*.json")) if os.path.abspath(f) != os.path.abspath(path)]

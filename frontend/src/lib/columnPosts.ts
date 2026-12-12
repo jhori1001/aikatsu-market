@@ -53,6 +53,11 @@ export type ColumnPost = {
   /** 狙った検索の言葉（画面には出さない。記録用） */
   keywords?: string[];
   lead: string;
+  /**
+   * アイキャッチに出すカード（1〜3枚。公式コード）。2026-12-12〜 必ず入れる（ユーザー指示「アイキャッチ画像は今後絶対入れたい」）。
+   * 書いていない古い記事は、本文の最初のランキングの上から3枚を使う
+   */
+  eye?: { code: string; wide?: boolean }[];
   blocks: PostBlock[];
 };
 
