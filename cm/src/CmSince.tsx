@@ -36,57 +36,104 @@ const Heading: React.FC<{ kicker: string; children: React.ReactNode; color?: str
   );
 };
 
-/** 稼働日ごろから今日までの折れ線。最初と今日に印 */
+/**
+ * 稼働日ごろから今日までの折れ線。最初・最高・いまに印。
+ * 2026-12-13、ユーザー指示「グラフのサイズ、小さいから大きくして」「緩急もっと見やすく」:
+ * 枠を横幅いっぱい・高さ約2倍にし、上下の余白を詰めて山と谷がはっきり出るようにした。
+ * 線の下を薄く塗り、目盛り線（値段）を引き、線の先に点を走らせる
+ */
+const GW = 960, GH = 580;
 const Graph: React.FC<{ r: Row; at: number; color: string }> = ({ r, at, color }) => {
   const frame = useCurrentFrame();
   const pts = r.graph;
-  const width = 880, height = 330;
   const ps = pts.map((p) => p.price);
   const lo = Math.min(...ps), hi = Math.max(...ps);
-  const pad = (hi - lo) * 0.25 || hi * 0.05;
-  const L = 40, R = width - 40, T = 80, B = height - 60;
+  const pad = (hi - lo) * 0.06 || hi * 0.05;
+  const yLo = lo - pad, yHi = hi + pad;
+  const L = 150, R = GW - 50, T = 110, B = GH - 70;
   const X = (i: number) => L + (i / (pts.length - 1)) * (R - L);
-  const Y = (v: number) => B - ((v - (lo - pad)) / (hi + pad - (lo - pad))) * (B - T);
-  const d = pts.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(p.price).toFixed(1)}`).join(" ");
-  const prog = ease((frame - at) / 34);
+  const Y = (v: number) => B - ((v - yLo) / (yHi - yLo)) * (B - T);
+  const prog = ease((frame - at) / 55);
   const last = pts.length - 1;
-  const mark = (i: number, now: boolean) => (
-    <g opacity={now ? interpolate(prog, [0.95, 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1}>
-      <circle cx={X(i)} cy={Y(pts[i].price)} r={now ? 15 : 12} fill="#ffffff" stroke={now ? color : "#c9a9bb"} strokeWidth={7} />
-      {/* 「いま」は右上の決まった場所、最初の点は点のすぐ上（線や下の日付と重ならないように） */}
-      <text x={now ? R : X(i) - 12} y={now ? T - 22 : Y(pts[i].price) - 26} textAnchor={now ? "end" : "start"} fontFamily={fontFamily} fontWeight={900} fontSize={now ? 42 : 32} fill={now ? color : "#8a6b7c"} stroke="#ffffff" strokeWidth={8} paintOrder="stroke">
-        {now ? "いま " : `${md(pts[i].date)} `}
-        {yen(pts[i].price)}
-      </text>
-    </g>
+  const peak = ps.indexOf(down0(r) ? lo : hi);
+  // 線の先（いまどこまで引いたか）
+  const pos = prog * last;
+  const k = Math.min(last - 1, Math.floor(pos));
+  const f = pos - k;
+  const headX = X(k) + (X(k + 1) - X(k)) * f;
+  const headY = Y(ps[k]) + (Y(ps[k + 1]) - Y(ps[k])) * f;
+  const shown = pts.slice(0, k + 1).map((p, i) => [X(i), Y(p.price)] as const).concat([[headX, headY]]);
+  const line = shown.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  const area = `${line} L${headX.toFixed(1)} ${B} L${L} ${B} Z`;
+  const ticks = [yLo + (yHi - yLo) * 0.15, (yLo + yHi) / 2, yHi - (yHi - yLo) * 0.15].map((v) => Math.round(v / 100) * 100);
+  const after = (i: number) => interpolate(pos, [i - 0.5, i + 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const label = (x: number, y: number, text: string, c: string, size: number, anchor: "start" | "middle" | "end", o: number) => (
+    <text x={x} y={y} textAnchor={anchor} opacity={o} fontFamily={fontFamily} fontWeight={900} fontSize={size} fill={c} stroke="#ffffff" strokeWidth={10} paintOrder="stroke">{text}</text>
   );
+  const nowO = interpolate(prog, [0.97, 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const peakO = after(peak);
+  const showPeak = peak !== 0 && peak !== last;
+  const gid = `g-${r.code}`;
   return (
-    <div style={{ background: "rgba(255,255,255,0.88)", borderRadius: 40, padding: "10px 0", boxShadow: "0 16px 40px rgba(232,64,138,0.18)" }}>
-      <svg width={width} height={height} style={{ overflow: "visible" }}>
-        <line x1={L} x2={R} y1={B} y2={B} stroke="#f3c9dd" strokeWidth={3} />
-        <path d={d} fill="none" stroke={color} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - prog} />
-        {mark(0, false)}
-        {mark(last, true)}
-        <text x={L} y={B + 44} fontFamily={fontFamily} fontWeight={900} fontSize={28} fill="#8a6b7c">{md(pts[0].date)}</text>
-        <text x={R} y={B + 44} textAnchor="end" fontFamily={fontFamily} fontWeight={900} fontSize={28} fill={INK}>{md(data.date)}</text>
-        <text x={(L + R) / 2} y={B + 44} textAnchor="middle" fontFamily={fontFamily} fontWeight={700} fontSize={24} fill="#8a6b7c">フリマで販売中の平均</text>
+    <div style={{ background: "rgba(255,255,255,0.92)", borderRadius: 44, boxShadow: "0 16px 40px rgba(232,64,138,0.18)" }}>
+      <svg width={GW} height={GH} style={{ overflow: "visible", display: "block" }}>
+        <defs>
+          <linearGradient id={gid} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity={0.32} />
+            <stop offset="100%" stopColor={color} stopOpacity={0.02} />
+          </linearGradient>
+        </defs>
+        {ticks.map((v) => (
+          <g key={v}>
+            <line x1={L} x2={R} y1={Y(v)} y2={Y(v)} stroke="#f3d6e4" strokeWidth={2} strokeDasharray="8 10" />
+            <text x={L - 16} y={Y(v) + 10} textAnchor="end" fontFamily={fontFamily} fontWeight={700} fontSize={28} fill="#a08494">{yen(v)}</text>
+          </g>
+        ))}
+        <line x1={L} x2={R} y1={B} y2={B} stroke="#f0bcd3" strokeWidth={3} />
+        <path d={area} fill={`url(#${gid})`} />
+        <path d={line} fill="none" stroke={color} strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" />
+        {/* 最初の点 */}
+        <circle cx={X(0)} cy={Y(ps[0])} r={13} fill="#ffffff" stroke="#c9a9bb" strokeWidth={7} />
+        {/* 最初の値段は左上、いまの値段は右上に固定（線と重ならないように） */}
+        {label(L - 110, T - 44, `${md(pts[0].date)} ${yen(ps[0])}`, "#8a6b7c", 38, "start", 1)}
+        {/* いちばん高い（下がったカードは安い）点 */}
+        {showPeak ? (
+          <g opacity={peakO}>
+            <circle cx={X(peak)} cy={Y(ps[peak])} r={14} fill={color} stroke="#ffffff" strokeWidth={6} />
+            {/* 点の横（右寄りなら左、左寄りなら右）に置く */}
+            {label(X(peak) + (X(peak) > (L + R) / 2 ? -28 : 28), Y(ps[peak]) + 13, `${down0(r) ? "最安" : "最高"} ${yen(ps[peak])}`, color, 36, X(peak) > (L + R) / 2 ? "end" : "start", 1)}
+          </g>
+        ) : null}
+        {/* 線の先 */}
+        {prog < 1 ? <circle cx={headX} cy={headY} r={16} fill={color} stroke="#ffffff" strokeWidth={6} /> : null}
+        {/* いま */}
+        <g opacity={nowO}>
+          <circle cx={X(last)} cy={Y(ps[last])} r={18} fill="#ffffff" stroke={color} strokeWidth={9} />
+          {label(R, T - 44, `いま ${yen(ps[last])}`, color, 48, "end", 1)}
+        </g>
+        <text x={L} y={B + 50} fontFamily={fontFamily} fontWeight={900} fontSize={32} fill="#8a6b7c">{md(pts[0].date)}</text>
+        <text x={R} y={B + 50} textAnchor="end" fontFamily={fontFamily} fontWeight={900} fontSize={32} fill={INK}>{md(data.date)}</text>
+        <text x={(L + R) / 2} y={B + 50} textAnchor="middle" fontFamily={fontFamily} fontWeight={700} fontSize={26} fill="#8a6b7c">フリマで販売中の平均</text>
       </svg>
     </div>
   );
 };
 
+/** 下がったカード（最初より今が安い）か */
+const down0 = (r: Row) => r.change < 0;
+
 const Spot: React.FC<{ r: Row; kicker: string; title: React.ReactNode; down?: boolean }> = ({ r, kicker, title, down }) => {
   const frame = useCurrentFrame();
   const color = down ? DOWN : PINK_DARK;
   const pop = usePop(0, 12);
-  const v = r.change * ease((frame - 40) / 18);
-  const big = usePop(40, 10);
+  const v = r.change * ease((frame - 60) / 18);
+  const big = usePop(60, 10);
   return (
     <AbsoluteFill>
       <PinkBg from={down ? "#dfe6ff" : "#ffd6ea"} />
       <Heading kicker={kicker} color={color}>{title}</Heading>
-      <div style={{ position: "absolute", top: 400, left: 60, right: 60, display: "flex", justifyContent: "center", alignItems: "center", gap: 36, transform: `scale(${0.85 + 0.15 * pop})` }}>
-        <Img src={art(r)} style={{ width: r.wide ? 380 : 270, borderRadius: 22, border: "6px solid #ffffff", boxShadow: "0 24px 50px rgba(232,64,138,0.3)" }} />
+      <div style={{ position: "absolute", top: 345, left: 60, right: 60, display: "flex", justifyContent: "center", alignItems: "center", gap: 36, transform: `scale(${0.85 + 0.15 * pop})` }}>
+        <Img src={art(r)} style={{ width: r.wide ? 300 : 190, borderRadius: 18, border: "5px solid #ffffff", boxShadow: "0 20px 40px rgba(232,64,138,0.3)" }} />
         <div style={{ maxWidth: 540 }}>
           <div style={{ fontFamily, fontWeight: 900, fontSize: r.name.length > 11 ? 48 : 60, color: INK, lineHeight: 1.15 }}>{r.name}</div>
           <div style={{ display: "flex", gap: 12, marginTop: 18, flexWrap: "wrap" }}>
@@ -95,15 +142,15 @@ const Spot: React.FC<{ r: Row; kicker: string; title: React.ReactNode; down?: bo
           </div>
         </div>
       </div>
-      <div style={{ position: "absolute", top: 850, left: 100 }}>
+      <div style={{ position: "absolute", top: 640, left: 60 }}>
         <Graph r={r} at={8} color={color} />
       </div>
-      <div style={{ position: "absolute", top: 1230, left: 0, right: 0, textAlign: "center", transform: `scale(${0.6 + 0.4 * big})` }}>
-        <BigText size={124} color={color}>
+      <div style={{ position: "absolute", top: 1240, left: 0, right: 0, textAlign: "center", transform: `scale(${0.6 + 0.4 * big})` }}>
+        <BigText size={110} color={color}>
           {r.change > 0 ? "+" : "−"}
           {Math.abs(Math.round(v)).toLocaleString("ja-JP")}円
         </BigText>
-        <div style={{ fontFamily, fontWeight: 900, fontSize: 44, color: INK, marginTop: 6 }}>
+        <div style={{ fontFamily, fontWeight: 900, fontSize: 42, color: INK, marginTop: 2 }}>
           {yen(r.from)} → {yen(r.to)}（{r.change_ratio > 0 ? "+" : "−"}
           {Math.abs(Math.round(r.change_ratio))}%）
         </div>
