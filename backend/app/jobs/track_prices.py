@@ -73,6 +73,11 @@ BULK_KEYWORDS = ("まとめ", "セット", "コンプ", "福袋", "大量", "全
 # 相場が跳ね上がる（2026-10-30、E1-04 で 16,000円・13,680円が通常版に混ざっていた）
 PARALLEL_KEYWORDS = ("パラレル",)
 
+# 発売前の弾は検索しない（2026-12-13、ユーザー指摘「新弾発売は17日だから、相場はでないよ」）。
+# 名前を入れた2弾の ER・PR が今夜から検索の対象に入るところだったが、発売前は出品がほとんど無く、
+# 検索の時間（GitHub Actions）だけかかるため。--codes で番号を指定したときは止めない
+SERIES_START = {"E2": dt.date(2026, 12, 17)}
+
 # プロモ（EP-…）。同じ名前のカードが弾にもある（2026-12-13、たまごっちパラダイスカチューシャ＝E2-72_PR と EP-042_PR）。
 # ユーザー指示「パラレル、プロモって検索で別々につけたら問題ない」。パラレルと同じく、タイトルに
 # 「プロモ」と書かれた出品は、プロモではないカードの相場に入れない（相場を取っているのは ER・PR だけで、
@@ -232,6 +237,12 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False) -> dict:
             if codes:
                 stmt = stmt.where(Card.official_code.in_(codes))
             cards = db.execute(stmt).scalars().all()
+            if not codes:
+                waiting = [c for c in cards if c.series_code in SERIES_START and today < SERIES_START[c.series_code]]
+                if waiting:
+                    logger.info("発売前なので検索しない: %d 枚（%s）", len(waiting),
+                                ", ".join(f"{k} は {v:%m/%d} から" for k, v in SERIES_START.items()))
+                    cards = [c for c in cards if c not in waiting]
             # 通常版の番号 → パラレル版のカード（同じ番号に2枚以上あれば決められないので使わない）
             parallel_cards = db.execute(
                 select(Card).where(Card.is_active.is_(True), Card.is_parallel.is_(True))
