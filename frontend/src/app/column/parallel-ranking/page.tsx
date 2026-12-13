@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import type React from "react";
 import Link from "next/link";
 import { getAllCards, type Card } from "@/lib/cards";
 import { getTrackedData, type TrackedCardData } from "@/lib/realPrice";
-import { SITE, asset } from "@/lib/site";
+import { SITE } from "@/lib/site";
 import { yen } from "@/lib/guideData";
-import { Point } from "@/components/GuideParts";
-import { getPosts, mdDate, postHref } from "@/lib/columnPosts";
+import { getPosts, mdDate, postHref, type PostCardRow } from "@/lib/columnPosts";
+import { RankList, cardImg } from "@/components/PostBody";
 
 export const dynamic = "force-static";
 
@@ -27,62 +28,30 @@ const md = (d: string | Date) => {
   return `${Number(s.slice(5, 7))}月${Number(s.slice(8, 10))}日`;
 };
 const href = (c: Card) => `/cards/${encodeURIComponent(c.official_code)}`;
-const thumb = (c: Card) => asset(`/img/cards/${encodeURIComponent(c.official_code)}/front-thumb.webp`);
 
-function Change({ v }: { v: { amount: number | null; ratio: number | null } }) {
-  if (v.amount === null) return <span className="faint">—</span>;
-  const cls = v.amount > 0 ? "diff-up" : v.amount < 0 ? "diff-down" : "";
-  return (
-    <span className={cls}>
-      {v.amount > 0 ? "+" : ""}
-      {v.amount.toLocaleString("ja-JP")}円
-    </span>
-  );
-}
+/** 記事と同じ大きい絵のランキングにする（右の札は7日間の差） */
+const toRows = (rows: Row[]): PostCardRow[] =>
+  rows.map((r) => {
+    const a = r.data.summary.change7.amount;
+    return {
+      code: r.card.official_code,
+      name: r.card.name ?? "",
+      idol: r.card.idol_name,
+      rarity: r.card.code_suffix ?? "",
+      parallel: r.card.is_parallel,
+      wide: r.card.is_landscape,
+      price: r.data.summary.current as number,
+      count: r.data.summary.askingCount,
+      note: a === null ? "—" : `${a > 0 ? "+" : ""}${a.toLocaleString("ja-JP")}円`,
+      tone: a === null || a === 0 ? undefined : a > 0 ? "up" : "down",
+    };
+  });
 
-function RankTable({ rows, start = 1 }: { rows: Row[]; start?: number }) {
-  return (
-    <div className="guide-table-wrap">
-      <table className="guide-table column-rank">
-        <thead>
-          <tr>
-            <th>位</th>
-            <th>カード</th>
-            <th>相場</th>
-            <th>7日間</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={r.card.official_code}>
-              <td className="column-rank-no">{start + i}</td>
-              <th>
-                <Link href={href(r.card)} className="column-rank-card">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={thumb(r.card)} alt="" width={r.card.is_landscape ? 52 : 36} height={36 * (r.card.is_landscape ? 1 : 1.45)} loading="lazy" />
-                  <span>
-                    {r.card.name}
-                    <small>
-                      {r.card.idol_name}・{r.card.code_suffix}
-                      {r.card.is_parallel ? " パラレル" : ""}
-                    </small>
-                  </span>
-                </Link>
-              </th>
-              <td>
-                <strong>{yen(r.data.summary.current as number)}</strong>
-                <small className="faint">出品{r.data.summary.askingCount}件</small>
-              </td>
-              <td>
-                <Change v={r.data.summary.change7} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
+  <h2 id={id} className="post-h2">
+    {children}
+  </h2>
+);
 
 export default async function Page() {
   const cards = (await getAllCards()).filter((c) => c.code_suffix === "ER" || c.code_suffix === "PR");
@@ -103,101 +72,152 @@ export default async function Page() {
   const riser = up[0];
   const upCount = moved.filter((r) => (r.data.summary.change7.amount ?? 0) > 0).length;
   const downCount = moved.filter((r) => (r.data.summary.change7.amount ?? 0) < 0).length;
+  // アイキャッチ: パラレルの上から3枚（2026-12-13〜、ユーザー指示「この記事のアイキャッチが表示されてない」）
+  const eye = parallel.slice(0, 3).map((r) => r.card);
+  const posts = getPosts().slice(0, 5);
+  const toc = [
+    ["sec-all", `パラレル版 相場ランキング（全${parallel.length}枚）`],
+    ["sec-up", "7日間で値上がりしたカード"],
+    ["sec-down", "7日間で値下がりしたカード"],
+    ["sec-normal", `通常版 ER・PR 相場ランキング TOP${normal.length}`],
+  ];
 
   return (
-    <article className="doc guide">
-      <nav className="guide-crumb">
+    <article className="post">
+      <nav className="post-crumb">
+        <Link href="/">ホーム</Link>
+        <span aria-hidden="true">›</span>
         <Link href="/column">コラム</Link>
-        <span aria-hidden="true"> › </span>
+        <span aria-hidden="true">›</span>
         <span>相場ランキング</span>
       </nav>
-      <h1>
-        <span aria-hidden="true">👑 </span>
-        {TITLE}
-      </h1>
-      <p className="doc-lead">
-        {SITE.game}｜{asOf ? `${md(asOf)}時点の数字（毎晩更新）` : "毎晩更新"}
-      </p>
-      <p className="guide-lead">
+
+      <header className="post-head">
+        {eye.length ? (
+          <div className="post-eye" aria-hidden="true">
+            <span className="post-eye-label">{SITE.game}</span>
+            <div className="post-eye-cards">
+              {eye.map((c, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={c.official_code} src={cardImg(c.official_code)} alt="" className={`post-eye-card is-${i + 1}${c.is_landscape ? " is-wide" : ""}`} />
+              ))}
+            </div>
+          </div>
+        ) : null}
+        <p className="post-cat">
+          <span>👑</span>
+          相場ランキング
+        </p>
+        <h1 className="post-title">{TITLE}</h1>
+        <p className="post-meta">
+          <span>🔄 毎晩更新</span>
+          {asOf ? <span>📊 数字は{md(asOf)}時点</span> : null}
+        </p>
+      </header>
+
+      <p className="post-lead">
         {SITE.game}のパラレル版（ER・PR）のカードを、いまフリマで販売中の出品の平均が高い順に並べました。
         数字は毎晩、当サイトの記録から自動で作り直しています。
         「推しのパラレルはいまいくら？」「最近上がっているのはどれ？」を確かめるのに使ってください。
       </p>
 
-      <h2>いまのポイント</h2>
-      <ul>
-        {top ? (
-          <li>
-            パラレル版の1位は<Link href={href(top.card)}>{top.card.name}</Link>（{top.card.idol_name}）で、
-            販売中の平均は<strong>{yen(top.data.summary.current as number)}</strong>です。
-          </li>
-        ) : null}
-        {riser ? (
-          <li>
-            この7日間でいちばん値上がりしたのは<Link href={href(riser.card)}>{riser.card.name}</Link>
-            （{(riser.data.summary.change7.amount as number) > 0 ? "+" : ""}
-            {(riser.data.summary.change7.ratio as number).toFixed(0)}%）です。
-          </li>
-        ) : null}
-        {moved.length ? (
-          <li>
-            7日前と比べられた{moved.length}枚のうち、値上がりが{upCount}枚、値下がりが{downCount}枚でした。
-          </li>
-        ) : null}
-      </ul>
+      <nav className="post-toc" aria-label="目次">
+        <p className="post-toc-title">目次</p>
+        <ol>
+          {toc.map(([id, t]) => (
+            <li key={id}>
+              <a href={`#${id}`}>{t}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
-      <h2>パラレル版 相場ランキング（全{parallel.length}枚）</h2>
-      <p>
-        値段は、Yahoo!フリマでいま販売中の出品の平均です（売る人の希望の値段なので、実際に売れる値段より少し高めに出ることがあります）。
-        「7日間」は、ちょうど7日前の平均との差です。カード名を押すと、毎日の値動きのグラフが見られます。
-      </p>
-      <RankTable rows={parallel} />
+      <section className="post-summary">
+        <p className="post-summary-title">いまのポイント</p>
+        <ul>
+          {top ? (
+            <li>
+              パラレル版の1位は<Link href={href(top.card)}>{top.card.name}</Link>（{top.card.idol_name}）で、
+              販売中の平均は<strong>{yen(top.data.summary.current as number)}</strong>です。
+            </li>
+          ) : null}
+          {riser ? (
+            <li>
+              この7日間でいちばん値上がりしたのは<Link href={href(riser.card)}>{riser.card.name}</Link>
+              （+{(riser.data.summary.change7.ratio as number).toFixed(0)}%）です。
+            </li>
+          ) : null}
+          {moved.length ? (
+            <li>
+              7日前と比べられた{moved.length}枚のうち、値上がりが{upCount}枚、値下がりが{downCount}枚でした。
+            </li>
+          ) : null}
+        </ul>
+      </section>
 
-      <h2>7日間で値上がりしたカード</h2>
-      {up.length ? <RankTable rows={up} /> : <p className="doc-lead">この7日間で値上がりしたカードはありません。</p>}
+      <div className="post-body">
+        <H2 id="sec-all">パラレル版 相場ランキング（全{parallel.length}枚）</H2>
+        <p>
+          値段は、Yahoo!フリマでいま販売中の出品の平均です（売る人の希望の値段なので、実際に売れる値段より少し高めに出ることがあります）。
+          右の札は、ちょうど7日前の平均との差です。カードを押すと、毎日の値動きのグラフが見られます。
+        </p>
+        <RankList rows={toRows(parallel)} noteLabel="7日間" />
 
-      <h2>7日間で値下がりしたカード</h2>
-      {down.length ? <RankTable rows={down} /> : <p className="doc-lead">この7日間で値下がりしたカードはありません。</p>}
-      <p>
-        値下がりしているカードは、欲しかったカードを手に入れやすくなっているかもしれません。
-        ただ、出品が少ないカードは1件の出品で平均が大きく動くので、グラフで流れを見てから決めるのがおすすめです。
-      </p>
+        <H2 id="sec-up">7日間で値上がりしたカード</H2>
+        {up.length ? <RankList rows={toRows(up)} noteLabel="7日間" /> : <p>この7日間で値上がりしたカードはありません。</p>}
 
-      <h2>通常版 ER・PR 相場ランキング TOP{normal.length}</h2>
-      <p>パラレルではない通常版のER（アンコールレア）・PR（プレミアムレア）です。パラレル版よりぐっと手ごろなことが多く、コーデをそろえる入口になります。</p>
-      <RankTable rows={normal} />
+        <H2 id="sec-down">7日間で値下がりしたカード</H2>
+        {down.length ? <RankList rows={toRows(down)} noteLabel="7日間" /> : <p>この7日間で値下がりしたカードはありません。</p>}
+        <p>
+          値下がりしているカードは、欲しかったカードを手に入れやすくなっているかもしれません。
+          ただ、出品が少ないカードは1件の出品で平均が大きく動くので、グラフで流れを見てから決めるのがおすすめです。
+        </p>
 
-      <Point title="数字の見方">
-        出品が少ない日は平均を出さないので、「出品◯件」が少ないカードは数字がぶれやすくなります。
-        くわしくは<Link href="/guide/how-to-read-prices">相場の見方</Link>、パラレル版と通常版の違いは
-        <Link href="/guide/parallel-list">ER・PRとパラレルの一覧</Link>で説明しています。
-      </Point>
+        <H2 id="sec-normal">通常版 ER・PR 相場ランキング TOP{normal.length}</H2>
+        <p>パラレルではない通常版のER（アンコールレア）・PR（プレミアムレア）です。パラレル版よりぐっと手ごろなことが多く、コーデをそろえる入口になります。</p>
+        <RankList rows={toRows(normal)} noteLabel="7日間" />
 
-      {getPosts().length ? (
-        <>
-          <h2>最近の相場まとめ記事</h2>
-          <p>日ごとの動きや、アイドル別・コーデ別の値段は、日付つきの記事にまとめています。</p>
-          <ul className="column-archive">
-            {getPosts().slice(0, 5).map((p) => (
+        <aside className="post-box post-box-info">
+          <p className="post-box-title"><span aria-hidden="true">💡</span>数字の見方</p>
+          <p>
+            出品が少ない日は平均を出さないので、「出品◯件」が少ないカードは数字がぶれやすくなります。
+            くわしくは<Link href="/guide/how-to-read-prices">相場の見方</Link>、パラレル版と通常版の違いは
+            <Link href="/guide/parallel-list">ER・PRとパラレルの一覧</Link>で説明しています。
+          </p>
+        </aside>
+      </div>
+
+      {posts.length ? (
+        <section className="post-related">
+          <h2 className="post-related-title">最近の相場まとめ記事</h2>
+          <ul>
+            {posts.map((p) => (
               <li key={p.slug}>
-                <time dateTime={p.date}>{mdDate(p.date)}</time>
-                <Link href={postHref(p)}>{p.title}</Link>
+                <Link href={postHref(p)}>
+                  <span className="post-related-icon" aria-hidden="true">{p.icon}</span>
+                  <span>
+                    <strong>{p.title}</strong>
+                    <small>{mdDate(p.date)}</small>
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
-        </>
+        </section>
       ) : null}
 
-      <h2>ほかのコラム</h2>
-      <ul className="guide-more">
-        <li><Link href="/guide/coord-sets">コーデをそろえる前に｜ブランド・アイドル別の枚数と合計額</Link></li>
-        <li><Link href="/guide/buying-checklist">フリマでアイカツカードを買うときのチェックリスト</Link></li>
-        <li><Link href="/column">コラムの一覧へ</Link></li>
-      </ul>
-      <p>
-        <Link href="/cards?parallel=1" className="column-cta">パラレル版のカードを一覧で見る →</Link>
+      <Link href="/cards?parallel=1" className="post-banner">
+        <span className="post-banner-icon" aria-hidden="true">✨</span>
+        <span>
+          <small>全カード</small>
+          パラレル版のカードを一覧で見る
+        </span>
+        <span aria-hidden="true">→</span>
+      </Link>
+      <p className="post-more">
+        <Link href="/column">コラムの一覧へ →</Link>
       </p>
-      <p className="doc-lead">数字は参考値です。売買の判断はご自身でお願いします。当サイトは非公式のファンサイトです。</p>
+      <p className="post-foot">数字は参考値です。売買の判断はご自身でお願いします。当サイトは非公式のファンサイトです。</p>
     </article>
   );
 }

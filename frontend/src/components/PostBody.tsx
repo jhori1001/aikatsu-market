@@ -56,7 +56,7 @@ export function PostToc({ blocks }: { blocks: PostBlock[] }) {
 
 const isSummary = (t: string) => /この記事のポイント|まとめると|結論/.test(t) && t.length <= 14;
 
-function RankList({ rows, noteLabel }: { rows: PostCardRow[]; noteLabel?: string }) {
+export function RankList({ rows, noteLabel }: { rows: PostCardRow[]; noteLabel?: string }) {
   return (
     <ol className={`post-rank${rows.length === 1 ? " is-single" : ""}`}>
       {rows.map((r, i) => {
