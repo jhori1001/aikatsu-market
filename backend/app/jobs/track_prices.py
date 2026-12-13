@@ -73,6 +73,12 @@ BULK_KEYWORDS = ("まとめ", "セット", "コンプ", "福袋", "大量", "全
 # 相場が跳ね上がる（2026-10-30、E1-04 で 16,000円・13,680円が通常版に混ざっていた）
 PARALLEL_KEYWORDS = ("パラレル",)
 
+# プロモ（EP-…）。同じ名前のカードが弾にもある（2026-12-13、たまごっちパラダイスカチューシャ＝E2-72_PR と EP-042_PR）。
+# ユーザー指示「パラレル、プロモって検索で別々につけたら問題ない」。パラレルと同じく、タイトルに
+# 「プロモ」と書かれた出品は、プロモではないカードの相場に入れない（相場を取っているのは ER・PR だけで、
+# プロモの番号は code_suffix が無く対象外）
+PROMO_KEYWORDS = ("プロモ",)
+
 # 同じカード名の別シリーズ（旧アイカツ！・スターズ等）。名前だけでは区別できない
 OTHER_SERIES_KEYWORDS = ("スターズ", "フレンズ", "オンパレード", "プラネット")
 
@@ -150,6 +156,8 @@ def exclusion_reason(
             return "not_parallel"
     elif is_parallel_title(title):
         return "parallel"
+    if not card_number.upper().startswith("EP") and any(k in title for k in PROMO_KEYWORDS):
+        return "promo"
     if any(k in title for k in OTHER_SERIES_KEYWORDS) or OLD_CODE_RE.search(title):
         return "other_series"
     own_part = next((w for w in PART_WORDS if card_name.endswith(w)), None)
