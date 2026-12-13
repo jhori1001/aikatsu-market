@@ -26,6 +26,8 @@ export type ColumnArticle = {
   category: ColumnCategory;
   /** 毎晩の数字で中身が変わる記事（一覧に「毎日更新」と出す） */
   daily?: boolean;
+  /** 一覧のサムネに出すカード（公式コード。無ければアイコン） */
+  thumb?: string[];
 };
 
 /** コラムで新しく書いた記事（/column/…） */
@@ -38,6 +40,7 @@ export const COLUMN_ARTICLES: ColumnArticle[] = [
     updated: "2026-12-11",
     category: "ranking",
     daily: true,
+    thumb: ["E1-30_ER_p1", "E1-31_ER_p1"],
   },
 ];
 
