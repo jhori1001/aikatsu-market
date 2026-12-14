@@ -53,6 +53,10 @@ def main() -> None:
     plain = re.sub(r"\[([^\]]+)\]\([^)]+\)|\*\*", lambda m: m.group(1) or "", body)
     if len(plain) < MIN_CHARS:
         errs.append(f"本文が短い {len(plain)}字（{MIN_CHARS}字以上）")
+    # 太字の中にリンクを入れると、リンクにならず文字のまま出る（2026-12-14 に見つけた）
+    for bold in re.findall(r"\*\*(.+?)\*\*", body):
+        if "](" in bold:
+            errs.append(f"太字の中にリンクがある: **{bold[:30]}…**（太字とリンクを分ける）")
     for url in re.findall(r"\]\(([^)]+)\)", body):
         if not url.startswith("/"):
             errs.append(f"外へのリンク {url}（サイトの中だけにする）")
