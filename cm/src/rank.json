@@ -1,0 +1,134 @@
+{
+ "date": "2026-12-15",
+ "series": null,
+ "as_of_label": "2026年12月15日時点",
+ "title": "全カード 相場ランキング",
+ "big": [
+  "全カード相場",
+  "ランキング"
+ ],
+ "read": "ぜんぶのカードの、相場ランキング",
+ "chip_label": "前日比",
+ "items": [
+  {
+   "rank": 1,
+   "code": "E1-30_ER_p1",
+   "name": "オデットスワン",
+   "idol": "大空あかり",
+   "rarity": "ER",
+   "parallel": true,
+   "wide": false,
+   "price": 61950,
+   "asking_count": 43,
+   "change": -0.9
+  },
+  {
+   "rank": 2,
+   "code": "E1-04_PR_p1",
+   "name": "オーロラキスリボン",
+   "idol": "星宮いちご",
+   "rarity": "PR",
+   "parallel": true,
+   "wide": true,
+   "price": 13300,
+   "asking_count": 32,
+   "change": -1.3
+  },
+  {
+   "rank": 3,
+   "code": "E1-50_ER_p1",
+   "name": "ドリームエミネンス",
+   "idol": "音城ノエル",
+   "rarity": "ER",
+   "parallel": true,
+   "wide": false,
+   "price": 13110,
+   "asking_count": 22,
+   "change": 4.0
+  },
+  {
+   "rank": 4,
+   "code": "E1-31_ER_p1",
+   "name": "リルリボンストーリー",
+   "idol": "姫石らき",
+   "rarity": "ER",
+   "parallel": true,
+   "wide": false,
+   "price": 12990,
+   "asking_count": 28,
+   "change": 0.9
+  },
+  {
+   "rank": 5,
+   "code": "E1-01_PR_p1",
+   "name": "オーロラキスキャミソール",
+   "idol": "星宮いちご",
+   "rarity": "PR",
+   "parallel": true,
+   "wide": false,
+   "price": 11140,
+   "asking_count": 36,
+   "change": -1.3
+  },
+  {
+   "rank": 6,
+   "code": "E1-02_PR_p1",
+   "name": "オーロラキスドレープスカート",
+   "idol": "星宮いちご",
+   "rarity": "PR",
+   "parallel": true,
+   "wide": false,
+   "price": 10200,
+   "asking_count": 28,
+   "change": 2.8
+  },
+  {
+   "rank": 7,
+   "code": "E1-32_ER_p1",
+   "name": "オーロラペガサス",
+   "idol": "ハナ",
+   "rarity": "ER",
+   "parallel": true,
+   "wide": false,
+   "price": 10140,
+   "asking_count": 16,
+   "change": -0.4
+  },
+  {
+   "rank": 8,
+   "code": "E1-03_PR_p1",
+   "name": "オーロラキスバレエシューズ",
+   "idol": "星宮いちご",
+   "rarity": "PR",
+   "parallel": true,
+   "wide": false,
+   "price": 9410,
+   "asking_count": 34,
+   "change": 0.5
+  },
+  {
+   "rank": 9,
+   "code": "E1-33_PR_p1",
+   "name": "天の川コズミックワンショルダー",
+   "idol": "霧矢あおい",
+   "rarity": "PR",
+   "parallel": true,
+   "wide": false,
+   "price": 4850,
+   "asking_count": 25,
+   "change": -4.9
+  },
+  {
+   "rank": 10,
+   "code": "E1-34_PR_p1",
+   "name": "天の川コズミックスカート",
+   "idol": "霧矢あおい",
+   "rarity": "PR",
+   "parallel": true,
+   "wide": false,
+   "price": 4700,
+   "asking_count": 31,
+   "change": -2.9
+  }
+ ]
+}

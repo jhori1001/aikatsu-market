@@ -37,8 +37,11 @@ def get(path: str) -> bytes:
         return r.read()
 
 
-def parallel_codes() -> list[str]:
+def parallel_codes(series: str | None = None) -> list[str]:
+    """パラレル版の番号。series（E2 など）を渡すと、その弾の ER・PR を通常版もパラレル版も全部（2026-12-16〜、2弾の前日比）"""
     xml = get("/sitemap.xml").decode("utf-8")
+    if series:
+        return sorted(set(re.findall(rf"/cards/({series}-[0-9]+_(?:ER|PR)(?:_p1)?)<", xml)))
     return sorted(set(re.findall(r"/cards/([A-Z0-9-]+_[A-Z]+_p1)<", xml)))
 
 
@@ -70,8 +73,11 @@ def main() -> None:
     ap.add_argument("--prev")
     # 2026-12-06〜: 前回の動画ではなく「N日前」と比べる（各カードのページの推移から、N日前の順位と金額を作る）
     ap.add_argument("--days", type=int)
+    # 2026-12-16〜: 弾をしぼる（ユーザー指示「アイカツ2弾は…全て前日比の比較で動画投稿したい」）。
+    # その弾の ER・PR を通常版もパラレル版もまとめて比べる。見出しと声も「2弾 TOP10」「前日から」に変わる
+    ap.add_argument("--series")
     args = ap.parse_args()
-    cards = [c for c in (card(code) for code in parallel_codes()) if c and c["current"]]
+    cards = [c for c in (card(code) for code in parallel_codes(args.series)) if c and c["current"]]
     if args.days:
         today = max(p["date"] for c in cards for p in c["series"])
         pdate = (dt.date.fromisoformat(today) - dt.timedelta(days=args.days)).isoformat()
@@ -111,12 +117,21 @@ def main() -> None:
     # N日前と比べるときの呼び方（画面は「2週間」、声は「二週間」）。前回の動画と比べるときは無し
     span = None
     if args.days:
-        span = {7: ("1週間", "一週間"), 14: ("2週間", "二週間")}.get(args.days, (f"{args.days}日", None))
+        span = {1: ("1日", "一日"), 7: ("1週間", "一週間"), 14: ("2週間", "二週間")}.get(args.days, (f"{args.days}日", None))
         span = {"label": span[0], "read": span[1]}
-    json.dump({"date": today, "prev_date": prev["date"], "span": span, "items": items},
+    # 見出し（画面）と、声の読み。弾をしぼったときは「2弾」、ふだんは「パラレル」
+    num = {"E1": ("1弾", "いちだん"), "E2": ("2弾", "にだん"), "E3": ("3弾", "さんだん")}
+    if args.series:
+        label, read = num.get(args.series, (args.series, args.series))
+        heading = {"title": f"アイカツ！アンコール {label} TOP10", "read": f"アイカツ、{read}のトップテン",
+                   "note": f"{label}の ER・PR（パラレル版もふくむ）の"}
+    else:
+        heading = {"title": "アイカツ！アンコール パラレルTOP10", "read": "アイカツ、パラレルのトップテン", "note": "パラレル版の、"}
+    json.dump({"date": today, "prev_date": prev["date"], "span": span, "heading": heading, "series": args.series, "items": items},
               open(os.path.join(ROOT, "src", "diff.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    json.dump({"date": today, "items": [{"rank": x["rank"], "code": x["code"], "name": x["name"], "price": x["price"]} for x in items]},
-              open(os.path.join(SNAP, f"{today}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if not args.series:
+        json.dump({"date": today, "items": [{"rank": x["rank"], "code": x["code"], "name": x["name"], "price": x["price"]} for x in items]},
+                  open(os.path.join(SNAP, f"{today}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for x in items:
         print(f"{x['rank']:2d} {x['name']:16s} {x['prev_rank']}→{x['rank']} {x['from']}→{x['to']} {x['change']} {x['change_ratio']}% 件{x['asking_count']} {x['basis']}")
 

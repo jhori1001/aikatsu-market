@@ -20,12 +20,14 @@ const DOWN = "#6f8cff";
 const byCode = (c: string) => diff.items.find((x) => x.code === c) as Item;
 // 比べる相手の呼び方（N日前と比べるときは「2週間前」など。2026-12-06〜）
 const SPAN = (tl as { span_label?: string | null }).span_label ?? null;
-const PREV = SPAN ? `${SPAN}前` : "前回";
+const PREV = SPAN === "1日" ? "前日" : SPAN ? `${SPAN}前` : "前回";
+// 見出し（弾をしぼったときは「2弾 TOP10」。2026-12-16〜）
+const HEAD = (diff as { heading?: { title: string; note: string } | null }).heading ?? { title: "アイカツ！アンコール パラレルTOP10", note: "パラレル版の、" };
 const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 const sign = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "±");
 const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 const art = (it: Item) => staticFile(`cards/${it.code}.webp`);
-const rarityLabel = (it: Item) => (it.rarity === "ER" ? "ER★" : "PR★");
+const rarityLabel = (it: Item) => `${it.rarity}${it.code.endsWith("_p1") ? "★" : ""}`; // ★はパラレル版（2弾の前日比は通常版もまざる）
 
 const Heading: React.FC<{ kicker: string; children: React.ReactNode; color?: string }> = ({ kicker, children, color = PINK_DARK }) => {
   const a = usePop(0, 13);
@@ -155,9 +157,13 @@ const Hook: React.FC = () => {
         </div>
       </AbsoluteFill>
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-start", paddingTop: 260, flexDirection: "column", gap: 26 }}>
-        <div style={{ fontFamily, fontWeight: 900, fontSize: 46, color: INK, opacity: a, letterSpacing: "0.06em" }}>アイカツ！アンコール パラレルTOP10</div>
+        <div style={{ fontFamily, fontWeight: 900, fontSize: 46, color: INK, opacity: a, letterSpacing: "0.06em" }}>{HEAD.title}</div>
         <BigText size={124} color={INK} style={{ transform: `scale(${a})` }}>
-          {SPAN ? (
+          {SPAN === "1日" ? (
+            <>
+              <span style={{ color: PINK_DARK }}>前日</span>から
+            </>
+          ) : SPAN ? (
             <>
               この<span style={{ color: PINK_DARK }}>{SPAN}</span>で
             </>
@@ -300,7 +306,7 @@ const End: React.FC = () => {
         <div style={{ fontFamily, fontWeight: 900, fontSize: 56, color: INK, transform: `scale(${b})` }}>kadosoba.com/aikatsu</div>
         <div style={{ fontFamily, fontWeight: 900, fontSize: 44, color: PINK_DARK, opacity: b }}>次の動きもチェックしてね</div>
         <div style={{ fontFamily, fontWeight: 700, fontSize: 24, color: "#8a6b7c", textAlign: "center", lineHeight: 1.7 }}>
-          ※ パラレル版の、フリマで販売中の出品の平均（出品3件以上の日）を
+          ※ {HEAD.note}フリマで販売中の出品の平均（出品3件以上の日）を
           <br />
           {PREV} {md(diff.prev_date)} と今日 {md(diff.date)} で比べた参考値です
           <br />

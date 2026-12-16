@@ -58,6 +58,7 @@ def main() -> None:
     span = diff.get("span")
     span_read = (span.get("read") or f"{kanji(days)}日") if span else None
     new, up, down, top = p["new"], p["up"], p["down"], p["top"]
+    head_read = (diff.get("heading") or {}).get("read") or "アイカツ、パラレルのトップテン"
 
     new_line = (f"{new['name']}が、{RANK[new['rank']]}でトップテン入り！" if new["prev_rank"] is None
                 else f"{new['name']}が、{RANK[new['prev_rank']]}から{RANK[new['rank']]}へ！")
@@ -67,9 +68,9 @@ def main() -> None:
                  else f"{down['name']}は、少し値下がり。")
     top_line = f"一位は{top['name']}！"
     if top["change"] and top["change"] > 0:
-        top_line += (f"この{span_read}で" if span else f"{kanji(days)}日で") + f"、{kanji(top['change'])}円アップ！"
+        top_line += ("前の日から" if days == 1 else f"この{span_read}で" if span else f"{kanji(days)}日で") + f"、{kanji(top['change'])}円アップ！"
     script = [
-        ("hook", f"アイカツ、パラレルのトップテン。この{span_read}で、どう動いた？" if span else f"前回のパラレル、トップテン。{kanji(days)}日でどう動いた？"),
+        ("hook", (f"{head_read}。前の日から、どう動いた？" if days == 1 else f"{head_read}。この{span_read}で、どう動いた？") if span else f"前回のパラレル、トップテン。{kanji(days)}日でどう動いた？"),
         ("chart", new_line),
         ("up", up_line),
         ("down", down_line),

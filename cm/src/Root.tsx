@@ -9,6 +9,7 @@ import { CmDiff, DIFF_FRAMES } from "./CmDiff";
 import { CmChance, CHANCE_FRAMES } from "./CmChance";
 import { CmCoord, COORD_FRAMES } from "./CmCoord";
 import { CmSince, SINCE_FRAMES } from "./CmSince";
+import { CmRankLive, RANK_LIVE_FRAMES } from "./CmRankLive";
 
 // 15秒（30fps × 450フレーム）、縦型 1080×1920。TikTok 用と YouTube ショート用の2本
 export const RemotionRoot: React.FC = () => (
@@ -31,6 +32,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="CmCoord" component={CmCoord} durationInFrames={COORD_FRAMES} fps={30} width={1080} height={1920} />
     {/* 稼働日に買ってたら、いまいくら？（2026-12-12〜） */}
     <Composition id="CmSince" component={CmSince} durationInFrames={SINCE_FRAMES} fps={30} width={1080} height={1920} />
+    {/* 相場ランキング（毎回のデータで作る版。2026-12-16〜、2弾の動画） */}
+    <Composition id="CmRankLive" component={CmRankLive} durationInFrames={RANK_LIVE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="CmDiff" component={CmDiff} durationInFrames={DIFF_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );

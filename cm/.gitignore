@@ -5,3 +5,5 @@ public/fonts/*.ttf
 public/shots/
 # カード画像はリポジトリに入れない（CLAUDE.md の約束）
 public/cards/
+# 毎回作り直す声（相場ランキングの毎回データ版。2026-12-16）
+public/audio/narr-rl-*.wav

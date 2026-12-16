@@ -1,0 +1,204 @@
+{
+ "fps": 30,
+ "total": 54.53,
+ "scene_at": [
+  0.3,
+  4.81,
+  9.23,
+  14.11,
+  18.33,
+  22.14,
+  26.19,
+  30.36,
+  34.36,
+  38.98,
+  43.47,
+  48.27
+ ],
+ "scenes": [
+  {
+   "key": "title",
+   "start": 0.3,
+   "dur": 4.51
+  },
+  {
+   "key": "rank10",
+   "start": 4.81,
+   "dur": 4.42
+  },
+  {
+   "key": "rank9",
+   "start": 9.23,
+   "dur": 4.88
+  },
+  {
+   "key": "rank8",
+   "start": 14.11,
+   "dur": 4.22
+  },
+  {
+   "key": "rank7",
+   "start": 18.33,
+   "dur": 3.81
+  },
+  {
+   "key": "rank6",
+   "start": 22.14,
+   "dur": 4.05
+  },
+  {
+   "key": "rank5",
+   "start": 26.19,
+   "dur": 4.17
+  },
+  {
+   "key": "rank4",
+   "start": 30.36,
+   "dur": 4.0
+  },
+  {
+   "key": "rank3",
+   "start": 34.36,
+   "dur": 4.62
+  },
+  {
+   "key": "rank2",
+   "start": 38.98,
+   "dur": 4.49
+  },
+  {
+   "key": "rank1",
+   "start": 43.47,
+   "dur": 4.8
+  },
+  {
+   "key": "end",
+   "start": 48.27,
+   "dur": 6.26
+  }
+ ],
+ "lines": [
+  {
+   "at": 0.3,
+   "text": "アイカツ！アンコール、ぜんぶのカードの、相場ランキング！",
+   "file": "narr-rl-0.wav",
+   "noSub": true
+  },
+  {
+   "at": 4.81,
+   "text": "十位！天の川コズミックスカート、四千七百円！",
+   "file": "narr-rl-10.wav",
+   "noSub": true
+  },
+  {
+   "at": 9.23,
+   "text": "九位！天の川コズミックワンショルダー、四千八百五十円！",
+   "file": "narr-rl-9.wav",
+   "noSub": true
+  },
+  {
+   "at": 14.11,
+   "text": "八位！オーロラキスバレエシューズ、九千四百十円！",
+   "file": "narr-rl-8.wav",
+   "noSub": true
+  },
+  {
+   "at": 18.33,
+   "text": "七位！オーロラペガサス、一万百四十円！",
+   "file": "narr-rl-7.wav",
+   "noSub": true
+  },
+  {
+   "at": 22.14,
+   "text": "六位！オーロラキスドレープスカート、一万二百円！",
+   "file": "narr-rl-6.wav",
+   "noSub": true
+  },
+  {
+   "at": 26.19,
+   "text": "五位！オーロラキスキャミソール、一万千百四十円！",
+   "file": "narr-rl-5.wav",
+   "noSub": true
+  },
+  {
+   "at": 30.36,
+   "text": "四位！リルリボンストーリー、一万二千九百九十円！",
+   "file": "narr-rl-4.wav",
+   "noSub": true
+  },
+  {
+   "at": 34.36,
+   "text": "第三位は、",
+   "file": "narr-rl-3-a.wav",
+   "noSub": true
+  },
+  {
+   "at": 35.64,
+   "text": "ドリームエミネンス！",
+   "file": "narr-rl-3-b.wav",
+   "noSub": true
+  },
+  {
+   "at": 36.91,
+   "text": "一万三千百十円！",
+   "file": "narr-rl-3-c.wav",
+   "noSub": true
+  },
+  {
+   "at": 38.98,
+   "text": "第二位は、",
+   "file": "narr-rl-2-a.wav",
+   "noSub": true
+  },
+  {
+   "at": 40.13,
+   "text": "オーロラキスリボン！",
+   "file": "narr-rl-2-b.wav",
+   "noSub": true
+  },
+  {
+   "at": 41.36,
+   "text": "一万三千三百円！",
+   "file": "narr-rl-2-c.wav",
+   "noSub": true
+  },
+  {
+   "at": 43.47,
+   "text": "そして第一位は……",
+   "file": "narr-rl-1-a.wav",
+   "noSub": true
+  },
+  {
+   "at": 45.0,
+   "text": "オデットスワン！",
+   "file": "narr-rl-1-b.wav",
+   "noSub": true
+  },
+  {
+   "at": 46.09,
+   "text": "六万千九百五十円！",
+   "file": "narr-rl-1-c.wav",
+   "noSub": true
+  },
+  {
+   "at": 48.27,
+   "text": "値動きは、カドソバ アイカツで検索してね！",
+   "file": "narr-rl-end.wav",
+   "noSub": false
+  }
+ ],
+ "reveal": {
+  "3": {
+   "name": 38,
+   "price": 77
+  },
+  "2": {
+   "name": 35,
+   "price": 71
+  },
+  "1": {
+   "name": 46,
+   "price": 78
+  }
+ }
+}

@@ -1,0 +1,88 @@
+"""相場ランキング動画（CmRankLive）のデータを作る（2026-12-16〜、アイカツ2弾の動画）。
+
+    python tools/make_rank_data.py --series E2   # 2弾の ER・PR（通常版もパラレル版も）
+    python tools/make_rank_data.py               # 全部の弾の ER・PR（通常版もパラレル版も）
+
+公開サイトの作り置きのカードのページだけを読む（GitHub Actions も DB も使わない。make_diff_data.py の card() を使う）。
+値動きのチップは「前日比」（グラフの最後の点と、その1つ前の日の点）。前の日の点が無いカードは出さない。
+
+書き出すもの:
+  - src/rank.json             動画が読むデータ
+  - public/cards/<コード>.webp カードの絵（.gitignore 済み。リポジトリには入れない）
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_diff_data import ROOT, card, get  # noqa: E402
+
+TOP = 10
+NUM = {"E1": ("1弾", "いちだん"), "E2": ("2弾", "にだん"), "E3": ("3弾", "さんだん")}
+
+
+def codes(series: str | None) -> list[str]:
+    xml = get("/sitemap.xml").decode("utf-8")
+    pat = rf"/cards/({series or '[A-Z0-9]+'}-[0-9]+_(?:ER|PR)(?:_p1)?)<"
+    return sorted(set(re.findall(pat, xml)))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--series")
+    ap.add_argument("--min", type=int, default=5, help="これより少ないときは作らない")
+    args = ap.parse_args()
+    cards = [c for c in (card(x) for x in codes(args.series)) if c and c["current"]]
+    today = max(p["date"] for c in cards for p in c["series"])
+    # 3日より前で止まっているカードは外す（発売前に数日だけ出品があった2弾のカードなど。2026-12-16）
+    jst_today = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()
+    fresh = (jst_today - dt.timedelta(days=3)).isoformat()
+    cards = [c for c in cards if c["series"] and c["series"][-1]["date"] >= fresh]
+    cards.sort(key=lambda c: -c["current"])
+    if len(cards) < args.min:
+        print(json.dumps({"skip": f"値段の出ているカードが{len(cards)}枚しかない"}, ensure_ascii=False))
+        sys.exit(3)
+    os.makedirs(os.path.join(ROOT, "public", "cards"), exist_ok=True)
+    items = []
+    for i, c in enumerate(cards[:TOP]):
+        path = os.path.join(ROOT, "public", "cards", f"{c['code']}.webp")
+        if not os.path.exists(path):
+            open(path, "wb").write(get(f"/img/cards/{c['code']}/front-large.webp"))
+        ser = c["series"]
+        prev = (dt.date.fromisoformat(today) - dt.timedelta(days=1)).isoformat()
+        a = next((p["price"] for p in ser if p["date"] == prev), None)
+        b = next((p["price"] for p in ser if p["date"] == today), None)
+        items.append({
+            "rank": i + 1,
+            "code": c["code"],
+            "name": c["name"],
+            "idol": c["idol"],
+            "rarity": c["rarity"],
+            "parallel": c["code"].endswith("_p1"),
+            "wide": c["wide"],
+            "price": c["current"],
+            "asking_count": c["asking_count"],
+            "change": round((b - a) / a * 100, 1) if a and b else None,
+        })
+    label, read = NUM.get(args.series, (args.series, args.series)) if args.series else ("", "")
+    d = dt.date.fromisoformat(today)
+    out = {
+        "date": today,
+        "series": args.series,
+        "as_of_label": f"{d.year}年{d.month}月{d.day}日時点",
+        "title": f"{label} 相場ランキング" if label else "全カード 相場ランキング",
+        "big": [f"{label}相場" if label else "全カード相場", "ランキング"],
+        "read": f"{read}の相場ランキング" if label else "ぜんぶのカードの、相場ランキング",
+        "chip_label": "前日比",
+        "items": items,
+    }
+    json.dump(out, open(os.path.join(ROOT, "src", "rank.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    for x in items:
+        print(f"{x['rank']:2d} {x['code']:14s} {x['name']:18s} {x['price']:>7,} 件{x['asking_count']} 前日比{x['change']}")
+
+
+if __name__ == "__main__":
+    main()
