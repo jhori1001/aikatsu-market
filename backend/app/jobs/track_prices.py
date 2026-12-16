@@ -210,7 +210,7 @@ def today_jst() -> dt.date:
     return dt.datetime.now(ZoneInfo(settings.tz)).date()
 
 
-def run(*, codes: list[str] | None = None, dry_run: bool = False) -> dict:
+def run(*, codes: list[str] | None = None, dry_run: bool = False, series: str | None = None) -> dict:
     now = dt.datetime.now(dt.timezone.utc)
     today = today_jst()
     stats: dict = {
@@ -236,6 +236,9 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False) -> dict:
             )
             if codes:
                 stmt = stmt.where(Card.official_code.in_(codes))
+            # 弾をしぼる（2026-12-16〜、2弾の発売日に15時・20時の値段を取るため。ユーザー指示「明日だけ動かすようにできない？限定的に」）
+            if series:
+                stmt = stmt.where(Card.series_code == series)
             cards = db.execute(stmt).scalars().all()
             if not codes:
                 waiting = [c for c in cards if c.series_code in SERIES_START and today < SERIES_START[c.series_code]]
@@ -417,6 +420,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="ER・PRカードのYahoo!フリマ相場を記録します")
     parser.add_argument("--code", action="append", dest="codes", help="対象official_code（複数可）")
     parser.add_argument("--dry-run", action="store_true", help="保存せずに数えるだけ")
+    parser.add_argument("--series", help="対象を弾でしぼる（例: E2）")
     args = parser.parse_args()
 
     logging.basicConfig(
@@ -424,7 +428,7 @@ def main() -> None:
     )
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
-    stats = run(codes=args.codes, dry_run=args.dry_run)
+    stats = run(codes=args.codes, dry_run=args.dry_run, series=args.series)
     print("---- 結果 ----")
     for key, value in stats.items():
         print(f"{key:20s}: {value}")

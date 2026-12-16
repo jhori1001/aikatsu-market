@@ -52,7 +52,8 @@ def pick(items: list[dict]) -> dict:
 def main() -> None:
     diff = json.load(open(os.path.join(ROOT, "src", "diff.json"), encoding="utf-8"))
     items = diff["items"]
-    days = (dt.date.fromisoformat(diff["date"]) - dt.date.fromisoformat(diff["prev_date"])).days
+    intra = bool((diff.get("span") or {}).get("prev"))
+    days = 0 if intra else (dt.date.fromisoformat(diff["date"]) - dt.date.fromisoformat(diff["prev_date"])).days
     p = pick(items)
     # N日前と比べるとき（make_diff_data.py --days）は「この二週間で」のように言う
     span = diff.get("span")
@@ -68,9 +69,9 @@ def main() -> None:
                  else f"{down['name']}は、少し値下がり。")
     top_line = f"一位は{top['name']}！"
     if top["change"] and top["change"] > 0:
-        top_line += ("前の日から" if days == 1 else f"この{span_read}で" if span else f"{kanji(days)}日で") + f"、{kanji(top['change'])}円アップ！"
+        top_line += (span_read if intra else "前の日から" if days == 1 else f"この{span_read}で" if span else f"{kanji(days)}日で") + f"、{kanji(top['change'])}円アップ！"
     script = [
-        ("hook", (f"{head_read}。前の日から、どう動いた？" if days == 1 else f"{head_read}。この{span_read}で、どう動いた？") if span else f"前回のパラレル、トップテン。{kanji(days)}日でどう動いた？"),
+        ("hook", (f"{head_read}。{span_read}、どう動いた？" if intra else f"{head_read}。前の日から、どう動いた？" if days == 1 else f"{head_read}。この{span_read}で、どう動いた？") if span else f"前回のパラレル、トップテン。{kanji(days)}日でどう動いた？"),
         ("chart", new_line),
         ("up", up_line),
         ("down", down_line),

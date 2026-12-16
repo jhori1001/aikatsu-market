@@ -20,10 +20,14 @@ const DOWN = "#6f8cff";
 const byCode = (c: string) => diff.items.find((x) => x.code === c) as Item;
 // 比べる相手の呼び方（N日前と比べるときは「2週間前」など。2026-12-06〜）
 const SPAN = (tl as { span_label?: string | null }).span_label ?? null;
-const PREV = SPAN === "1日" ? "前日" : SPAN ? `${SPAN}前` : "前回";
+// 同じ日の2つの時刻（15時→20時）でくらべるとき（2026-12-16〜、2弾の発売日。diff.span.prev / now）
+const SPN = (diff as { span?: { prev?: string; now?: string } | null }).span ?? null;
+const INTRA = !!SPN?.prev;
+const PREV = INTRA ? (SPN!.prev as string) : SPAN === "1日" ? "前日" : SPAN ? `${SPAN}前` : "前回";
+const NOW = INTRA ? (SPN!.now as string) : "今日";
 // 見出し（弾をしぼったときは「2弾 TOP10」。2026-12-16〜）
 const HEAD = (diff as { heading?: { title: string; note: string } | null }).heading ?? { title: "アイカツ！アンコール パラレルTOP10", note: "パラレル版の、" };
-const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+const md = (d: string) => (/^\d{4}-/.test(d) ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}` : d);
 const sign = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "±");
 const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 const art = (it: Item) => staticFile(`cards/${it.code}.webp`);
@@ -75,7 +79,7 @@ const Graph: React.FC<{ it: Item; at: number; color: string }> = ({ it, at, colo
       <g opacity={interpolate(prog, [i / iNow - 0.05, i / iNow], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
         <circle cx={X(i)} cy={Y(pts[i].price)} r={strong ? 15 : 12} fill="#ffffff" stroke={strong ? color : "#c9a9bb"} strokeWidth={7} />
         <text x={X(i) < 300 ? X(i) - 12 : X(i) + (strong ? 10 : -18)} y={Y(pts[i].price) + (higher(i) ? -30 : 52)} textAnchor={X(i) < 300 ? "start" : "end"} fontFamily={fontFamily} fontWeight={900} fontSize={strong ? 42 : 32} fill={strong ? color : "#8a6b7c"}>
-          {strong ? "今日 " : `${PREV} `}
+          {strong ? `${NOW} ` : `${PREV} `}
           {yen(pts[i].price)}
         </text>
       </g>
@@ -88,9 +92,13 @@ const Graph: React.FC<{ it: Item; at: number; color: string }> = ({ it, at, colo
         <path d={d} fill="none" stroke={color} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - prog} />
         {mark(iPrev, false)}
         {mark(iNow, true)}
-        <text x={L} y={B + 44} fontFamily={fontFamily} fontWeight={900} fontSize={28} fill="#8a6b7c">{md(pts[0].date)}</text>
-        <text x={R} y={B + 44} textAnchor="end" fontFamily={fontFamily} fontWeight={900} fontSize={28} fill={INK}>{md(diff.date)}</text>
-        <text x={(L + R) / 2} y={B + 44} textAnchor="middle" fontFamily={fontFamily} fontWeight={700} fontSize={24} fill="#8a6b7c">販売中の平均・{pts.length}日分</text>
+        {INTRA ? null : (
+          <>
+            <text x={L} y={B + 44} fontFamily={fontFamily} fontWeight={900} fontSize={28} fill="#8a6b7c">{md(pts[0].date)}</text>
+            <text x={R} y={B + 44} textAnchor="end" fontFamily={fontFamily} fontWeight={900} fontSize={28} fill={INK}>{md(diff.date)}</text>
+          </>
+        )}
+        <text x={(L + R) / 2} y={B + 44} textAnchor="middle" fontFamily={fontFamily} fontWeight={700} fontSize={24} fill="#8a6b7c">販売中の平均・{INTRA ? `${PREV}と${NOW}` : `${pts.length}日分`}</text>
       </svg>
     </div>
   );
@@ -159,7 +167,11 @@ const Hook: React.FC = () => {
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-start", paddingTop: 260, flexDirection: "column", gap: 26 }}>
         <div style={{ fontFamily, fontWeight: 900, fontSize: 46, color: INK, opacity: a, letterSpacing: "0.06em" }}>{HEAD.title}</div>
         <BigText size={124} color={INK} style={{ transform: `scale(${a})` }}>
-          {SPAN === "1日" ? (
+          {INTRA ? (
+            <>
+              <span style={{ color: PINK_DARK }}>{PREV}</span>から
+            </>
+          ) : SPAN === "1日" ? (
             <>
               <span style={{ color: PINK_DARK }}>前日</span>から
             </>
@@ -197,10 +209,10 @@ const Chart: React.FC = () => {
   return (
     <AbsoluteFill>
       <PinkBg />
-      <Heading kicker={`${PREV} ${md(diff.prev_date)} → 今日 ${md(diff.date)}`}>順位の動き</Heading>
+      <Heading kicker={INTRA ? `${md((diff as { day?: string }).day ?? "")} ${PREV} → ${NOW}` : `${PREV} ${md(diff.prev_date)} → 今日 ${md(diff.date)}`}>順位の動き</Heading>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         <text x={xL} y={y0 - 66} textAnchor="middle" fontFamily={fontFamily} fontWeight={900} fontSize={32} fill="#8a6b7c">{PREV}</text>
-        <text x={xR} y={y0 - 66} textAnchor="middle" fontFamily={fontFamily} fontWeight={900} fontSize={32} fill={INK}>今日</text>
+        <text x={xR} y={y0 - 66} textAnchor="middle" fontFamily={fontFamily} fontWeight={900} fontSize={32} fill={INK}>{NOW}</text>
         {diff.items.map((it) => {
           const isNew = it.prev_rank === null;
           const moved = isNew || it.prev_rank !== it.rank;
@@ -308,7 +320,7 @@ const End: React.FC = () => {
         <div style={{ fontFamily, fontWeight: 700, fontSize: 24, color: "#8a6b7c", textAlign: "center", lineHeight: 1.7 }}>
           ※ {HEAD.note}フリマで販売中の出品の平均（出品3件以上の日）を
           <br />
-          {PREV} {md(diff.prev_date)} と今日 {md(diff.date)} で比べた参考値です
+          {INTRA ? `${md((diff as { day?: string }).day ?? "")} の ${PREV}と${NOW}` : `${PREV} ${md(diff.prev_date)} と今日 ${md(diff.date)}`} で比べた参考値です
           <br />
           非公式のファンサイトです　VOICEVOX:春日部つむぎ
         </div>

@@ -34,6 +34,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--series")
     ap.add_argument("--min", type=int, default=5, help="これより少ないときは作らない")
+    # この時刻の値段を残す（2026-12-16〜、2弾の発売日。20時の動画が make_diff_data.py --prev-snap でくらべる）
+    ap.add_argument("--save-snap")
     args = ap.parse_args()
     cards = [c for c in (card(x) for x in codes(args.series)) if c and c["current"]]
     today = max(p["date"] for c in cards for p in c["series"])
@@ -80,6 +82,10 @@ def main() -> None:
         "items": items,
     }
     json.dump(out, open(os.path.join(ROOT, "src", "rank.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if args.save_snap:
+        # TOP10 だけでなく、値段の出ている全部のカード（20時に TOP10 が入れかわっても比べられるように）
+        json.dump({"date": today, "items": [{"code": c["code"], "name": c["name"], "price": c["current"]} for c in cards]},
+                  open(os.path.join(ROOT, "src", "snapshots", f"{args.save_snap}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for x in items:
         print(f"{x['rank']:2d} {x['code']:14s} {x['name']:18s} {x['price']:>7,} 件{x['asking_count']} 前日比{x['change']}")
 

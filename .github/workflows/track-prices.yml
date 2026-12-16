@@ -33,6 +33,10 @@ on:
         description: "対象を1枚に絞る（official_code、例: E1-78_PR / 空なら全ER・PR）"
         required: false
         default: ""
+      series:
+        description: "対象を弾で絞る（例: E2。2弾の発売日の15時・20時の動画用、2026-12-16〜）。このときは取り込み・売れたかの確かめはしない"
+        required: false
+        default: ""
 
 # 新しい弾のカードが入ったらお知らせの issue を立てるため
 permissions:
@@ -76,7 +80,7 @@ jobs:
       # 名前は公式のHTMLに無いので、新しいカードは名前が入るまで相場の記録には加わらない（お知らせの issue を立てる）。
       - name: 公式から新しいカードを取り込む
         id: crawl
-        if: ${{ format('{0}', inputs.dry_run) != 'true' && !inputs.code }}
+        if: ${{ format('{0}', inputs.dry_run) != 'true' && !inputs.code && !inputs.series }}
         continue-on-error: true
         env:
           NEW_CARDS_FILE: ${{ runner.temp }}/new_cards.txt
@@ -117,13 +121,16 @@ jobs:
           if [ -n "${{ inputs.code }}" ]; then
             ARGS="$ARGS --code ${{ inputs.code }}"
           fi
+          if [ -n "${{ inputs.series }}" ]; then
+            ARGS="$ARGS --series ${{ inputs.series }}"
+          fi
           python -m app.jobs.track_prices $ARGS
 
       # 検索に出なくなった「販売中」の出品を商品ページで確かめ、売却済み・掲載終了にする
       # （カドソバと同じ。2026-11-11、ユーザー指示「売り切れ・掲載終了が販売中になってる 日輪と同じにして」）。
       # 採用した出品だけ、1回に最大80件（約5分半。2026-11-16 に200件から減らした）。数えるだけのときは先頭20件だけ確かめて保存しない。
       - name: 売れた・掲載終了した出品を確かめる
-        if: ${{ !cancelled() && !inputs.code }}
+        if: ${{ !cancelled() && !inputs.code && !inputs.series }}
         continue-on-error: true
         run: |
           ARGS=""

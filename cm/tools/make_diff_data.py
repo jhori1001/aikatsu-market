@@ -76,9 +76,22 @@ def main() -> None:
     # 2026-12-16〜: 弾をしぼる（ユーザー指示「アイカツ2弾は…全て前日比の比較で動画投稿したい」）。
     # その弾の ER・PR を通常版もパラレル版もまとめて比べる。見出しと声も「2弾 TOP10」「前日から」に変わる
     ap.add_argument("--series")
+    # 同じ日の別の時刻と比べる（2026-12-16〜、2弾の発売日の15時→20時）。make_rank_data.py --save-snap が残した
+    # src/snapshots/<名前>.json の値段（current）と、いまの値段をくらべる。--prev-label / --now-label は画面と声の呼び方
+    ap.add_argument("--prev-snap")
+    ap.add_argument("--prev-label", default="15時")
+    ap.add_argument("--now-label", default="20時")
+    ap.add_argument("--prev-read", default="じゅうごじ")
     args = ap.parse_args()
     cards = [c for c in (card(code) for code in parallel_codes(args.series)) if c and c["current"]]
-    if args.days:
+    snap_price = None
+    if args.prev_snap:
+        snap = json.load(open(os.path.join(SNAP, f"{args.prev_snap}.json"), encoding="utf-8"))
+        snap_price = {x["code"]: x["price"] for x in snap["items"]}
+        today = max(p["date"] for c in cards for p in c["series"])
+        old = sorted([c for c in cards if c["code"] in snap_price], key=lambda c: -snap_price[c["code"]])
+        prev = {"date": args.prev_label, "items": [{"rank": i + 1, "code": c["code"]} for i, c in enumerate(old[:TOP])]}
+    elif args.days:
         today = max(p["date"] for c in cards for p in c["series"])
         pdate = (dt.date.fromisoformat(today) - dt.timedelta(days=args.days)).isoformat()
         def at(c):
@@ -101,8 +114,11 @@ def main() -> None:
         if not os.path.exists(path):
             open(path, "wb").write(get(f"/img/cards/{c['code']}/front-large.webp"))
         ser = {p["date"]: p["price"] for p in c["series"]}
-        a = ser.get(prev["date"]) or next((p["price"] for p in reversed(c["series"]) if p["date"] <= prev["date"]), None)
-        b = ser.get(today)
+        if snap_price is not None:
+            a, b = snap_price.get(c["code"]), c["current"]
+        else:
+            a = ser.get(prev["date"]) or next((p["price"] for p in reversed(c["series"]) if p["date"] <= prev["date"]), None)
+            b = ser.get(today)
         items.append({
             **{k: c[k] for k in ("code", "rarity", "name", "idol", "wide", "basis", "asking_count")},
             "rank": i + 1,
@@ -112,13 +128,16 @@ def main() -> None:
             "to": b,
             "change": (b - a) if a and b else None,
             "change_ratio": round((b - a) / a * 100, 1) if a and b else None,
-            "graph": [p for p in c["series"] if p["date"] >= start],
+            "graph": ([{"date": args.prev_label, "price": a}, {"date": args.now_label, "price": b}] if snap_price is not None and a and b
+                      else [p for p in c["series"] if p["date"] >= start]),
         })
     # N日前と比べるときの呼び方（画面は「2週間」、声は「二週間」）。前回の動画と比べるときは無し
     span = None
     if args.days:
         span = {1: ("1日", "一日"), 7: ("1週間", "一週間"), 14: ("2週間", "二週間")}.get(args.days, (f"{args.days}日", None))
         span = {"label": span[0], "read": span[1]}
+    if snap_price is not None:
+        span = {"label": f"{args.prev_label}から", "read": f"{args.prev_read}から", "prev": args.prev_label, "now": args.now_label}
     # 見出し（画面）と、声の読み。弾をしぼったときは「2弾」、ふだんは「パラレル」
     num = {"E1": ("1弾", "いちだん"), "E2": ("2弾", "にだん"), "E3": ("3弾", "さんだん")}
     if args.series:
@@ -127,7 +146,10 @@ def main() -> None:
                    "note": f"{label}の ER・PR（パラレル版もふくむ）の"}
     else:
         heading = {"title": "アイカツ！アンコール パラレルTOP10", "read": "アイカツ、パラレルのトップテン", "note": "パラレル版の、"}
-    json.dump({"date": today, "prev_date": prev["date"], "span": span, "heading": heading, "series": args.series, "items": items},
+    day = today
+    if snap_price is not None:
+        today = args.now_label
+    json.dump({"date": today, "day": day, "prev_date": prev["date"], "span": span, "heading": heading, "series": args.series, "items": items},
               open(os.path.join(ROOT, "src", "diff.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if not args.series:
         json.dump({"date": today, "items": [{"rank": x["rank"], "code": x["code"], "name": x["name"], "price": x["price"]} for x in items]},
