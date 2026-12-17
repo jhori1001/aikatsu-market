@@ -1,6 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { BigText, Bgm, INK, LAVENDER, PINK, PINK_DARK, Narration, PinkBg, Sparkles, fontFamily, usePop } from "./common";
+import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { BigText, INK, LAVENDER, PINK, PINK_DARK, Narration, PinkBg, Sparkles, fontFamily, usePop } from "./common";
 import { EndSearch } from "./end";
 import type { Line } from "./lines";
 import data from "./rank.json";
@@ -271,7 +271,9 @@ export const CmRankLive: React.FC = () => {
     .map((r, k) => ({ r, from: at(k + 1), to: at(k + 2) + 2 }));
   return (
     <AbsoluteFill style={{ backgroundColor: "#fff0f7" }}>
-      <Bgm file="bgm-rank.wav" />
+      {/* BGM はほかのアイカツの動画と同じ曲（2026-12-17、ユーザー指摘「BGM使われてないじゃん 次回は使って」。
+          前は CM 用に作った bgm-rank.wav（50秒・小さめ）で、ナレーションの下でほとんど聞こえず、50秒で切れていた） */}
+      <Audio src={staticFile("audio/bgm-aikatsu.mp3")} loop volume={0.22 * interpolate(useCurrentFrame(), [RANK_LIVE_FRAMES - 30, RANK_LIVE_FRAMES], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
       <Sequence durationInFrames={at(1) + 2}>
         <Intro len={at(1) + 2} />
       </Sequence>
