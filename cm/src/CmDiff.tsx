@@ -318,7 +318,7 @@ const End: React.FC = () => {
         <div style={{ fontFamily, fontWeight: 900, fontSize: 56, color: INK, transform: `scale(${b})` }}>kadosoba.com/aikatsu</div>
         <div style={{ fontFamily, fontWeight: 900, fontSize: 44, color: PINK_DARK, opacity: b }}>次の動きもチェックしてね</div>
         <div style={{ fontFamily, fontWeight: 700, fontSize: 24, color: "#8a6b7c", textAlign: "center", lineHeight: 1.7 }}>
-          ※ {HEAD.note}フリマで販売中の出品の平均（出品3件以上の日）を
+          ※ {HEAD.note}フリマで販売中の出品の平均を
           <br />
           {INTRA ? `${md((diff as { day?: string }).day ?? "")} の ${PREV}と${NOW}` : `${PREV} ${md(diff.prev_date)} と今日 ${md(diff.date)}`} で比べた参考値です
           <br />

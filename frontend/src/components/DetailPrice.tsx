@@ -94,12 +94,12 @@ export function DetailPrice({ grades, shopAside, shopBelow, initialCondition }: 
 
             {bySold ? (
               <div className="stat-note" style={{ marginTop: 10 }}>
-                販売中の出品が3件未満のため、売れた価格の平均を表示
+                販売中の出品が無いため、売れた価格の平均を表示
               </div>
             ) : null}
             {!hasPrice ? (
               <div className="stat-note" style={{ marginTop: 10 }}>
-                {g.askingCount ? `出品中 ${g.askingCount}件（相場の表示は3件以上から）` : "現在1件も出品されていません"}
+                {g.askingCount ? `出品中 ${g.askingCount}件` : "現在1件も出品されていません"}
               </div>
             ) : null}
           </div>

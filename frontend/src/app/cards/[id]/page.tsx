@@ -219,7 +219,7 @@ export default async function CardDetailPage({
                   {tracked && summary ? (
                     <p className="stat-note">
                       {summary.askingCount > 0
-                        ? `フリマの出品は ${summary.askingCount}件（相場の表示は3件以上から）`
+                        ? `フリマの出品は ${summary.askingCount}件`
                         : "フリマの相場はまだありません"}
                     </p>
                   ) : null}

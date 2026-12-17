@@ -43,7 +43,9 @@ logger = logging.getLogger(__name__)
 
 JOB_NAME = "track_prices"
 TARGET_SUFFIXES = ("ER", "PR")
-MIN_SAMPLES_FOR_AVERAGE = 3
+# 販売中の平均は1件から出す（2026-12-17、ユーザー指示「2弾出たばかりで、3枚に到達しないやつあるけど、1枚でも平均価格として
+# 表示して」。カドソバの min_samples_publish_asking=1 と同じ）。以前は3件から
+MIN_SAMPLES_FOR_AVERAGE = 1
 # 1枚あたり読む検索ページの上限（1ページ100件、約3.5秒）
 MAX_SEARCH_PAGES = 10
 
@@ -54,11 +56,11 @@ PRICING = PricingConfig()
 
 
 def asking_average(prices: list[int]) -> int | None:
-    """販売中の出品価格から、外れ値を除いた平均（10円単位）。3件未満なら None。"""
+    """販売中の出品価格から、外れ値を除いた平均（10円単位）。1件も無ければ None。"""
     kept = remove_outliers(prices, PRICING).kept
     # カドソバの除き方は4件未満では何もしない。アイカツは3件から平均を出すので、3件のときも
     # 中央値の6倍超・6分の1未満だけは落とす（[10000, 11000, 899999] が 307,000円にならないように）
-    if len(kept) == len(prices) and len(prices) == MIN_SAMPLES_FOR_AVERAGE:
+    if len(kept) == len(prices) and len(prices) == 3:
         med = sorted(prices)[1]
         kept = [v for v in prices if med / PRICING.hard_ratio <= v <= med * PRICING.hard_ratio]
     if len(kept) < MIN_SAMPLES_FOR_AVERAGE:
