@@ -13,6 +13,12 @@
 - `rejudge` に `read_desc`（説明を読む件数）と、本番の前の DB バックアップ（`app/jobs/backup_db.py` → artifact 30日）を足した
 - テスト `backend/tests/test_exclusion_20261217.py`（報告の13件は外れ、正しい出品は残る）
 - 公開中の出品で見積もり: 新しく外れるのは51件（旧の部位カード45・レアリティ6）
+- **DB に流した結果**（rejudge 数えるだけ3回 → 本番1回。本番の前に DB をバックアップ: artifact `db-backup-50069537794`、cards 242・sale_listings 19,863・daily_prices 5,953・shop_prices 4,755行）
+  - 全19,863件の出品を当て直し。採用→除外 170件（no_context 45・other_card 57・other_series 25・other_rarity 15・shop_band 7・not_parallel 3・unclear_parallel 18）、除外→採用 0件
+  - 説明を読んだ 11件: パラレル 3件（パラレル版へ付け替え）・書いていない 6件（保留）・掲載終了 2件（状態を withdrawn に）
+  - 保留（相場に入れない）の合計: no_context 482件・unclear_parallel 18件（過去の出品もふくむ）
+  - 日次の平均が変わった行 751。書き出し・公開のあと、報告の13件がすべてカードのページの相場から外れたのを確かめた
+  - 1回目の数えるだけで、説明を読む線が「店の通常版の3倍」だけだと通常版の ER の正しい出品まで221件が保留になると分かり、「店のパラレル版の4分の1以上」も条件に足した
 
 ## 2026-12-17（発売日の20時は「20時の相場ランキング」に）
 
