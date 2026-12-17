@@ -24,6 +24,18 @@
   },
   {
    "rank": 2,
+   "code": "E2-67_PR_p1",
+   "name": "トロピカルバスケットスカート",
+   "idol": "有栖川おとめ",
+   "rarity": "PR",
+   "parallel": true,
+   "wide": false,
+   "price": 18330,
+   "asking_count": 3,
+   "change": null
+  },
+  {
+   "rank": 3,
    "code": "E2-43_PR_p1",
    "name": "ローズボンボンスカート",
    "idol": "紫吹蘭",
@@ -35,7 +47,7 @@
    "change": null
   },
   {
-   "rank": 3,
+   "rank": 4,
    "code": "E2-68_PR_p1",
    "name": "トロピカルバスケットシューズ",
    "idol": "有栖川おとめ",
@@ -47,7 +59,7 @@
    "change": null
   },
   {
-   "rank": 4,
+   "rank": 5,
    "code": "E2-45_PR",
    "name": "ローズボンボンヘアコサージュ",
    "idol": "紫吹蘭",
@@ -59,7 +71,7 @@
    "change": null
   },
   {
-   "rank": 5,
+   "rank": 6,
    "code": "E2-40_ER",
    "name": "スノープリンセス",
    "idol": "氷上スミレ",
@@ -71,7 +83,7 @@
    "change": null
   },
   {
-   "rank": 6,
+   "rank": 7,
    "code": "E2-43_PR",
    "name": "ローズボンボンスカート",
    "idol": "紫吹蘭",
@@ -83,7 +95,7 @@
    "change": null
   },
   {
-   "rank": 7,
+   "rank": 8,
    "code": "E2-69_PR",
    "name": "トロピカルバスケットカチューシャ",
    "idol": "有栖川おとめ",
@@ -95,7 +107,7 @@
    "change": null
   },
   {
-   "rank": 8,
+   "rank": 9,
    "code": "E2-67_PR",
    "name": "トロピカルバスケットスカート",
    "idol": "有栖川おとめ",
@@ -107,7 +119,7 @@
    "change": null
   },
   {
-   "rank": 9,
+   "rank": 10,
    "code": "E2-18_ER",
    "name": "エンジェルアリス",
    "idol": "天羽まどか",
@@ -116,18 +128,6 @@
    "wide": false,
    "price": 1750,
    "asking_count": 14,
-   "change": null
-  },
-  {
-   "rank": 10,
-   "code": "E2-72_PR",
-   "name": "たまごっちパラダイスカチューシャ",
-   "idol": "",
-   "rarity": "PR",
-   "parallel": false,
-   "wide": true,
-   "price": 1720,
-   "asking_count": 10,
    "change": null
   }
  ]
