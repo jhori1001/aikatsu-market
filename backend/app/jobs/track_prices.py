@@ -34,7 +34,7 @@ from app.collectors.yahoo_flea import FleaListing, YahooFleaCollector
 from app.config import settings
 from app.db import session_scope
 from app.jobs.runner import batch_run
-from app.models import Card, DailyPrice, ListingStatus, LogStatus, SaleListing, SaleSource
+from app.models import Card, DailyPrice, ListingStatus, LogStatus, SaleListing, SaleSource, ShopPrice
 from app.services import daily_pricing
 from app.services.conditions import classify
 from app.services.pricing import PricingConfig, remove_outliers
@@ -84,8 +84,26 @@ SERIES_START = {"E2": dt.date(2026, 12, 17)}
 # プロモの番号は code_suffix が無く対象外）
 PROMO_KEYWORDS = ("プロモ",)
 
-# 同じカード名の別シリーズ（旧アイカツ！・スターズ等）。名前だけでは区別できない
-OTHER_SERIES_KEYWORDS = ("スターズ", "フレンズ", "オンパレード", "プラネット")
+# 同じカード名の別シリーズ（旧アイカツ！・スターズ等）。名前だけでは区別できない。
+# 「アイプリ」は別のゲーム（ひみつのアイプリ）で、同じ名前のカードがある（2026-12-17、
+# 2弾のトロピカルバスケットシューズに 7,000〜10,000円のアイプリの出品がまざっていた）
+OTHER_SERIES_KEYWORDS = ("スターズ", "フレンズ", "オンパレード", "プラネット", "アイプリ")
+
+# カードではないグッズ（2026-12-17、ユーザー指摘「意味わからんキーホルダーみたいなチャームみたいなやつも
+# フリマから取ってる」）。ガチャの「だれでもアイドル活動アクリルチャーム」がコーデ名つきで大量に出ていて、
+# E2-42 ローズボンボントップスでは販売中32件のうち24件がチャームだった。カード名を除いたところで探す
+GOODS_KEYWORDS = (
+    "チャーム", "アクリル", "アクスタ", "キーホルダー", "キーリング", "ストラップ", "缶バッジ", "ステッカー",
+    "ガチャ", "ガシャポン", "ネイル", "フィギュア", "ぬいぐるみ", "めじるし", "コンパクトミラー",
+    "ハンドメイド", "クリップ", "PIICA", "ピーカ", "びっくらたまご",
+)
+
+# 店の値段（フルアヘッド）からの幅（2026-12-17、ユーザー指示「フルアヘッドに売ってる価格帯を参考にしてくれ」）。
+# 同じ版（通常版・パラレル版）の店の値段の SHOP_BAND_LOW 倍より安い・SHOP_BAND_HIGH 倍より高い出品は採用しない。
+# 通常版の ER は店が200円台でもフリマは600〜1,000円が多いので、上は5倍にした（3倍だと正しい出品も100件ほど落ちる）。
+# 5倍をこえていたのは、「パラレル」と書かれていない高い出品（オーロラペガサス 11,100円など）がほとんど
+SHOP_BAND_LOW = 0.2
+SHOP_BAND_HIGH = 5.0
 
 # 複数枚の出品（コーデ一式・「22枚」など）。1枚の値段ではない
 MULTI_KEYWORDS = ("コーデ",)
@@ -129,6 +147,7 @@ def exclusion_reason(
     other_names: tuple[str, ...] = (),
     *,
     is_parallel: bool = False,
+    shop_price: int | None = None,
 ) -> str | None:
     """採用しない理由。採用するなら None。
 
@@ -148,6 +167,8 @@ def exclusion_reason(
             plain = plain.replace(n, " ")
     # 全角の数字（「２枚」）も拾えるようにそろえる
     plain = unicodedata.normalize("NFKC", plain)
+    if any(k in plain for k in GOODS_KEYWORDS):
+        return "goods"
     if any(k in plain for k in BULK_KEYWORDS):
         return "bulk"
     if any(k in plain for k in MULTI_KEYWORDS) or MULTI_COUNT_RE.search(plain):
@@ -177,10 +198,14 @@ def exclusion_reason(
             return "other_number"
     if price <= 0:
         return "invalid_price"
+    if shop_price and not (shop_price * SHOP_BAND_LOW <= price <= shop_price * SHOP_BAND_HIGH):
+        return "shop_band"
     return None
 
 
-def _exclusion_reason(listing: FleaListing, card: Card, other_names: tuple[str, ...]) -> str | None:
+def _exclusion_reason(
+    listing: FleaListing, card: Card, other_names: tuple[str, ...], shop_ref: dict[int, int] | None = None
+) -> str | None:
     return exclusion_reason(
         listing.title or "",
         listing.price,
@@ -188,7 +213,28 @@ def _exclusion_reason(listing: FleaListing, card: Card, other_names: tuple[str, 
         card.official_code.split("_")[0],
         other_names,
         is_parallel=card.is_parallel,
+        shop_price=(shop_ref or {}).get(card.id),
     )
+
+
+def load_shop_ref(db, cards: list[Card]) -> dict[int, int]:
+    """カードの id → 店（フルアヘッド）のいちばん新しい値段。パラレル版のカードは、
+    通常版の行の is_parallel=true の値段（shop_prices はパラレル版も通常版の card_pk で持つ）。"""
+    by_code = {c.official_code: c for c in cards}
+    latest: dict[tuple[int, bool], tuple[dt.date, int]] = {}
+    for sp in db.execute(select(ShopPrice)).scalars():
+        key = (sp.card_pk, sp.is_parallel)
+        if key not in latest or sp.date > latest[key][0]:
+            latest[key] = (sp.date, sp.price)
+    ref: dict[int, int] = {}
+    for c in cards:
+        normal = by_code.get(base_code(c.official_code)) if c.is_parallel else c
+        if normal is None:
+            continue
+        hit = latest.get((normal.id, c.is_parallel))
+        if hit:
+            ref[c.id] = hit[1]
+    return ref
 
 
 def base_code(code: str) -> str:
@@ -258,6 +304,8 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False, series: str | 
                 for p in parallel_cards
                 if counts[base_code(p.official_code)] == 1
             }
+            # 店の値段（フルアヘッド）。出品の値段の幅を決める物差し
+            shop_ref = load_shop_ref(db, db.execute(select(Card)).scalars().all())
             # R・Nも含めた図鑑の全カード名（別カードの名前が入った出品を見分ける）
             all_names = tuple(
                 n for n in db.execute(select(Card.name).where(Card.name.is_not(None))).scalars() if n
@@ -298,7 +346,7 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False, series: str | 
                     adopted_parallel = []
                     for l in listings:
                         tgt = target_card(l.title or "", card, parallel_of)
-                        if _exclusion_reason(l, tgt, all_names) is None:
+                        if _exclusion_reason(l, tgt, all_names, shop_ref) is None:
                             (adopted_parallel if tgt.is_parallel else adopted).append(l)
                     logger.info(
                         "dry-run %s (%s): %d件中 %d件採用見込み／パラレル版 %d件",
@@ -332,7 +380,7 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False, series: str | 
                         if not listing.is_open:
                             continue
                         tgt = target_card(listing.title or "", card, parallel_of)
-                        reason = _exclusion_reason(listing, tgt, all_names)
+                        reason = _exclusion_reason(listing, tgt, all_names, shop_ref)
                         is_adopted = reason is None
                         if is_adopted:
                             adopted_prices[tgt.id].append(listing.price)

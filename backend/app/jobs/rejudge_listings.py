@@ -37,6 +37,7 @@ from app.jobs.track_prices import (
     asking_average,
     base_code,
     exclusion_reason,
+    load_shop_ref,
     target_card,
 )
 from app.models import Card, DailyPrice, ListingStatus, SaleListing
@@ -51,6 +52,7 @@ def run(*, dry_run: bool) -> dict:
         cards = {c.id: c for c in db.execute(select(Card)).scalars()}
         all_names = tuple(c.name for c in cards.values() if c.name)
         listings = db.execute(select(SaleListing)).scalars().all()
+        shop_ref = load_shop_ref(db, list(cards.values()))
 
         # 通常版の番号 → パラレル版のカード（同じ番号に2枚以上あれば使わない）
         parallel_list = [c for c in cards.values() if c.is_parallel and c.is_active]
@@ -73,6 +75,7 @@ def run(*, dry_run: bool) -> dict:
                 tgt.official_code.split("_")[0],
                 all_names,
                 is_parallel=tgt.is_parallel,
+                shop_price=shop_ref.get(tgt.id),
             )
             adopted = reason is None
             if tgt.id != card.id:
