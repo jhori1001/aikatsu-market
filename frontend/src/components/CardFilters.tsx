@@ -14,7 +14,7 @@ const SORTS: SortOption[] = [
   { value: "change_asc", label: "値下がり順", note: "期間を選べる・ER・PRのみ" },
 ];
 
-const SERIES_LABEL: Record<string, string> = { E1: "1弾", EP: "プロモ" };
+const SERIES_LABEL: Record<string, string> = { E1: "1弾", E2: "2弾", EP: "プロモ" };
 
 function seriesLabel(code: string): string {
   // 新しい弾（E2, E3 …）が自動で入っても「2弾」と出す（2026-11-15）

@@ -3897,3 +3897,36 @@ th.num {
 @media (min-width: 720px) { .col-item.is-big .col-thumb { height: 220px; } .col-item.is-big .col-thumb-card { height: 180px; } }
 .col-more { text-align: center; margin: 14px 0 0; font-size: 14px; font-weight: 700; }
 .col-more a { color: var(--accent-dark); }
+
+/* お知らせ（NewSeriesNotice）。カドソバの .new-cards-row / .new-cards-item と同じ（2026-12-17） */
+.new-cards-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 2px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.new-cards-item {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.new-cards-item::after {
+  content: " ›";
+  font-weight: 800;
+  color: var(--text-dim);
+}
+
+@media (hover: hover) {
+  .new-cards-item:hover,
+  .new-cards-item:hover::after {
+    color: var(--accent);
+  }
+}

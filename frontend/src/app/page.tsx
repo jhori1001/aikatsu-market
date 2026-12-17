@@ -11,6 +11,7 @@ import { BigTile } from "@/components/BigTile";
 import { RankTile } from "@/components/RankTile";
 import { Carousel } from "@/components/Carousel";
 import { RareStrip } from "@/components/RareStrip";
+import { NewSeriesNotice } from "@/components/NewSeriesNotice";
 
 // 毎日の更新のあとに1回だけ作り、あとは作り置きを出す（カドソバの F2 と同じ、2026-11-05）。
 // 作り直しは /api/revalidate が行う。見に来た人やロボットが来てもDB（Neon）は起きない。
@@ -164,6 +165,14 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* お知らせ（新しい弾の追加。カドソバと同じ場所＝数字の下・横に流れる帯の上） */}
+      <NewSeriesNotice
+        countBySeries={allCards.reduce<Record<string, number>>((m, c) => {
+          if (c.series_code) m[c.series_code] = (m[c.series_code] ?? 0) + 1;
+          return m;
+        }, {})}
+      />
 
       {/* きらめくレアカード（カードのページでも同じ帯を使う。components/RareStrip.tsx） */}
       <RareStrip cards={rareCards} priceById={priceById} home />

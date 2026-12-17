@@ -1,0 +1,48 @@
+import Link from "next/link";
+
+/**
+ * ホームの「お知らせ」（2026-12-17〜、ユーザー指示「カドソバみたいに2弾が追加されましたって、お知らせに記載して欲しい」）。
+ * 見た目はカドソバの NewCardsNotice と同じ（.new-cards-row / .new-cards-item）。
+ *
+ * カドソバはカードを初めてDBに入れた日（first_seen_at）から作るが、アイカツは発売前に公式のリストから
+ * 名前を入れているため、その日は発売日とずれる。なので弾の発売日をここに書いておき、
+ * 発売日から NOTICE_DAYS 日のあいだ「12/17 2弾（N枚）を追加しました」を出す。新しい弾が出たら RELEASES に足す。
+ */
+const RELEASES: { series: string; label: string; date: string }[] = [
+  { series: "E2", label: "2弾", date: "2026-12-17" },
+];
+
+const NOTICE_DAYS = 14;
+
+function todayJst(): string {
+  return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function md(d: string): string {
+  return `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+}
+
+export function NewSeriesNotice({ countBySeries }: { countBySeries: Record<string, number> }) {
+  const today = todayJst();
+  const notices = RELEASES.filter((r) => {
+    const end = new Date(`${r.date}T00:00:00Z`);
+    end.setUTCDate(end.getUTCDate() + NOTICE_DAYS);
+    return r.date <= today && today < end.toISOString().slice(0, 10) && (countBySeries[r.series] ?? 0) > 0;
+  }).sort((a, b) => (a.date < b.date ? 1 : -1));
+  if (notices.length === 0) return null;
+
+  return (
+    <section className="rank-section new-cards-notice">
+      <div className="section-head accent-pink">
+        <h2 className="section-head-title">お知らせ</h2>
+      </div>
+      <div className="new-cards-row">
+        {notices.map((r) => (
+          <Link key={r.series} href={`/cards?series=${encodeURIComponent(r.series)}`} className="new-cards-item">
+            {md(r.date)} {r.label}（{countBySeries[r.series]}枚）を追加しました
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
