@@ -89,7 +89,51 @@ PROMO_KEYWORDS = ("プロモ",)
 # 同じカード名の別シリーズ（旧アイカツ！・スターズ等）。名前だけでは区別できない。
 # 「アイプリ」は別のゲーム（ひみつのアイプリ）で、同じ名前のカードがある（2026-12-17、
 # 2弾のトロピカルバスケットシューズに 7,000〜10,000円のアイプリの出品がまざっていた）
-OTHER_SERIES_KEYWORDS = ("スターズ", "フレンズ", "オンパレード", "プラネット", "アイプリ")
+OTHER_SERIES_KEYWORDS = ("スターズ", "フレンズ", "オンパレード", "プラネット", "アイプリ", "旧カード", "旧アイカツ", "初代")
+
+# アイカツのカードの出品だと分かる言葉（2026-12-17、ユーザー指摘「無関係な商品」。リゼロのフィギュアや植物の苗の
+# 「スノープリンセス」がカード名だけで採用されていた）。タイトルにこのどれか・自分のカード番号・アイドル名が無ければ、
+# アイカツのカードか決められないので「保留」（no_context）で相場に入れない
+CONTEXT_WORDS = ("アイカツ", "アンコール", "カード", "パラレル", "プレミアム", "アンコールレア", "PR", "ER")
+
+# ER（1枚でコーデ）のカード名のすぐ後ろに付いていたら、旧アイカツの部位ごとのカードの出品
+# （「スノープリンセスブーツ」「ソウルマリオネットトップス」「ローズガラスプリンセス ティアラ」。2026-12-17）
+ER_PART_SUFFIX = (
+    "トップス", "スカート", "ボトムス", "ブーツ", "シューズ", "パンプス", "サンダル", "ティアラ", "アクセ",
+    "ワンピ", "ドレス", "ブラウス", "ヘア", "カチューシャ", "リボン", "ベスト", "ジャケット", "コルセット", "ショーパン", "クラウン",
+)
+
+# 旧アイカツのカード番号（OPPR-23、03-CP02PR、CPPR-16 など）。2026-12-17
+OLD_CODE2_RE = re.compile(r"(?<![0-9A-Za-z])(?:\d{2}-[A-Z]{2,4}\d{2}[A-Z]{0,2}|[A-Z]{4}-\d{1,3})(?![0-9])")
+# レアリティの記号（単独の R・N）。PR のカードのタイトルにあれば旧カードなど別のカード
+LONE_RN_RE = re.compile(r"(?<![A-Za-z])[RN](?![A-Za-z])")
+
+# パラレル版があるカードで、タイトルに「パラレル」が無いのに、店の通常版の値段の DESC_CHECK_RATIO 倍以上の出品は、
+# 商品説明を読む（説明にだけ「パラレル」と書かれていることがある。E2-18 の 45,000円）。説明にも書いていなければ、
+# 通常版かパラレル版か決められないので「保留」（unclear_parallel）で相場に入れない。値段だけでパラレルと決めはしない
+DESC_CHECK_RATIO = 3.0
+PARALLEL_NOT_RE = re.compile(r"パラレル(?:では|じゃ)(?:ない|ありません|なく)|パラレル(?:なし|無し|以外)|ノーマル版|通常版です")
+
+
+def desc_note_of(description: str | None) -> str:
+    """商品説明から 'parallel' / 'normal' / 'none'"""
+    text = unicodedata.normalize("NFKC", description or "")
+    if PARALLEL_NOT_RE.search(text):
+        return "normal"
+    if "パラレル" in text:
+        return "parallel"
+    return "none"
+
+
+def needs_desc_check(title: str, price: int, card: Card, has_parallel: bool, normal_shop: int | None) -> bool:
+    """商品説明を読むべき出品か（通常版のカードで、パラレル版があり、タイトルにパラレルが無く、値段が高い）"""
+    return (
+        has_parallel
+        and not card.is_parallel
+        and not is_parallel_title(title)
+        and bool(normal_shop)
+        and price >= normal_shop * DESC_CHECK_RATIO
+    )
 
 # カードではないグッズ（2026-12-17、ユーザー指摘「意味わからんキーホルダーみたいなチャームみたいなやつも
 # フリマから取ってる」）。ガチャの「だれでもアイドル活動アクリルチャーム」がコーデ名つきで大量に出ていて、
@@ -150,6 +194,9 @@ def exclusion_reason(
     *,
     is_parallel: bool = False,
     shop_price: int | None = None,
+    rarity: str | None = None,
+    idol: str | None = None,
+    unclear_parallel: bool = False,
 ) -> str | None:
     """採用しない理由。採用するなら None。
 
@@ -175,6 +222,11 @@ def exclusion_reason(
         return "bulk"
     if any(k in plain for k in MULTI_KEYWORDS) or MULTI_COUNT_RE.search(plain):
         return "bulk"
+    norm = unicodedata.normalize("NFKC", title)
+    # アイカツのカードの出品だと分からないもの（別の商品・植物など）は保留
+    if not (any(k in norm for k in CONTEXT_WORDS) or (idol and idol in title)
+            or re.search(rf"(?<![0-9A-Za-z]){re.escape(card_number)}(?![0-9])", norm, re.I)):
+        return "no_context"
     if card_name and card_name not in title:
         # カード名がそのままタイトルに無い出品は、別カードやアクセ単体などの
         # 可能性があるため採用しない（確信が持てないものは入れない）
@@ -186,8 +238,17 @@ def exclusion_reason(
         return "parallel"
     if not card_number.upper().startswith("EP") and any(k in title for k in PROMO_KEYWORDS):
         return "promo"
-    if any(k in title for k in OTHER_SERIES_KEYWORDS) or OLD_CODE_RE.search(title):
+    if any(k in title for k in OTHER_SERIES_KEYWORDS) or OLD_CODE_RE.search(title) or OLD_CODE2_RE.search(norm):
         return "other_series"
+    # ER のカード名のすぐ後ろに部位の名前 → 旧アイカツの部位ごとのカード
+    if rarity == "ER" and card_name and re.search(re.escape(card_name) + r"\s*(?:" + "|".join(ER_PART_SUFFIX) + ")", title):
+        return "other_card"
+    # レアリティの食い違い（ER のカードに PR・プレミアム、PR のカードに単独の R・N）
+    if rarity == "ER" and (re.search(r"(?<![A-Za-z])PR(?![A-Za-z])", norm) or "プレミアム" in norm) \
+            and not (re.search(r"(?<![A-Za-z])ER(?![A-Za-z])", norm) or "アンコール" in norm):
+        return "other_rarity"
+    if rarity == "PR" and LONE_RN_RE.search(norm) and not re.search(r"(?<![A-Za-z])PR(?![A-Za-z])", norm):
+        return "other_rarity"
     own_part = next((w for w in PART_WORDS if card_name.endswith(w)), None)
     if own_part and any(w not in card_name and w in title for w in PART_WORDS):
         return "other_card"
@@ -202,11 +263,14 @@ def exclusion_reason(
         return "invalid_price"
     if shop_price and not (shop_price * SHOP_BAND_LOW <= price <= shop_price * SHOP_BAND_HIGH):
         return "shop_band"
+    if unclear_parallel:
+        return "unclear_parallel"
     return None
 
 
 def _exclusion_reason(
-    listing: FleaListing, card: Card, other_names: tuple[str, ...], shop_ref: dict[int, int] | None = None
+    listing: FleaListing, card: Card, other_names: tuple[str, ...], shop_ref: dict[int, int] | None = None,
+    unclear_parallel: bool = False,
 ) -> str | None:
     return exclusion_reason(
         listing.title or "",
@@ -216,6 +280,9 @@ def _exclusion_reason(
         other_names,
         is_parallel=card.is_parallel,
         shop_price=(shop_ref or {}).get(card.id),
+        rarity=card.code_suffix,
+        idol=card.idol_name,
+        unclear_parallel=unclear_parallel,
     )
 
 
@@ -244,12 +311,13 @@ def base_code(code: str) -> str:
     return re.sub(r"_p\d+$", "", code)
 
 
-def target_card(listing_title: str, card: Card, parallel_of: dict[str, Card]) -> Card:
+def target_card(listing_title: str, card: Card, parallel_of: dict[str, Card], desc_note: str | None = None) -> Card:
     """この出品をどのカードの出品として記録するか。
 
     通常版の検索で見つかった「パラレル」入りの出品は、パラレル版のカードがあればそちらへ。
+    タイトルに無くても、商品説明に「パラレル」と書いてあれば（desc_note='parallel'）パラレル版へ（2026-12-17）。
     """
-    if not card.is_parallel and is_parallel_title(listing_title):
+    if not card.is_parallel and (is_parallel_title(listing_title) or desc_note == "parallel"):
         return parallel_of.get(card.official_code, card)
     return card
 
@@ -348,7 +416,8 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False, series: str | 
                     adopted_parallel = []
                     for l in listings:
                         tgt = target_card(l.title or "", card, parallel_of)
-                        if _exclusion_reason(l, tgt, all_names, shop_ref) is None:
+                        unclear = needs_desc_check(l.title or "", l.price, card, parallel_card is not None, shop_ref.get(card.id))
+                        if _exclusion_reason(l, tgt, all_names, shop_ref, unclear_parallel=unclear) is None:
                             (adopted_parallel if tgt.is_parallel else adopted).append(l)
                     logger.info(
                         "dry-run %s (%s): %d件中 %d件採用見込み／パラレル版 %d件",
@@ -378,11 +447,30 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False, series: str | 
                             .values(listing_status=ListingStatus.SOLD, sold_at=now, resolved_at=now)
                         )
                         stats["marked_sold_from_search"] = stats.get("marked_sold_from_search", 0) + (res.rowcount or 0)
+                    # 前に商品説明を読んだ結果（読み直さない）
+                    known_desc = dict(db.execute(
+                        select(SaleListing.external_id, SaleListing.desc_note).where(
+                            SaleListing.source == SaleSource.YAHOO_FLEA,
+                            SaleListing.external_id.in_([x.item_id for x in listings]),
+                        )
+                    ).all())
                     for listing in listings:
                         if not listing.is_open:
                             continue
-                        tgt = target_card(listing.title or "", card, parallel_of)
-                        reason = _exclusion_reason(listing, tgt, all_names, shop_ref)
+                        # タイトルに「パラレル」が無い高い出品は、商品説明も読む（2026-12-17）
+                        desc_note = known_desc.get(listing.item_id)
+                        check = needs_desc_check(listing.title or "", listing.price, card,
+                                                 parallel_card is not None, shop_ref.get(card.id))
+                        if check and desc_note is None:
+                            try:
+                                detail = collector.fetch_item(listing.item_id)
+                                desc_note = desc_note_of(detail.description if detail else None)
+                                stats["desc_read"] = stats.get("desc_read", 0) + 1
+                            except Exception as exc:  # noqa: BLE001 - 読めなければ保留のまま
+                                logger.warning("商品説明を読めなかった item=%s: %s", listing.item_id, exc)
+                        tgt = target_card(listing.title or "", card, parallel_of, desc_note)
+                        unclear = check and desc_note not in ("parallel", "normal")
+                        reason = _exclusion_reason(listing, tgt, all_names, shop_ref, unclear_parallel=unclear)
                         is_adopted = reason is None
                         if is_adopted:
                             adopted_prices[tgt.id].append(listing.price)
@@ -402,6 +490,7 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False, series: str | 
                             "listing_status": ListingStatus.OPEN,
                             "is_adopted": is_adopted,
                             "exclusion_reason": reason,
+                            "desc_note": desc_note,
                             "item_condition": listing.condition,
                             "condition_grade": classify(listing.condition),
                             "last_seen_at": now,

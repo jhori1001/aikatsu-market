@@ -231,6 +231,8 @@ class SaleListing(Base):
     # 売れた日時は商品ページの更新日時で近い値を入れる。正確な成約時刻は公開されていない）
     sold_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     resolved_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    # 商品説明を読んだ結果（0007）。'parallel' / 'normal' / 'none'、NULL はまだ読んでいない
+    desc_note: Mapped[str | None] = mapped_column(String(16))
 
     __table_args__ = (
         UniqueConstraint("source", "external_id", name="uq_sale_listings_source_external_id"),

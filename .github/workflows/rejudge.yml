@@ -2,7 +2,9 @@ name: 出品の判定を付け直す
 
 # 判定ルール（jobs/track_prices.py の exclusion_reason）を変えたあとに、
 # 保存済みの出品へ当て直し、日次の平均を計算し直す（jobs/rejudge_listings.py）。
-# 外部サイトへはアクセスしない。必ず先に dry_run=true で件数を見る。
+# 必ず先に dry_run=true で件数を見る。read_desc を入れると、タイトルに「パラレル」が無い高い出品の
+# 商品説明を Yahoo!フリマの商品ページで読む（2026-12-17〜。1件約4秒、robots.txt で禁止されていない商品ページだけ）。
+# 本番（dry_run=false）のときは、書き換える前に DB をバックアップして artifact に残す（30日）。
 
 on:
   workflow_dispatch:
@@ -12,11 +14,15 @@ on:
         type: boolean
         required: false
         default: true
+      read_desc:
+        description: "商品説明を読む件数の上限（0 なら読まない）"
+        required: false
+        default: "0"
 
 jobs:
   rejudge:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
 
     defaults:
       run:
@@ -24,6 +30,7 @@ jobs:
 
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      CRAWLER_USER_AGENT: ${{ secrets.CRAWLER_UA }}
       TZ: Asia/Tokyo
       PYTHONIOENCODING: utf-8
 
@@ -38,6 +45,18 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: バックアップ（書き換える前の DB）
+        if: ${{ format('{0}', inputs.dry_run) != 'true' }}
+        run: python -m app.jobs.backup_db ${{ runner.temp }}/backup
+
+      - name: バックアップを残す
+        if: ${{ format('{0}', inputs.dry_run) != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: ${{ runner.temp }}/backup
+          retention-days: 30
+
       - name: マイグレーション
         run: python -m alembic upgrade head
 
@@ -47,7 +66,7 @@ jobs:
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             ARGS="--dry-run"
           fi
-          python -m app.jobs.rejudge_listings $ARGS
+          python -m app.jobs.rejudge_listings $ARGS --read-desc "${{ inputs.read_desc || '0' }}"
 
       # サイトの作り置きのページを作り直させる（カドソバの F2 と同じ、2026-11-05）。
       # 公開ページは毎日の更新のあとに1回だけ作り、あとは作り置きを出す形なので、

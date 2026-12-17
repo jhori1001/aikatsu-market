@@ -36,8 +36,10 @@ from app.jobs.track_prices import (
     MIN_SAMPLES_FOR_AVERAGE,
     asking_average,
     base_code,
+    desc_note_of,
     exclusion_reason,
     load_shop_ref,
+    needs_desc_check,
     target_card,
 )
 from app.models import Card, DailyPrice, ListingStatus, SaleListing
@@ -46,7 +48,7 @@ logger = logging.getLogger(__name__)
 JST = ZoneInfo("Asia/Tokyo")
 
 
-def run(*, dry_run: bool) -> dict:
+def run(*, dry_run: bool, read_desc: int = 0) -> dict:
     stats: Counter = Counter()
     with session_scope() as db:
         cards = {c.id: c for c in db.execute(select(Card)).scalars()}
@@ -61,13 +63,46 @@ def run(*, dry_run: bool) -> dict:
             base_code(c.official_code): c for c in parallel_list if counts[base_code(c.official_code)] == 1
         }
 
+        by_code = {c.official_code: c for c in cards.values()}
+        # 商品説明を読む（2026-12-17〜）。タイトルに「パラレル」が無い高い出品で、まだ読んでいない販売中のもの。
+        # 読む件数は read_desc まで（1件約4秒）。数えるだけのときも読むが、結果は保存しない
+        desc_new: dict[int, str] = {}
+        if read_desc:
+            from app.collectors.yahoo_flea import YahooFleaCollector
+
+            todo = []
+            for l in listings:
+                card = cards.get(l.card_pk)
+                normal = by_code.get(base_code(card.official_code)) if card else None
+                if (normal and l.desc_note is None and l.listing_status == ListingStatus.OPEN
+                        and needs_desc_check(l.title, l.price, normal, base_code(normal.official_code) in parallel_of,
+                                             shop_ref.get(normal.id))):
+                    todo.append(l)
+            todo.sort(key=lambda x: -x.price)
+            stats["説明を読む候補"] = len(todo)
+            with YahooFleaCollector() as collector:
+                for l in todo[:read_desc]:
+                    try:
+                        detail = collector.fetch_item(l.external_id)
+                    except Exception as exc:  # noqa: BLE001
+                        logger.warning("商品説明を読めなかった %s: %s", l.external_id, exc)
+                        continue
+                    desc_new[l.id] = desc_note_of(detail.description if detail else None)
+                    stats[f"説明:{desc_new[l.id]}"] += 1
+                    logger.info("説明 %s %d円 → %s  %s", l.external_id, l.price, desc_new[l.id], l.title)
+
         changes = []
         touched: set[int] = set()
         for l in listings:
             card = cards.get(l.card_pk)
             if card is None:
                 continue
-            tgt = target_card(l.title, card, parallel_of)
+            desc = desc_new.get(l.id, l.desc_note)
+            # 判定は通常版から始める（パラレル版へは、タイトルか説明に「パラレル」があるときだけ移す）
+            normal = by_code.get(base_code(card.official_code)) or card
+            tgt = target_card(l.title, normal, parallel_of, desc)
+            check = needs_desc_check(l.title, l.price, normal, base_code(normal.official_code) in parallel_of,
+                                     shop_ref.get(normal.id))
             reason = exclusion_reason(
                 l.title,
                 l.price,
@@ -76,6 +111,9 @@ def run(*, dry_run: bool) -> dict:
                 all_names,
                 is_parallel=tgt.is_parallel,
                 shop_price=shop_ref.get(tgt.id),
+                rarity=tgt.code_suffix,
+                idol=tgt.idol_name,
+                unclear_parallel=check and desc not in ("parallel", "normal"),
             )
             adopted = reason is None
             if tgt.id != card.id:
@@ -94,7 +132,7 @@ def run(*, dry_run: bool) -> dict:
             if tgt.is_parallel:
                 stats["パラレル版で採用" if adopted else "パラレル版で除外"] += 1
             changes.append(
-                {"id": l.id, "card_pk": tgt.id, "is_adopted": adopted, "exclusion_reason": reason}
+                {"id": l.id, "card_pk": tgt.id, "is_adopted": adopted, "exclusion_reason": reason, "desc_note": desc}
             )
             # 日次の平均を計算し直すのは、採用の出入りがあったカードだけ。保存している
             # 出品の値段は最新の値段に上書きされているので、関係ないカードの過去の日まで
@@ -200,11 +238,12 @@ def run(*, dry_run: bool) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="出品の判定を付け直し、日次の平均を計算し直す")
     parser.add_argument("--dry-run", action="store_true", help="数えるだけ（書き換えない）")
+    parser.add_argument("--read-desc", type=int, default=0, help="商品説明を読む件数の上限（1件約4秒）")
     args = parser.parse_args()
     logging.basicConfig(
         level=settings.log_level, format="%(asctime)s %(levelname)-5s [%(name)s] %(message)s"
     )
-    for key, value in sorted(run(dry_run=args.dry_run).items()):
+    for key, value in sorted(run(dry_run=args.dry_run, read_desc=args.read_desc).items()):
         print(f"{key:20s}: {value}")
 
 
