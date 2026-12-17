@@ -86,6 +86,9 @@ def main() -> None:
     # この時刻の値段を残す（2026-12-16〜、2弾の発売日。20時の動画が make_diff_data.py --prev-snap でくらべる）
     ap.add_argument("--save-snap")
     ap.add_argument("--no-shop", action="store_true", help="フリマの相場のあるカードだけで順位をつける")
+    # 「20時」のように、同じ日の何時の相場かを見出しに出す（2026-12-17〜、ユーザー指示「20時の相場ランキングですという形で」）
+    ap.add_argument("--time-label")
+    ap.add_argument("--time-read")
     args = ap.parse_args()
     flea_codes = set(codes(args.series))
     cards = [c for c in (card(x) for x in sorted(flea_codes)) if c and c["current"]]
@@ -147,10 +150,10 @@ def main() -> None:
     out = {
         "date": today,
         "series": args.series,
-        "as_of_label": f"{d.year}年{d.month}月{d.day}日時点",
+        "as_of_label": f"{d.year}年{d.month}月{d.day}日{(' ' + args.time_label) if args.time_label else ''}時点",
         "title": f"{label} 相場ランキング" if label else "全カード 相場ランキング",
-        "big": [f"{label}相場" if label else "全カード相場", "ランキング"],
-        "read": f"{read}の相場ランキング" if label else "ぜんぶのカードの、相場ランキング",
+        "big": ([f"{label} {args.time_label}の", "相場ランキング"] if args.time_label else [f"{label}相場", "ランキング"]) if label else ["全カード相場", "ランキング"],
+        "read": (f"{read}の、{args.time_read}の相場ランキング" if args.time_read else f"{read}の相場ランキング") if label else "ぜんぶのカードの、相場ランキング",
         "chip_label": "前日比",
         "items": items,
     }
