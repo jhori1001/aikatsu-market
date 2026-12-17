@@ -24,6 +24,18 @@ TOP = 10
 NUM = {"E1": ("1弾", "いちだん"), "E2": ("2弾", "にだん"), "E3": ("3弾", "さんだん")}
 
 
+def shop_price(code: str) -> int | None:
+    """カードのページの「ショップ参考価格」（フルアヘッド）。パラレル版は通常版のページの「パラレル版 ◯円」
+    （2026-12-17〜、ユーザー指示「ショップ価格も取り入れてランキング動画作成しなおして」）"""
+    base = re.sub(r"_p\d+$", "", code)
+    html = get(f"/cards/{base}").decode("utf-8")
+    if base != code:
+        m = re.search(r"パラレル版 <!-- -->([\d,]+)円", html)
+    else:
+        m = re.search(r'shop-ref-price">([\d,]+)円', html) or re.search(r"ショップ参考価格（.{0,400}?>([\d,]+)円<", html, re.S)
+    return int(m.group(1).replace(",", "")) if m else None
+
+
 def codes(series: str | None) -> list[str]:
     xml = get("/sitemap.xml").decode("utf-8")
     pat = rf"/cards/({series or '[A-Z0-9]+'}-[0-9]+_(?:ER|PR)(?:_p1)?)<"
@@ -72,6 +84,7 @@ def main() -> None:
             "price": c["current"],
             "asking_count": c["asking_count"],
             "change": round((b - a) / a * 100, 1) if a and b else None,
+            "shop": shop_price(c["code"]),
         })
     label, read = NUM.get(args.series, (args.series, args.series)) if args.series else ("", "")
     d = dt.date.fromisoformat(today)
@@ -91,7 +104,7 @@ def main() -> None:
         json.dump({"date": today, "items": [{"code": c["code"], "name": c["name"], "price": c["current"]} for c in cards]},
                   open(os.path.join(ROOT, "src", "snapshots", f"{args.save_snap}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for x in items:
-        print(f"{x['rank']:2d} {x['code']:14s} {x['name']:18s} {x['price']:>7,} 件{x['asking_count']} 前日比{x['change']}")
+        print(f"{x['rank']:2d} {x['code']:14s} {x['name']:18s} {x['price']:>7,} 件{x['asking_count']} 前日比{x['change']} 店{x['shop']}")
 
 
 if __name__ == "__main__":

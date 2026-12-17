@@ -20,7 +20,8 @@
    "wide": false,
    "price": 57260,
    "asking_count": 8,
-   "change": null
+   "change": null,
+   "shop": 69800
   },
   {
    "rank": 2,
@@ -32,7 +33,8 @@
    "wide": false,
    "price": 18330,
    "asking_count": 3,
-   "change": null
+   "change": null,
+   "shop": 15800
   },
   {
    "rank": 3,
@@ -44,7 +46,8 @@
    "wide": false,
    "price": 13940,
    "asking_count": 5,
-   "change": null
+   "change": null,
+   "shop": 19800
   },
   {
    "rank": 4,
@@ -56,7 +59,8 @@
    "wide": false,
    "price": 8300,
    "asking_count": 4,
-   "change": null
+   "change": null,
+   "shop": 12800
   },
   {
    "rank": 5,
@@ -68,7 +72,8 @@
    "wide": true,
    "price": 2250,
    "asking_count": 12,
-   "change": null
+   "change": null,
+   "shop": 2980
   },
   {
    "rank": 6,
@@ -80,7 +85,8 @@
    "wide": false,
    "price": 1990,
    "asking_count": 38,
-   "change": null
+   "change": null,
+   "shop": 1980
   },
   {
    "rank": 7,
@@ -92,7 +98,8 @@
    "wide": false,
    "price": 1900,
    "asking_count": 15,
-   "change": null
+   "change": null,
+   "shop": 2480
   },
   {
    "rank": 8,
@@ -104,7 +111,8 @@
    "wide": true,
    "price": 1850,
    "asking_count": 5,
-   "change": null
+   "change": null,
+   "shop": 1980
   },
   {
    "rank": 9,
@@ -116,7 +124,8 @@
    "wide": false,
    "price": 1830,
    "asking_count": 4,
-   "change": null
+   "change": null,
+   "shop": 1980
   },
   {
    "rank": 10,
@@ -128,7 +137,8 @@
    "wide": false,
    "price": 1750,
    "asking_count": 14,
-   "change": null
+   "change": null,
+   "shop": 1980
   }
  ]
 }

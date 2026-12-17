@@ -21,6 +21,7 @@ type Rank = {
   price: number;
   change: number | null;
   wide?: boolean;
+  shop?: number | null; // 店（フルアヘッド）の値段
 };
 
 const RANKS: Rank[] = data.items as Rank[];
@@ -239,7 +240,15 @@ const RankScene: React.FC<{ r: Rank; len: number }> = ({ r, len }) => {
       </AbsoluteFill>
       {/* 価格 */}
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end", paddingBottom: 470 }}>
-        <div style={{ fontFamily, fontWeight: 900, fontSize: 32, color: INK, opacity: frame >= priceAt ? 1 : 0, marginBottom: 4 }}>販売中の平均</div>
+        {/* フリマの平均の上に、店（フルアヘッド）の値段を小さく並べる（2026-12-17〜） */}
+        <div style={{ display: "flex", gap: 14, alignItems: "center", opacity: frame >= priceAt ? 1 : 0, marginBottom: 6 }}>
+          <span style={{ fontFamily, fontWeight: 900, fontSize: 32, color: INK }}>フリマ販売中の平均</span>
+          {r.shop ? (
+            <span style={{ fontFamily, fontWeight: 900, fontSize: 30, color: "#fff", background: LAVENDER, padding: "4px 18px", borderRadius: 999 }}>
+              ショップ {yen(r.shop)}
+            </span>
+          ) : null}
+        </div>
         <Price value={r.price} at={priceAt} size={top3 ? 150 : 130} />
       </AbsoluteFill>
       {flash > 0 ? <AbsoluteFill style={{ background: "#fff", opacity: flash }} /> : null}
