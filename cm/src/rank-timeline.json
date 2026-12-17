@@ -1,187 +1,187 @@
 {
  "fps": 30,
- "total": 54.53,
+ "total": 54.83,
  "scene_at": [
   0.3,
-  4.81,
-  9.23,
-  14.11,
-  18.33,
-  22.14,
-  26.19,
-  30.36,
-  34.36,
-  38.98,
-  43.47,
-  48.27
+  3.93,
+  8.57,
+  12.34,
+  16.88,
+  21.35,
+  25.31,
+  29.27,
+  33.79,
+  38.52,
+  43.53,
+  48.57
  ],
  "scenes": [
   {
    "key": "title",
    "start": 0.3,
-   "dur": 4.51
+   "dur": 3.63
   },
   {
    "key": "rank10",
-   "start": 4.81,
-   "dur": 4.42
+   "start": 3.93,
+   "dur": 4.64
   },
   {
    "key": "rank9",
-   "start": 9.23,
-   "dur": 4.88
+   "start": 8.57,
+   "dur": 3.77
   },
   {
    "key": "rank8",
-   "start": 14.11,
-   "dur": 4.22
+   "start": 12.34,
+   "dur": 4.54
   },
   {
    "key": "rank7",
-   "start": 18.33,
-   "dur": 3.81
+   "start": 16.88,
+   "dur": 4.47
   },
   {
    "key": "rank6",
-   "start": 22.14,
-   "dur": 4.05
+   "start": 21.35,
+   "dur": 3.96
   },
   {
    "key": "rank5",
-   "start": 26.19,
-   "dur": 4.17
+   "start": 25.31,
+   "dur": 3.96
   },
   {
    "key": "rank4",
-   "start": 30.36,
-   "dur": 4.0
+   "start": 29.27,
+   "dur": 4.52
   },
   {
    "key": "rank3",
-   "start": 34.36,
-   "dur": 4.62
+   "start": 33.79,
+   "dur": 4.73
   },
   {
    "key": "rank2",
-   "start": 38.98,
-   "dur": 4.49
+   "start": 38.52,
+   "dur": 5.01
   },
   {
    "key": "rank1",
-   "start": 43.47,
-   "dur": 4.8
+   "start": 43.53,
+   "dur": 5.04
   },
   {
    "key": "end",
-   "start": 48.27,
+   "start": 48.57,
    "dur": 6.26
   }
  ],
  "lines": [
   {
    "at": 0.3,
-   "text": "アイカツ！アンコール、ぜんぶのカードの、相場ランキング！",
+   "text": "アイカツ！アンコール、にだんの相場ランキング！",
    "file": "narr-rl-0.wav",
    "noSub": true
   },
   {
-   "at": 4.81,
-   "text": "十位！天の川コズミックスカート、四千七百円！",
+   "at": 3.93,
+   "text": "十位！たまごっちパラダイスカチューシャ、千七百二十円！",
    "file": "narr-rl-10.wav",
    "noSub": true
   },
   {
-   "at": 9.23,
-   "text": "九位！天の川コズミックワンショルダー、四千八百五十円！",
+   "at": 8.57,
+   "text": "九位！エンジェルアリス、千七百五十円！",
    "file": "narr-rl-9.wav",
    "noSub": true
   },
   {
-   "at": 14.11,
-   "text": "八位！オーロラキスバレエシューズ、九千四百十円！",
+   "at": 12.34,
+   "text": "八位！トロピカルバスケットスカート、千八百三十円！",
    "file": "narr-rl-8.wav",
    "noSub": true
   },
   {
-   "at": 18.33,
-   "text": "七位！オーロラペガサス、一万百四十円！",
+   "at": 16.88,
+   "text": "七位！トロピカルバスケットカチューシャ、千八百五十円！",
    "file": "narr-rl-7.wav",
    "noSub": true
   },
   {
-   "at": 22.14,
-   "text": "六位！オーロラキスドレープスカート、一万二百円！",
+   "at": 21.35,
+   "text": "六位！ローズボンボンスカート、千九百円！",
    "file": "narr-rl-6.wav",
    "noSub": true
   },
   {
-   "at": 26.19,
-   "text": "五位！オーロラキスキャミソール、一万千百四十円！",
+   "at": 25.31,
+   "text": "五位！スノープリンセス、千九百九十円！",
    "file": "narr-rl-5.wav",
    "noSub": true
   },
   {
-   "at": 30.36,
-   "text": "四位！リルリボンストーリー、一万二千九百九十円！",
+   "at": 29.27,
+   "text": "四位！ローズボンボンヘアコサージュ、二千二百五十円！",
    "file": "narr-rl-4.wav",
    "noSub": true
   },
   {
-   "at": 34.36,
+   "at": 33.79,
    "text": "第三位は、",
    "file": "narr-rl-3-a.wav",
    "noSub": true
   },
   {
-   "at": 35.64,
-   "text": "ドリームエミネンス！",
+   "at": 35.08,
+   "text": "トロピカルバスケットシューズ！",
    "file": "narr-rl-3-b.wav",
    "noSub": true
   },
   {
-   "at": 36.91,
-   "text": "一万三千百十円！",
+   "at": 36.75,
+   "text": "八千三百円！",
    "file": "narr-rl-3-c.wav",
    "noSub": true
   },
   {
-   "at": 38.98,
+   "at": 38.52,
    "text": "第二位は、",
    "file": "narr-rl-2-a.wav",
    "noSub": true
   },
   {
-   "at": 40.13,
-   "text": "オーロラキスリボン！",
+   "at": 39.67,
+   "text": "ローズボンボンスカート！",
    "file": "narr-rl-2-b.wav",
    "noSub": true
   },
   {
-   "at": 41.36,
-   "text": "一万三千三百円！",
+   "at": 41.14,
+   "text": "一万三千九百四十円！",
    "file": "narr-rl-2-c.wav",
    "noSub": true
   },
   {
-   "at": 43.47,
+   "at": 43.53,
    "text": "そして第一位は……",
    "file": "narr-rl-1-a.wav",
    "noSub": true
   },
   {
-   "at": 45.0,
-   "text": "オデットスワン！",
+   "at": 45.07,
+   "text": "スノープリンセス！",
    "file": "narr-rl-1-b.wav",
    "noSub": true
   },
   {
-   "at": 46.09,
-   "text": "六万千九百五十円！",
+   "at": 46.32,
+   "text": "五万七千二百六十円！",
    "file": "narr-rl-1-c.wav",
    "noSub": true
   },
   {
-   "at": 48.27,
+   "at": 48.57,
    "text": "値動きは、カドソバ アイカツで検索してね！",
    "file": "narr-rl-end.wav",
    "noSub": false
@@ -189,16 +189,16 @@
  ],
  "reveal": {
   "3": {
-   "name": 38,
-   "price": 77
+   "name": 39,
+   "price": 89
   },
   "2": {
    "name": 35,
-   "price": 71
+   "price": 79
   },
   "1": {
    "name": 46,
-   "price": 78
+   "price": 84
   }
  }
 }

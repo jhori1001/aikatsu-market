@@ -38,6 +38,10 @@ def main() -> None:
     ap.add_argument("--save-snap")
     args = ap.parse_args()
     cards = [c for c in (card(x) for x in codes(args.series)) if c and c["current"]]
+    # 値段がまちがっているとわかったカードを外す（環境変数 EXCLUDE_CODES、カンマ区切り。2026-12-17、
+    # 2弾のトロピカルバスケットシューズ（通常版）に別のゲーム「アイプリ」の同じ名前のカードの出品がまざっていた）
+    skip = {x for x in os.environ.get("EXCLUDE_CODES", "").split(",") if x}
+    cards = [c for c in cards if c["code"] not in skip]
     today = max(p["date"] for c in cards for p in c["series"])
     # 3日より前で止まっているカードは外す（発売前に数日だけ出品があった2弾のカードなど。2026-12-16）
     jst_today = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()

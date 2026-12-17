@@ -45,6 +45,11 @@ def parallel_codes(series: str | None = None) -> list[str]:
     return sorted(set(re.findall(r"/cards/([A-Z0-9-]+_[A-Z]+_p1)<", xml)))
 
 
+# サイトのアイドル名がまちがっているカードの直し（2026-12-17。ローズボンボンは紫吹蘭のコーデなのに、名前を入れたときに
+# 紅林珠璃にしていた。カードマスタを直して取り込み直すまでのあいだ、動画ではこちらを使う）
+IDOL_FIX = {"E2-42": "紫吹蘭", "E2-43": "紫吹蘭", "E2-44": "紫吹蘭", "E2-45": "紫吹蘭"}
+
+
 def card(code: str) -> dict | None:
     html = get(f"/cards/{code}").decode("utf-8").replace('\\"', '"')
     name = re.search(r'"code_suffix":"(\w+)","rarity":"[^"]*","name":"([^"]+)"', html)
@@ -59,7 +64,7 @@ def card(code: str) -> dict | None:
         "code": code,
         "rarity": name.group(1),
         "name": name.group(2),
-        "idol": idol.group(1) if idol else "",
+        "idol": IDOL_FIX.get(code.split("_")[0]) or (idol.group(1) if idol else ""),
         "wide": land.group(1) == "true" if land else False,
         "current": int(m.group(2)) if m.group(2) != "null" else None,
         "basis": m.group(3),
@@ -84,6 +89,10 @@ def main() -> None:
     ap.add_argument("--prev-read", default="じゅうごじ")
     args = ap.parse_args()
     cards = [c for c in (card(code) for code in parallel_codes(args.series)) if c and c["current"]]
+    # 値段がまちがっているとわかったカードを外す（環境変数 EXCLUDE_CODES、カンマ区切り。2026-12-17、
+    # 2弾のトロピカルバスケットシューズ（通常版）に別のゲーム「アイプリ」の同じ名前のカードの出品がまざっていた）
+    skip = {x for x in os.environ.get("EXCLUDE_CODES", "").split(",") if x}
+    cards = [c for c in cards if c["code"] not in skip]
     snap_price = None
     if args.prev_snap:
         snap = json.load(open(os.path.join(SNAP, f"{args.prev_snap}.json"), encoding="utf-8"))
