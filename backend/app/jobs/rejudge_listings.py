@@ -48,8 +48,72 @@ logger = logging.getLogger(__name__)
 JST = ZoneInfo("Asia/Tokyo")
 
 
+def read_descriptions(limit: int, dry_run: bool, stats: Counter) -> dict[int, str]:
+    """タイトルに「パラレル」が無い高い出品の商品説明を読む（2026-12-17〜）。
+
+    候補は、タイトルの決まりでは採用になる販売中の出品だけ（まとめ売りなど、もともと外れるものは読まない）。
+    商品ページを開くあいだ DB の処理を開けっぱなしにしない（Neon に切られる。resolve_listings と同じ）。
+    掲載が終わっていた・売れていた出品は、その状態も記録する。数えるだけのときは保存しない。
+    """
+    from app.collectors.yahoo_flea import YahooFleaCollector
+
+    with session_scope() as db:
+        cards = {c.id: c for c in db.execute(select(Card)).scalars()}
+        by_code = {c.official_code: c for c in cards.values()}
+        all_names = tuple(c.name for c in cards.values() if c.name)
+        shop_ref = load_shop_ref(db, list(cards.values()))
+        parallel_codes = {base_code(c.official_code) for c in cards.values() if c.is_parallel and c.is_active}
+        todo = []
+        for l in db.execute(select(SaleListing).where(
+                SaleListing.listing_status == ListingStatus.OPEN, SaleListing.desc_note.is_(None))).scalars():
+            card = cards.get(l.card_pk)
+            normal = by_code.get(base_code(card.official_code)) if card else None
+            if not normal or not needs_desc_check(l.title, l.price, normal, base_code(normal.official_code) in parallel_codes,
+                                                  shop_ref.get(normal.id)):
+                continue
+            # タイトルの決まりだけで外れるものは読まない
+            if exclusion_reason(l.title, l.price, normal.name or "", normal.official_code.split("_")[0], all_names,
+                                shop_price=shop_ref.get(normal.id), rarity=normal.code_suffix,
+                                idol=normal.idol_name) is not None:
+                continue
+            todo.append((l.id, l.external_id, l.price, l.title))
+    todo.sort(key=lambda x: -x[2])
+    stats["説明を読む候補"] = len(todo)
+    notes: dict[int, str] = {}
+    now = dt.datetime.now(dt.timezone.utc)
+    with YahooFleaCollector() as collector:
+        for lid, ext, price, title in todo[:limit]:
+            try:
+                detail = collector.fetch_item(ext)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("商品説明を読めなかった %s: %s", ext, exc)
+                continue
+            if detail is None:
+                note, status = "gone", ListingStatus.WITHDRAWN
+            elif detail.is_sold:
+                note, status = desc_note_of(detail.description), ListingStatus.SOLD
+            else:
+                note, status = desc_note_of(detail.description), None
+            notes[lid] = note
+            stats[f"説明:{note}"] += 1
+            if status:
+                stats[f"説明を読んだら:{status}"] += 1
+            logger.info("説明 %s %d円 → %s%s  %s", ext, price, note, f"（{status}）" if status else "", title)
+            if dry_run:
+                continue
+            with session_scope() as db:
+                row = db.get(SaleListing, lid)
+                if row is not None:
+                    row.desc_note = note
+                    if status:
+                        row.listing_status = status
+                        row.resolved_at = now
+    return notes
+
+
 def run(*, dry_run: bool, read_desc: int = 0) -> dict:
     stats: Counter = Counter()
+    desc_new = read_descriptions(read_desc, dry_run, stats) if read_desc else {}
     with session_scope() as db:
         cards = {c.id: c for c in db.execute(select(Card)).scalars()}
         all_names = tuple(c.name for c in cards.values() if c.name)
@@ -64,33 +128,6 @@ def run(*, dry_run: bool, read_desc: int = 0) -> dict:
         }
 
         by_code = {c.official_code: c for c in cards.values()}
-        # 商品説明を読む（2026-12-17〜）。タイトルに「パラレル」が無い高い出品で、まだ読んでいない販売中のもの。
-        # 読む件数は read_desc まで（1件約4秒）。数えるだけのときも読むが、結果は保存しない
-        desc_new: dict[int, str] = {}
-        if read_desc:
-            from app.collectors.yahoo_flea import YahooFleaCollector
-
-            todo = []
-            for l in listings:
-                card = cards.get(l.card_pk)
-                normal = by_code.get(base_code(card.official_code)) if card else None
-                if (normal and l.desc_note is None and l.listing_status == ListingStatus.OPEN
-                        and needs_desc_check(l.title, l.price, normal, base_code(normal.official_code) in parallel_of,
-                                             shop_ref.get(normal.id))):
-                    todo.append(l)
-            todo.sort(key=lambda x: -x.price)
-            stats["説明を読む候補"] = len(todo)
-            with YahooFleaCollector() as collector:
-                for l in todo[:read_desc]:
-                    try:
-                        detail = collector.fetch_item(l.external_id)
-                    except Exception as exc:  # noqa: BLE001
-                        logger.warning("商品説明を読めなかった %s: %s", l.external_id, exc)
-                        continue
-                    desc_new[l.id] = desc_note_of(detail.description if detail else None)
-                    stats[f"説明:{desc_new[l.id]}"] += 1
-                    logger.info("説明 %s %d円 → %s  %s", l.external_id, l.price, desc_new[l.id], l.title)
-
         changes = []
         touched: set[int] = set()
         for l in listings:

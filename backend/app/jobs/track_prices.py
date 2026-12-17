@@ -428,6 +428,27 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False, series: str | 
                     stats["excluded"] += len(listings) - len(adopted) - len(adopted_parallel)
                     continue
 
+                # タイトルに「パラレル」が無い高い出品は、商品説明も読む（2026-12-17）。
+                # 商品ページを開くあいだ DB の処理を開けっぱなしにしないよう、先に読んでおく
+                with session_scope() as db:
+                    known_desc = dict(db.execute(
+                        select(SaleListing.external_id, SaleListing.desc_note).where(
+                            SaleListing.source == SaleSource.YAHOO_FLEA,
+                            SaleListing.external_id.in_([x.item_id for x in listings]),
+                        )
+                    ).all())
+                for listing in listings:
+                    if (listing.is_open and known_desc.get(listing.item_id) is None
+                            and needs_desc_check(listing.title or "", listing.price, card,
+                                                 parallel_card is not None, shop_ref.get(card.id))
+                            and _exclusion_reason(listing, card, all_names, shop_ref) is None):
+                        try:
+                            detail = collector.fetch_item(listing.item_id)
+                            known_desc[listing.item_id] = desc_note_of(detail.description) if detail else "gone"
+                            stats["desc_read"] = stats.get("desc_read", 0) + 1
+                        except Exception as exc:  # noqa: BLE001 - 読めなければ保留のまま
+                            logger.warning("商品説明を読めなかった item=%s: %s", listing.item_id, exc)
+
                 # カードごとの採用価格（通常版と、あればパラレル版）
                 adopted_prices: dict[int, list[int]] = {card.id: []}
                 if parallel_card is not None:
@@ -447,27 +468,12 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False, series: str | 
                             .values(listing_status=ListingStatus.SOLD, sold_at=now, resolved_at=now)
                         )
                         stats["marked_sold_from_search"] = stats.get("marked_sold_from_search", 0) + (res.rowcount or 0)
-                    # 前に商品説明を読んだ結果（読み直さない）
-                    known_desc = dict(db.execute(
-                        select(SaleListing.external_id, SaleListing.desc_note).where(
-                            SaleListing.source == SaleSource.YAHOO_FLEA,
-                            SaleListing.external_id.in_([x.item_id for x in listings]),
-                        )
-                    ).all())
                     for listing in listings:
                         if not listing.is_open:
                             continue
-                        # タイトルに「パラレル」が無い高い出品は、商品説明も読む（2026-12-17）
                         desc_note = known_desc.get(listing.item_id)
                         check = needs_desc_check(listing.title or "", listing.price, card,
                                                  parallel_card is not None, shop_ref.get(card.id))
-                        if check and desc_note is None:
-                            try:
-                                detail = collector.fetch_item(listing.item_id)
-                                desc_note = desc_note_of(detail.description if detail else None)
-                                stats["desc_read"] = stats.get("desc_read", 0) + 1
-                            except Exception as exc:  # noqa: BLE001 - 読めなければ保留のまま
-                                logger.warning("商品説明を読めなかった item=%s: %s", listing.item_id, exc)
                         tgt = target_card(listing.title or "", card, parallel_of, desc_note)
                         unclear = check and desc_note not in ("parallel", "normal")
                         reason = _exclusion_reason(listing, tgt, all_names, shop_ref, unclear_parallel=unclear)
