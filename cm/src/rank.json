@@ -1,13 +1,13 @@
 {
  "date": "2026-12-17",
  "series": "E2",
- "as_of_label": "2026年12月17日時点",
+ "as_of_label": "2026年12月17日 20時時点",
  "title": "2弾 相場ランキング",
  "big": [
-  "2弾相場",
-  "ランキング"
+  "2弾 20時の",
+  "相場ランキング"
  ],
- "read": "にだんの相場ランキング",
+ "read": "にだんの、二十時の相場ランキング",
  "chip_label": "前日比",
  "items": [
   {
@@ -18,8 +18,8 @@
    "rarity": "ER",
    "parallel": true,
    "wide": false,
-   "price": 57260,
-   "asking_count": 8,
+   "price": 64760,
+   "asking_count": 12,
    "change": null,
    "basis": "flea",
    "shop": 69800
@@ -32,11 +32,11 @@
    "rarity": "ER",
    "parallel": true,
    "wide": false,
-   "price": 52800,
-   "asking_count": 0,
+   "price": 44900,
+   "asking_count": 2,
    "change": null,
-   "basis": "shop",
-   "shop": null
+   "basis": "flea",
+   "shop": 52800
   },
   {
    "rank": 3,
@@ -46,39 +46,39 @@
    "rarity": "ER",
    "parallel": true,
    "wide": false,
-   "price": 47800,
-   "asking_count": 0,
+   "price": 33000,
+   "asking_count": 1,
    "change": null,
-   "basis": "shop",
-   "shop": null
+   "basis": "flea",
+   "shop": 47800
   },
   {
    "rank": 4,
-   "code": "E2-85_ER_p1",
-   "name": "クララキャロル",
-   "idol": "新条ひなき",
-   "rarity": "ER",
-   "parallel": true,
-   "wide": false,
-   "price": 47800,
-   "asking_count": 0,
-   "change": null,
-   "basis": "shop",
-   "shop": null
-  },
-  {
-   "rank": 5,
    "code": "E2-64_ER_p1",
    "name": "ローズガラスプリンセス",
    "idol": "紅林珠璃",
    "rarity": "ER",
    "parallel": true,
    "wide": false,
-   "price": 39800,
-   "asking_count": 0,
+   "price": 25400,
+   "asking_count": 2,
    "change": null,
-   "basis": "shop",
-   "shop": null
+   "basis": "flea",
+   "shop": 39800
+  },
+  {
+   "rank": 5,
+   "code": "E2-85_ER_p1",
+   "name": "クララキャロル",
+   "idol": "新条ひなき",
+   "rarity": "ER",
+   "parallel": true,
+   "wide": false,
+   "price": 24000,
+   "asking_count": 2,
+   "change": null,
+   "basis": "flea",
+   "shop": 47800
   },
   {
    "rank": 6,
@@ -88,67 +88,67 @@
    "rarity": "ER",
    "parallel": true,
    "wide": false,
-   "price": 37800,
-   "asking_count": 0,
+   "price": 22220,
+   "asking_count": 1,
    "change": null,
-   "basis": "shop",
-   "shop": null
+   "basis": "flea",
+   "shop": 37800
   },
   {
    "rank": 7,
+   "code": "E2-67_PR_p1",
+   "name": "トロピカルバスケットスカート",
+   "idol": "有栖川おとめ",
+   "rarity": "PR",
+   "parallel": true,
+   "wide": false,
+   "price": 18330,
+   "asking_count": 3,
+   "change": null,
+   "basis": "flea",
+   "shop": 15800
+  },
+  {
+   "rank": 8,
    "code": "E2-45_PR_p1",
    "name": "ローズボンボンヘアコサージュ",
    "idol": "紫吹蘭",
    "rarity": "PR",
    "parallel": true,
    "wide": true,
-   "price": 27800,
-   "asking_count": 0,
+   "price": 16620,
+   "asking_count": 5,
    "change": null,
-   "basis": "shop",
-   "shop": null
+   "basis": "flea",
+   "shop": 27800
   },
   {
-   "rank": 8,
+   "rank": 9,
    "code": "E2-42_PR_p1",
    "name": "ローズボンボントップス",
    "idol": "紫吹蘭",
    "rarity": "PR",
    "parallel": true,
    "wide": false,
-   "price": 24800,
-   "asking_count": 0,
+   "price": 12910,
+   "asking_count": 9,
    "change": null,
-   "basis": "shop",
-   "shop": null
+   "basis": "flea",
+   "shop": 24800
   },
   {
-   "rank": 9,
+   "rank": 10,
    "code": "E2-44_PR_p1",
    "name": "ローズボンボンブーツ",
    "idol": "紫吹蘭",
    "rarity": "PR",
    "parallel": true,
    "wide": false,
-   "price": 19800,
-   "asking_count": 0,
+   "price": 11470,
+   "asking_count": 6,
    "change": null,
-   "basis": "shop",
-   "shop": null
-  },
-  {
-   "rank": 10,
-   "code": "E2-69_PR_p1",
-   "name": "トロピカルバスケットカチューシャ",
-   "idol": "有栖川おとめ",
-   "rarity": "PR",
-   "parallel": true,
-   "wide": true,
-   "price": 19800,
-   "asking_count": 0,
-   "change": null,
-   "basis": "shop",
-   "shop": null
+   "basis": "flea",
+   "shop": 19800
   }
  ]
 }
