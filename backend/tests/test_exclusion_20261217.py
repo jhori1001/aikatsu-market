@@ -70,3 +70,11 @@ def test_good_listings_kept():
                  "氷上スミレ", shop=69800, parallel=True) is None
     assert judge("ローズボンボンスカート パラレルレア", 11800, "ローズボンボンスカート", "E2-43", "PR", "紫吹蘭",
                  shop=19800, parallel=True) is None
+
+
+def test_desc_check_line():
+    card = SimpleNamespace(is_parallel=False, official_code="E1-31_ER")
+    t = "アイカツアンコール リルリボンストーリー E1-31 ER 姫石らき"
+    # 通常版の ER（店 200円・パラレル 12,800円）: 900円は読まない、5,000円は読む
+    assert not needs_desc_check(t, 900, card, True, 200, 12800)
+    assert needs_desc_check(t, 5000, card, True, 200, 12800)

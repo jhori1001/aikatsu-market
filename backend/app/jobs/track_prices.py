@@ -112,6 +112,7 @@ LONE_RN_RE = re.compile(r"(?<![A-Za-z])[RN](?![A-Za-z])")
 # 商品説明を読む（説明にだけ「パラレル」と書かれていることがある。E2-18 の 45,000円）。説明にも書いていなければ、
 # 通常版かパラレル版か決められないので「保留」（unclear_parallel）で相場に入れない。値段だけでパラレルと決めはしない
 DESC_CHECK_RATIO = 3.0
+DESC_CHECK_PARALLEL_SHARE = 0.25
 PARALLEL_NOT_RE = re.compile(r"パラレル(?:では|じゃ)(?:ない|ありません|なく)|パラレル(?:なし|無し|以外)|ノーマル版|通常版です")
 
 
@@ -125,15 +126,19 @@ def desc_note_of(description: str | None) -> str:
     return "none"
 
 
-def needs_desc_check(title: str, price: int, card: Card, has_parallel: bool, normal_shop: int | None) -> bool:
-    """商品説明を読むべき出品か（通常版のカードで、パラレル版があり、タイトルにパラレルが無く、値段が高い）"""
-    return (
-        has_parallel
-        and not card.is_parallel
-        and not is_parallel_title(title)
-        and bool(normal_shop)
-        and price >= normal_shop * DESC_CHECK_RATIO
-    )
+def needs_desc_check(title: str, price: int, card: Card, has_parallel: bool, normal_shop: int | None,
+                     parallel_shop: int | None = None) -> bool:
+    """商品説明を読むべき出品か（通常版のカードで、パラレル版があり、タイトルにパラレルが無く、値段が高い）。
+
+    「高い」は、店の通常版の値段の3倍以上、かつ店のパラレル版の値段の4分の1以上（通常版の ER は店が200円台でも
+    フリマは600〜1,000円が多く、3倍だけだと正しい通常版の出品まで保留になっていた。2026-12-17 の数えるだけで221件）
+    """
+    if not (has_parallel and not card.is_parallel and not is_parallel_title(title) and normal_shop):
+        return False
+    line = normal_shop * DESC_CHECK_RATIO
+    if parallel_shop:
+        line = max(line, parallel_shop * DESC_CHECK_PARALLEL_SHARE)
+    return price >= line
 
 # カードではないグッズ（2026-12-17、ユーザー指摘「意味わからんキーホルダーみたいなチャームみたいなやつも
 # フリマから取ってる」）。ガチャの「だれでもアイドル活動アクリルチャーム」がコーデ名つきで大量に出ていて、
@@ -416,7 +421,8 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False, series: str | 
                     adopted_parallel = []
                     for l in listings:
                         tgt = target_card(l.title or "", card, parallel_of)
-                        unclear = needs_desc_check(l.title or "", l.price, card, parallel_card is not None, shop_ref.get(card.id))
+                        unclear = needs_desc_check(l.title or "", l.price, card, parallel_card is not None, shop_ref.get(card.id),
+                                                   shop_ref.get(parallel_card.id) if parallel_card is not None else None)
                         if _exclusion_reason(l, tgt, all_names, shop_ref, unclear_parallel=unclear) is None:
                             (adopted_parallel if tgt.is_parallel else adopted).append(l)
                     logger.info(
@@ -440,7 +446,8 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False, series: str | 
                 for listing in listings:
                     if (listing.is_open and known_desc.get(listing.item_id) is None
                             and needs_desc_check(listing.title or "", listing.price, card,
-                                                 parallel_card is not None, shop_ref.get(card.id))
+                                                 parallel_card is not None, shop_ref.get(card.id),
+                                                 shop_ref.get(parallel_card.id) if parallel_card is not None else None)
                             and _exclusion_reason(listing, card, all_names, shop_ref) is None):
                         try:
                             detail = collector.fetch_item(listing.item_id)
@@ -473,7 +480,8 @@ def run(*, codes: list[str] | None = None, dry_run: bool = False, series: str | 
                             continue
                         desc_note = known_desc.get(listing.item_id)
                         check = needs_desc_check(listing.title or "", listing.price, card,
-                                                 parallel_card is not None, shop_ref.get(card.id))
+                                                 parallel_card is not None, shop_ref.get(card.id),
+                                                 shop_ref.get(parallel_card.id) if parallel_card is not None else None)
                         tgt = target_card(listing.title or "", card, parallel_of, desc_note)
                         unclear = check and desc_note not in ("parallel", "normal")
                         reason = _exclusion_reason(listing, tgt, all_names, shop_ref, unclear_parallel=unclear)

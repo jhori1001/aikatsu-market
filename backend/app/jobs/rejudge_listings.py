@@ -68,8 +68,9 @@ def read_descriptions(limit: int, dry_run: bool, stats: Counter) -> dict[int, st
                 SaleListing.listing_status == ListingStatus.OPEN, SaleListing.desc_note.is_(None))).scalars():
             card = cards.get(l.card_pk)
             normal = by_code.get(base_code(card.official_code)) if card else None
+            par = by_code.get(base_code(normal.official_code) + "_p1") if normal else None
             if not normal or not needs_desc_check(l.title, l.price, normal, base_code(normal.official_code) in parallel_codes,
-                                                  shop_ref.get(normal.id)):
+                                                  shop_ref.get(normal.id), shop_ref.get(par.id) if par else None):
                 continue
             # タイトルの決まりだけで外れるものは読まない
             if exclusion_reason(l.title, l.price, normal.name or "", normal.official_code.split("_")[0], all_names,
@@ -138,8 +139,9 @@ def run(*, dry_run: bool, read_desc: int = 0) -> dict:
             # 判定は通常版から始める（パラレル版へは、タイトルか説明に「パラレル」があるときだけ移す）
             normal = by_code.get(base_code(card.official_code)) or card
             tgt = target_card(l.title, normal, parallel_of, desc)
-            check = needs_desc_check(l.title, l.price, normal, base_code(normal.official_code) in parallel_of,
-                                     shop_ref.get(normal.id))
+            par = parallel_of.get(base_code(normal.official_code))
+            check = needs_desc_check(l.title, l.price, normal, par is not None,
+                                     shop_ref.get(normal.id), shop_ref.get(par.id) if par else None)
             reason = exclusion_reason(
                 l.title,
                 l.price,
