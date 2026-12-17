@@ -33,11 +33,13 @@ def main() -> None:
     for k, it in enumerate(reversed(items), start=1):
         r = it["rank"]
         price = f"{kanji(it['price'])}円！"
+        # 同じ名前の通常版とパラレル版が並ぶので、パラレルは声でも言う（2026-12-17）
+        nm = f"パラレルの{it['name']}" if it.get("parallel") else it["name"]
         if r <= 3:
             lead = "そして第一位は……" if r == 1 else f"第{kanji(r)}位は、"
-            parts += [(f"rl-{r}-a", lead, k), (f"rl-{r}-b", f"{it['name']}！", k), (f"rl-{r}-c", price, k)]
+            parts += [(f"rl-{r}-a", lead, k), (f"rl-{r}-b", f"{nm}！", k), (f"rl-{r}-c", price, k)]
         else:
-            parts.append((f"rl-{r}", f"{kanji(r)}位！{it['name']}、{price}", k))
+            parts.append((f"rl-{r}", f"{kanji(r)}位！{nm}、{price}", k))
     parts.append(("rl-end", "値動きは、カドソバ アイカツで検索してね！", n + 1))
 
     ort = Onnxruntime.load_once(

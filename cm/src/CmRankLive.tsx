@@ -21,7 +21,8 @@ type Rank = {
   price: number;
   change: number | null;
   wide?: boolean;
-  shop?: number | null; // 店（フルアヘッド）の値段
+  shop?: number | null; // 店の値段
+  basis?: string; // "flea"（フリマの平均）か "shop"（フリマの相場がまだ無く、店の値段で順位に入れた）
 };
 
 const RANKS: Rank[] = data.items as Rank[];
@@ -88,7 +89,7 @@ const Intro: React.FC<{ len: number }> = ({ len }) => {
           TOP{n}
         </BigText>
         <div style={{ marginTop: 18, fontFamily, fontWeight: 900, fontSize: 34, color: INK, background: "rgba(255,255,255,0.85)", padding: "8px 26px", borderRadius: 999, opacity: t3 }}>
-          {AS_OF}・フリマで販売中の出品の平均
+          {AS_OF}・{RANKS.some((r) => r.basis === "shop") ? "フリマの平均・ショップ価格" : "フリマで販売中の出品の平均"}
         </div>
       </AbsoluteFill>
       <AbsoluteFill style={{ alignItems: "center", top: 1060 }}>
@@ -240,10 +241,12 @@ const RankScene: React.FC<{ r: Rank; len: number }> = ({ r, len }) => {
       </AbsoluteFill>
       {/* 価格 */}
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end", paddingBottom: 470 }}>
-        {/* フリマの平均の上に、店（フルアヘッド）の値段を小さく並べる（2026-12-17〜） */}
+        {/* フリマの平均の上に、店の値段を小さく並べる（2026-12-17〜） */}
         <div style={{ display: "flex", gap: 14, alignItems: "center", opacity: frame >= priceAt ? 1 : 0, marginBottom: 6 }}>
-          <span style={{ fontFamily, fontWeight: 900, fontSize: 32, color: INK }}>フリマ販売中の平均</span>
-          {r.shop ? (
+          <span style={{ fontFamily, fontWeight: 900, fontSize: 32, color: INK }}>
+            {r.basis === "shop" ? "ショップ販売価格（フリマはまだ）" : "フリマ販売中の平均"}
+          </span>
+          {r.basis !== "shop" && r.shop ? (
             <span style={{ fontFamily, fontWeight: 900, fontSize: 30, color: "#fff", background: LAVENDER, padding: "4px 18px", borderRadius: 999 }}>
               ショップ {yen(r.shop)}
             </span>
