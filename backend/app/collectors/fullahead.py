@@ -32,7 +32,7 @@ SHOP = "fullahead_idol"
 SHOP_LABEL = "フルアヘッド"
 BASE = "https://fullahead-idol.com"
 # 弾が増えたらここに足す（ak-e02 など）
-LIST_URLS = [BASE + "/shopbrand/ak-e01/"]
+LIST_URLS = [BASE + "/shopbrand/ak-e01/", BASE + "/shopbrand/ak-e02/"]  # 2弾は 2026-12-17〜（ユーザー指示「カードショップの値段も入れといてよ」）
 USER_AGENT = "aikatsu-market-price-check (+https://aikatsu-market.vercel.app; contact: wanc0968@gmail.com)"
 INTERVAL_SEC = 5.0
 # 1ページ約50件。カドソバでは3弾（2026-12-03）で4ページを超えて打ち切っていたので、
