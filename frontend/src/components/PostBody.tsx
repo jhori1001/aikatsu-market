@@ -158,6 +158,15 @@ export function PostBody({ blocks }: { blocks: PostBlock[] }) {
       case "chart":
         out.push(<PostChart key={i} title={b.title} series={b.series} caption={b.caption} />);
         break;
+      case "img":
+        out.push(
+          <figure key={i} className="post-figure post-img">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={asset(b.src)} alt={b.alt} width={b.width} height={b.height} loading="lazy" decoding="async" />
+            {b.caption ? <figcaption>{b.caption}</figcaption> : null}
+          </figure>,
+        );
+        break;
       case "point":
         out.push(
           <aside key={i} className={`post-box post-box-${b.tone ?? "info"}`}>

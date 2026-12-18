@@ -38,7 +38,9 @@ export type PostBlock =
   | { type: "table"; head: string[]; rows: string[][]; caption?: string }
   | { type: "point"; title: string; text: string; tone?: "info" | "warn" }
   /** 値動きのグラフ（2026-12-12〜）。points は [日付, 円]。線は2本まで（1本目がピンク、2本目が紫） */
-  | { type: "chart"; title: string; series: { label: string; points: [string, number][] }[]; caption?: string };
+  | { type: "chart"; title: string; series: { label: string; points: [string, number][] }[]; caption?: string }
+  /** 説明の画像（2026-12-18〜）。src は public/ からのパス（例: "/column/xxx.webp"）。カード画像は置かない */
+  | { type: "img"; src: string; alt: string; width: number; height: number; caption?: string };
 
 export type ColumnPost = {
   slug: string;

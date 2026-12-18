@@ -14,6 +14,14 @@ const RELEASES: { series: string; label: string; date: string }[] = [
 
 const NOTICE_DAYS = 14;
 
+/**
+ * 新弾のお知らせの下に、いつも出しておくリンク（2026-12-18〜、ユーザー指示
+ * 「アプリ化する方法って記事作成して、お知らせの新弾追加のお知らせの下にリンク表示して」）
+ */
+const PINNED: { href: string; text: string }[] = [
+  { href: "/column/2026-12-18-add-to-home-screen", text: "スマホのホーム画面に追加して、アプリのように開く方法" },
+];
+
 function todayJst(): string {
   return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 }
@@ -29,7 +37,7 @@ export function NewSeriesNotice({ countBySeries }: { countBySeries: Record<strin
     end.setUTCDate(end.getUTCDate() + NOTICE_DAYS);
     return r.date <= today && today < end.toISOString().slice(0, 10) && (countBySeries[r.series] ?? 0) > 0;
   }).sort((a, b) => (a.date < b.date ? 1 : -1));
-  if (notices.length === 0) return null;
+  if (notices.length === 0 && PINNED.length === 0) return null;
 
   return (
     <section className="rank-section new-cards-notice">
@@ -40,6 +48,11 @@ export function NewSeriesNotice({ countBySeries }: { countBySeries: Record<strin
         {notices.map((r) => (
           <Link key={r.series} href={`/cards?series=${encodeURIComponent(r.series)}`} className="new-cards-item">
             {md(r.date)} {r.label}（{countBySeries[r.series]}枚）を追加しました
+          </Link>
+        ))}
+        {PINNED.map((p) => (
+          <Link key={p.href} href={p.href} className="new-cards-item">
+            {p.text}
           </Link>
         ))}
       </div>
