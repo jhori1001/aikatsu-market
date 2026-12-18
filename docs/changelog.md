@@ -8,6 +8,16 @@
 
 
 
+
+## 2026-12-18 カード画像は変わったものだけ DB から読む（Neon の転送量を減らす）
+
+- 何を: `frontend/scripts/export-images.mjs` を、先に「画像の一覧と md5」だけ読み、前回（`frontend/.card-images-manifest.json`）と
+  違う画像だけ中身を取りに行く形に。`build-static.yml` で `public/img/cards` と一覧を Actions のキャッシュに残す
+  （リポジトリを公開にしたのでキャッシュも無料）。カドソバの deploy-cloudflare.yml・export-images.mjs も同じ形に
+- なぜ: Neon を無料プランにできるか調べたところ、計算時間（月100CU時間）と容量（0.5GB）は十分余裕があるが、
+  転送量（月5GB）が12月は18日で アイカツ 3.7GB・カドソバ 5.6GB。書き出しのたびにカード画像を全部読み直していたのが原因
+- どうなった: 下の確認の結果を参照
+
 ## 2026-12-18 リポジトリを公開にした（アイカツ・カドソバとも）
 
 - 何を: ユーザーが GitHub の設定で aikatsu-market と nichirin-market を public に切り替えた
