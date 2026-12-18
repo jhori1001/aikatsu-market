@@ -5,6 +5,15 @@
 
 
 
+
+## 2026-12-18 書き出しの保存期間を7日→2日に（Actions の保存容量）
+
+- 何を: `build-static.yml` で保存する書き出し（aikatsu-site、約53MB）の `retention-days` を 7 → 2 に。
+  あわせて、たまっていた古い aikatsu-site を消した（最新の1個と DB のバックアップは残す）
+- なぜ: GitHub から「Actions の保存容量を90%使った（0.45GB / 0.5GB）」と通知。35個・約1.8GBたまっていた。
+  公開（カドソバの deploy-cloudflare）で使うのは最新の1個だけ
+- どうなった: 保存しておくのは多くても2日分（毎晩1回＋手動の分）
+
 ## 2026-12-18 前日比の動画に「スコアボード版」（CmBoard）を追加
 
 - 何を: `cm/src/CmBoard.tsx` を新しく作り、`Root.tsx` に登録。データ（diff.json）・台本・声は CmDiff と同じで、見た目だけ全くちがう
