@@ -1,696 +1,275 @@
 {
- "date": "2026-12-08",
- "prev_date": "2026-11-24",
+ "date": "2026-12-18",
+ "day": "2026-12-18",
+ "prev_date": "2026-12-17",
  "span": {
-  "label": "2週間",
-  "read": "二週間"
+  "label": "1日",
+  "read": "一日"
  },
+ "heading": {
+  "title": "アイカツ！アンコール 2弾 TOP10",
+  "read": "アイカツ、にだんのトップテン",
+  "note": "2弾の ER・PR（パラレル版もふくむ）の"
+ },
+ "series": "E2",
  "items": [
   {
-   "code": "E1-30_ER_p1",
+   "code": "E2-40_ER_p1",
    "rarity": "ER",
-   "name": "オデットスワン",
-   "idol": "大空あかり",
+   "name": "スノープリンセス",
+   "idol": "氷上スミレ",
    "wide": false,
    "basis": "asking",
-   "asking_count": 39,
+   "asking_count": 17,
    "rank": 1,
-   "price": 64720,
+   "price": 69870,
    "prev_rank": 1,
-   "from": 36430,
-   "to": 64720,
-   "change": 28290,
-   "change_ratio": 77.7,
+   "from": 64760,
+   "to": 69870,
+   "change": 5110,
+   "change_ratio": 7.9,
    "graph": [
     {
-     "date": "2026-11-24",
-     "price": 36430
+     "date": "2026-12-17",
+     "price": 64760
     },
     {
-     "date": "2026-11-25",
-     "price": 40020
-    },
-    {
-     "date": "2026-11-26",
-     "price": 43900
-    },
-    {
-     "date": "2026-11-27",
-     "price": 44570
-    },
-    {
-     "date": "2026-11-28",
-     "price": 58000
-    },
-    {
-     "date": "2026-11-29",
-     "price": 58170
-    },
-    {
-     "date": "2026-11-30",
-     "price": 60000
-    },
-    {
-     "date": "2026-12-01",
-     "price": 55800
-    },
-    {
-     "date": "2026-12-02",
-     "price": 75900
-    },
-    {
-     "date": "2026-12-04",
-     "price": 64520
-    },
-    {
-     "date": "2026-12-05",
-     "price": 60150
-    },
-    {
-     "date": "2026-12-06",
-     "price": 55640
-    },
-    {
-     "date": "2026-12-07",
-     "price": 63910
-    },
-    {
-     "date": "2026-12-08",
-     "price": 64720
+     "date": "2026-12-18",
+     "price": 69870
     }
    ]
   },
   {
-   "code": "E1-50_ER_p1",
+   "code": "E2-18_ER_p1",
    "rarity": "ER",
-   "name": "ドリームエミネンス",
-   "idol": "音城ノエル",
+   "name": "エンジェルアリス",
+   "idol": "天羽まどか",
    "wide": false,
    "basis": "asking",
    "asking_count": 12,
    "rank": 2,
-   "price": 15650,
-   "prev_rank": 6,
-   "from": 8240,
-   "to": 15650,
-   "change": 7410,
-   "change_ratio": 89.9,
+   "price": 40830,
+   "prev_rank": 2,
+   "from": 44900,
+   "to": 40830,
+   "change": -4070,
+   "change_ratio": -9.1,
    "graph": [
     {
-     "date": "2026-11-24",
-     "price": 8240
+     "date": "2026-12-17",
+     "price": 44900
     },
     {
-     "date": "2026-11-25",
-     "price": 8700
-    },
-    {
-     "date": "2026-11-26",
-     "price": 8590
-    },
-    {
-     "date": "2026-11-29",
-     "price": 10320
-    },
-    {
-     "date": "2026-11-30",
-     "price": 10310
-    },
-    {
-     "date": "2026-12-02",
-     "price": 10710
-    },
-    {
-     "date": "2026-12-04",
-     "price": 14990
-    },
-    {
-     "date": "2026-12-05",
-     "price": 14590
-    },
-    {
-     "date": "2026-12-06",
-     "price": 13730
-    },
-    {
-     "date": "2026-12-07",
-     "price": 15800
-    },
-    {
-     "date": "2026-12-08",
-     "price": 15650
+     "date": "2026-12-18",
+     "price": 40830
     }
    ]
   },
   {
-   "code": "E1-31_ER_p1",
+   "code": "E2-65_ER_p1",
    "rarity": "ER",
-   "name": "リルリボンストーリー",
-   "idol": "姫石らき",
+   "name": "羽衣プリンセス",
+   "idol": "藤原みやび",
    "wide": false,
    "basis": "asking",
-   "asking_count": 16,
+   "asking_count": 4,
    "rank": 3,
-   "price": 15150,
-   "prev_rank": 7,
-   "from": 7980,
-   "to": 15150,
-   "change": 7170,
-   "change_ratio": 89.8,
+   "price": 33670,
+   "prev_rank": 3,
+   "from": 33000,
+   "to": 33670,
+   "change": 670,
+   "change_ratio": 2.0,
    "graph": [
     {
-     "date": "2026-11-24",
-     "price": 7980
+     "date": "2026-12-17",
+     "price": 33000
     },
     {
-     "date": "2026-11-28",
-     "price": 10750
-    },
-    {
-     "date": "2026-12-01",
-     "price": 11800
-    },
-    {
-     "date": "2026-12-04",
-     "price": 15040
-    },
-    {
-     "date": "2026-12-05",
-     "price": 18340
-    },
-    {
-     "date": "2026-12-06",
-     "price": 16810
-    },
-    {
-     "date": "2026-12-07",
-     "price": 16370
-    },
-    {
-     "date": "2026-12-08",
-     "price": 15150
+     "date": "2026-12-18",
+     "price": 33670
     }
    ]
   },
   {
-   "code": "E1-04_PR_p1",
+   "code": "E2-41_ER_p1",
+   "rarity": "ER",
+   "name": "ソウルマリオネット",
+   "idol": "黒沢凛",
+   "wide": false,
+   "basis": "asking",
+   "asking_count": 10,
+   "rank": 4,
+   "price": 20460,
+   "prev_rank": 6,
+   "from": 22220,
+   "to": 20460,
+   "change": -1760,
+   "change_ratio": -7.9,
+   "graph": [
+    {
+     "date": "2026-12-17",
+     "price": 22220
+    },
+    {
+     "date": "2026-12-18",
+     "price": 20460
+    }
+   ]
+  },
+  {
+   "code": "E2-64_ER_p1",
+   "rarity": "ER",
+   "name": "ローズガラスプリンセス",
+   "idol": "紅林珠璃",
+   "wide": false,
+   "basis": "asking",
+   "asking_count": 4,
+   "rank": 5,
+   "price": 20380,
+   "prev_rank": 4,
+   "from": 25400,
+   "to": 20380,
+   "change": -5020,
+   "change_ratio": -19.8,
+   "graph": [
+    {
+     "date": "2026-12-17",
+     "price": 25400
+    },
+    {
+     "date": "2026-12-18",
+     "price": 20380
+    }
+   ]
+  },
+  {
+   "code": "E2-85_ER_p1",
+   "rarity": "ER",
+   "name": "クララキャロル",
+   "idol": "新条ひなき",
+   "wide": false,
+   "basis": "asking",
+   "asking_count": 8,
+   "rank": 6,
+   "price": 20220,
+   "prev_rank": 5,
+   "from": 24000,
+   "to": 20220,
+   "change": -3780,
+   "change_ratio": -15.8,
+   "graph": [
+    {
+     "date": "2026-12-17",
+     "price": 24000
+    },
+    {
+     "date": "2026-12-18",
+     "price": 20220
+    }
+   ]
+  },
+  {
+   "code": "E2-45_PR_p1",
    "rarity": "PR",
-   "name": "オーロラキスリボン",
-   "idol": "星宮いちご",
+   "name": "ローズボンボンヘアコサージュ",
+   "idol": "紫吹蘭",
    "wide": true,
    "basis": "asking",
-   "asking_count": 28,
-   "rank": 4,
-   "price": 13710,
-   "prev_rank": 3,
-   "from": 10870,
-   "to": 13710,
-   "change": 2840,
-   "change_ratio": 26.1,
-   "graph": [
-    {
-     "date": "2026-11-24",
-     "price": 10870
-    },
-    {
-     "date": "2026-11-25",
-     "price": 14410
-    },
-    {
-     "date": "2026-11-26",
-     "price": 14200
-    },
-    {
-     "date": "2026-11-27",
-     "price": 16020
-    },
-    {
-     "date": "2026-11-28",
-     "price": 15840
-    },
-    {
-     "date": "2026-11-29",
-     "price": 15080
-    },
-    {
-     "date": "2026-11-30",
-     "price": 13790
-    },
-    {
-     "date": "2026-12-01",
-     "price": 11890
-    },
-    {
-     "date": "2026-12-02",
-     "price": 15160
-    },
-    {
-     "date": "2026-12-04",
-     "price": 16480
-    },
-    {
-     "date": "2026-12-05",
-     "price": 14410
-    },
-    {
-     "date": "2026-12-06",
-     "price": 14280
-    },
-    {
-     "date": "2026-12-07",
-     "price": 13990
-    },
-    {
-     "date": "2026-12-08",
-     "price": 13710
-    }
-   ]
-  },
-  {
-   "code": "E1-01_PR_p1",
-   "rarity": "PR",
-   "name": "オーロラキスキャミソール",
-   "idol": "星宮いちご",
-   "wide": false,
-   "basis": "asking",
-   "asking_count": 25,
-   "rank": 5,
-   "price": 11980,
-   "prev_rank": 2,
-   "from": 11390,
-   "to": 11980,
-   "change": 590,
-   "change_ratio": 5.2,
-   "graph": [
-    {
-     "date": "2026-11-24",
-     "price": 11390
-    },
-    {
-     "date": "2026-11-25",
-     "price": 12790
-    },
-    {
-     "date": "2026-11-26",
-     "price": 12960
-    },
-    {
-     "date": "2026-11-27",
-     "price": 14160
-    },
-    {
-     "date": "2026-11-28",
-     "price": 14610
-    },
-    {
-     "date": "2026-11-29",
-     "price": 13370
-    },
-    {
-     "date": "2026-11-30",
-     "price": 12650
-    },
-    {
-     "date": "2026-12-01",
-     "price": 11700
-    },
-    {
-     "date": "2026-12-02",
-     "price": 12000
-    },
-    {
-     "date": "2026-12-04",
-     "price": 11540
-    },
-    {
-     "date": "2026-12-05",
-     "price": 11860
-    },
-    {
-     "date": "2026-12-06",
-     "price": 12030
-    },
-    {
-     "date": "2026-12-07",
-     "price": 11960
-    },
-    {
-     "date": "2026-12-08",
-     "price": 11980
-    }
-   ]
-  },
-  {
-   "code": "E1-32_ER_p1",
-   "rarity": "ER",
-   "name": "オーロラペガサス",
-   "idol": "ハナ",
-   "wide": false,
-   "basis": "asking",
-   "asking_count": 7,
-   "rank": 6,
-   "price": 11960,
-   "prev_rank": 8,
-   "from": 7750,
-   "to": 11960,
-   "change": 4210,
-   "change_ratio": 54.3,
-   "graph": [
-    {
-     "date": "2026-11-24",
-     "price": 7750
-    },
-    {
-     "date": "2026-11-25",
-     "price": 7720
-    },
-    {
-     "date": "2026-11-26",
-     "price": 8200
-    },
-    {
-     "date": "2026-11-27",
-     "price": 8690
-    },
-    {
-     "date": "2026-12-01",
-     "price": 9750
-    },
-    {
-     "date": "2026-12-02",
-     "price": 9080
-    },
-    {
-     "date": "2026-12-05",
-     "price": 16780
-    },
-    {
-     "date": "2026-12-06",
-     "price": 12500
-    },
-    {
-     "date": "2026-12-07",
-     "price": 12540
-    },
-    {
-     "date": "2026-12-08",
-     "price": 11960
-    }
-   ]
-  },
-  {
-   "code": "E1-02_PR_p1",
-   "rarity": "PR",
-   "name": "オーロラキスドレープスカート",
-   "idol": "星宮いちご",
-   "wide": false,
-   "basis": "asking",
-   "asking_count": 30,
+   "asking_count": 12,
    "rank": 7,
-   "price": 9720,
-   "prev_rank": 4,
-   "from": 10560,
-   "to": 9720,
-   "change": -840,
-   "change_ratio": -8.0,
+   "price": 11950,
+   "prev_rank": 7,
+   "from": 16620,
+   "to": 11950,
+   "change": -4670,
+   "change_ratio": -28.1,
    "graph": [
     {
-     "date": "2026-11-24",
-     "price": 10560
+     "date": "2026-12-17",
+     "price": 16620
     },
     {
-     "date": "2026-11-25",
-     "price": 10980
-    },
-    {
-     "date": "2026-11-26",
-     "price": 10620
-    },
-    {
-     "date": "2026-11-27",
-     "price": 11630
-    },
-    {
-     "date": "2026-11-28",
-     "price": 11790
-    },
-    {
-     "date": "2026-11-29",
-     "price": 11330
-    },
-    {
-     "date": "2026-11-30",
-     "price": 10890
-    },
-    {
-     "date": "2026-12-01",
-     "price": 10460
-    },
-    {
-     "date": "2026-12-02",
-     "price": 10620
-    },
-    {
-     "date": "2026-12-04",
-     "price": 11090
-    },
-    {
-     "date": "2026-12-05",
-     "price": 10570
-    },
-    {
-     "date": "2026-12-06",
-     "price": 10600
-    },
-    {
-     "date": "2026-12-07",
-     "price": 10470
-    },
-    {
-     "date": "2026-12-08",
-     "price": 9720
+     "date": "2026-12-18",
+     "price": 11950
     }
    ]
   },
   {
-   "code": "E1-03_PR_p1",
+   "code": "E2-42_PR_p1",
    "rarity": "PR",
-   "name": "オーロラキスバレエシューズ",
-   "idol": "星宮いちご",
+   "name": "ローズボンボントップス",
+   "idol": "紫吹蘭",
    "wide": false,
    "basis": "asking",
-   "asking_count": 36,
+   "asking_count": 8,
    "rank": 8,
-   "price": 9410,
-   "prev_rank": 5,
-   "from": 10000,
-   "to": 9410,
-   "change": -590,
-   "change_ratio": -5.9,
-   "graph": [
-    {
-     "date": "2026-11-24",
-     "price": 10000
-    },
-    {
-     "date": "2026-11-25",
-     "price": 10400
-    },
-    {
-     "date": "2026-11-26",
-     "price": 10650
-    },
-    {
-     "date": "2026-11-27",
-     "price": 12190
-    },
-    {
-     "date": "2026-11-28",
-     "price": 11810
-    },
-    {
-     "date": "2026-11-29",
-     "price": 10570
-    },
-    {
-     "date": "2026-11-30",
-     "price": 10300
-    },
-    {
-     "date": "2026-12-01",
-     "price": 10150
-    },
-    {
-     "date": "2026-12-02",
-     "price": 10130
-    },
-    {
-     "date": "2026-12-04",
-     "price": 10190
-    },
-    {
-     "date": "2026-12-05",
-     "price": 9940
-    },
-    {
-     "date": "2026-12-06",
-     "price": 9990
-    },
-    {
-     "date": "2026-12-07",
-     "price": 9640
-    },
-    {
-     "date": "2026-12-08",
-     "price": 9410
-    }
-   ]
-  },
-  {
-   "code": "E1-33_PR_p1",
-   "rarity": "PR",
-   "name": "天の川コズミックワンショルダー",
-   "idol": "霧矢あおい",
-   "wide": false,
-   "basis": "asking",
-   "asking_count": 22,
-   "rank": 9,
-   "price": 5280,
+   "price": 11390,
    "prev_rank": 9,
-   "from": 5350,
-   "to": 5280,
-   "change": -70,
-   "change_ratio": -1.3,
+   "from": 12910,
+   "to": 11390,
+   "change": -1520,
+   "change_ratio": -11.8,
    "graph": [
     {
-     "date": "2026-11-24",
-     "price": 5350
+     "date": "2026-12-17",
+     "price": 12910
     },
     {
-     "date": "2026-11-25",
-     "price": 5440
-    },
-    {
-     "date": "2026-11-26",
-     "price": 5540
-    },
-    {
-     "date": "2026-11-27",
-     "price": 5640
-    },
-    {
-     "date": "2026-11-28",
-     "price": 5770
-    },
-    {
-     "date": "2026-11-29",
-     "price": 5760
-    },
-    {
-     "date": "2026-11-30",
-     "price": 5740
-    },
-    {
-     "date": "2026-12-01",
-     "price": 5360
-    },
-    {
-     "date": "2026-12-02",
-     "price": 5030
-    },
-    {
-     "date": "2026-12-04",
-     "price": 5180
-    },
-    {
-     "date": "2026-12-05",
-     "price": 5200
-    },
-    {
-     "date": "2026-12-06",
-     "price": 5060
-    },
-    {
-     "date": "2026-12-07",
-     "price": 5220
-    },
-    {
-     "date": "2026-12-08",
-     "price": 5280
+     "date": "2026-12-18",
+     "price": 11390
     }
    ]
   },
   {
-   "code": "E1-34_PR_p1",
+   "code": "E2-43_PR_p1",
    "rarity": "PR",
-   "name": "天の川コズミックスカート",
-   "idol": "霧矢あおい",
+   "name": "ローズボンボンスカート",
+   "idol": "紫吹蘭",
    "wide": false,
    "basis": "asking",
-   "asking_count": 28,
-   "rank": 10,
-   "price": 4710,
-   "prev_rank": 10,
-   "from": 4980,
-   "to": 4710,
-   "change": -270,
-   "change_ratio": -5.4,
+   "asking_count": 26,
+   "rank": 9,
+   "price": 9070,
+   "prev_rank": null,
+   "from": 11190,
+   "to": 9070,
+   "change": -2120,
+   "change_ratio": -18.9,
    "graph": [
     {
-     "date": "2026-11-24",
-     "price": 4980
+     "date": "2026-12-17",
+     "price": 11190
     },
     {
-     "date": "2026-11-25",
-     "price": 5010
+     "date": "2026-12-18",
+     "price": 9070
+    }
+   ]
+  },
+  {
+   "code": "E2-44_PR_p1",
+   "rarity": "PR",
+   "name": "ローズボンボンブーツ",
+   "idol": "紫吹蘭",
+   "wide": false,
+   "basis": "asking",
+   "asking_count": 15,
+   "rank": 10,
+   "price": 8980,
+   "prev_rank": 10,
+   "from": 11470,
+   "to": 8980,
+   "change": -2490,
+   "change_ratio": -21.7,
+   "graph": [
+    {
+     "date": "2026-12-17",
+     "price": 11470
     },
     {
-     "date": "2026-11-26",
-     "price": 4900
-    },
-    {
-     "date": "2026-11-27",
-     "price": 5380
-    },
-    {
-     "date": "2026-11-28",
-     "price": 5400
-    },
-    {
-     "date": "2026-11-29",
-     "price": 5560
-    },
-    {
-     "date": "2026-11-30",
-     "price": 5240
-    },
-    {
-     "date": "2026-12-01",
-     "price": 5080
-    },
-    {
-     "date": "2026-12-02",
-     "price": 5190
-    },
-    {
-     "date": "2026-12-04",
-     "price": 5060
-    },
-    {
-     "date": "2026-12-05",
-     "price": 5270
-    },
-    {
-     "date": "2026-12-06",
-     "price": 5050
-    },
-    {
-     "date": "2026-12-07",
-     "price": 5020
-    },
-    {
-     "date": "2026-12-08",
-     "price": 4710
+     "date": "2026-12-18",
+     "price": 8980
     }
    ]
   }

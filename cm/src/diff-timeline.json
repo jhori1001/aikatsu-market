@@ -1,48 +1,48 @@
 {
  "fps": 30,
- "total": 28.76,
+ "total": 27.75,
  "scenes": [
   {
    "key": "hook",
    "start": 0.0,
-   "dur": 4.81,
-   "narr": 4.213333333333333
+   "dur": 4.53,
+   "narr": 3.925333333333333
   },
   {
    "key": "chart",
-   "start": 4.81,
+   "start": 4.53,
    "dur": 5.4,
-   "narr": 2.24
+   "narr": 2.7733333333333334
   },
   {
    "key": "up",
-   "start": 10.21,
-   "dur": 4.99,
-   "narr": 4.394666666666667
+   "start": 9.93,
+   "dur": 4.8,
+   "narr": 2.7946666666666666
   },
   {
    "key": "down",
-   "start": 15.2,
+   "start": 14.73,
    "dur": 3.6,
-   "narr": 2.528
+   "narr": 2.304
   },
   {
    "key": "top",
-   "start": 18.8,
-   "dur": 5.14,
-   "narr": 4.544
+   "start": 18.33,
+   "dur": 4.6,
+   "narr": 3.9146666666666667
   },
   {
    "key": "end",
-   "start": 23.94,
+   "start": 22.93,
    "dur": 4.82,
    "narr": 4.224
   }
  ],
- "days": 14,
- "span_label": "2週間",
- "new": "E1-50_ER_p1",
- "up": "E1-31_ER_p1",
- "down": "E1-02_PR_p1",
- "top": "E1-30_ER_p1"
+ "days": 1,
+ "span_label": "1日",
+ "new": "E2-43_PR_p1",
+ "up": "E2-65_ER_p1",
+ "down": "E2-64_ER_p1",
+ "top": "E2-40_ER_p1"
 }
