@@ -3178,20 +3178,26 @@ th.num {
 
 .big-grid .big-tile {
   width: auto;
+  /* 横並びの中では flex の子なので箱になるが、ここではリンク（a）のままだと
+     名前の上に空の1行ができて、順位の丸と名前の高さがずれる */
+  display: block;
 }
 
 .big-grid-item {
   position: relative;
-  /* 順位の丸を置く場所を、タイルの外側に空けておく。
-     重ねるとカード名の1文字目に かぶる */
-  padding-left: 30px;
 }
 
-/* 順位はタイルの左、名前と同じ高さに置く */
+/* 順位の丸はカード名の行の先頭に置き、名前だけを右へずらす。
+   タイルの外に空き列を作ると、左に余白ができて見にくい（2026-12-18、ユーザー指摘） */
+.big-grid-item .big-tile-name {
+  padding-left: 32px;
+}
+
+/* 順位は名前と同じ高さ・タイルの左端 */
 .big-grid-no {
   position: absolute;
-  top: 1px;
-  left: 0;
+  top: 2px;
+  left: 2px;
   z-index: 1;
   min-width: 22px;
   height: 22px;
