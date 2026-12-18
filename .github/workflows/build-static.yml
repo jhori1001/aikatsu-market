@@ -19,6 +19,11 @@ concurrency:
   group: build-static
   cancel-in-progress: true
 
+# 古い書き出しを消すのに actions: write が要る（2026-12-18〜）
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -47,9 +52,24 @@ jobs:
           echo "ファイル数: $(find out -type f | wc -l)"
           echo "カードのページ: $(find out/cards -name '*.html' | wc -l)"
           du -sh out
+      # Actions の保存容量（無料は月0.5GB。1時間ごとに置いている量を足していく）を増やさないよう、
+      # 置いておく書き出しは常に1個だけにする（2026-12-18〜。35個・1.8GBたまって90%の通知が来た）。
+      # 保存期間は長めにしておき、新しい書き出しが保存できなかった日も、最後の1個で公開を続けられるようにする
+      # （カドソバの deploy-cloudflare.yml は「残っている最新の aikatsu-site」を取る）
       - uses: actions/upload-artifact@v4
         with:
           name: aikatsu-site
           path: frontend/out
-          retention-days: 2
+          retention-days: 30
           if-no-files-found: error
+      - name: 古い書き出しを消す（置いておくのは今回の1個だけ）
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          keep=$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[]|select(.name=="aikatsu-site")|.id')
+          if [ -z "$keep" ]; then echo "今回の書き出しが見つからないので、古いものは残す"; exit 0; fi
+          gh api "repos/$REPO/actions/artifacts?name=aikatsu-site&per_page=100" --jq ".artifacts[]|select(.id!=$keep and .expired==false)|.id" |
+            while read -r id; do gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "消した: $id"; done
