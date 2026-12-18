@@ -4,7 +4,7 @@
   "asOf": "2026-12-18",
   "category": "beginner",
   "icon": "📱",
-  "title": "アイカツ図鑑をスマホのホーム画面に追加する方法｜アプリのようにワンタップで開ける【iPhone・Android】",
+  "title": "カドソバ（アイカツ相場）をスマホのホーム画面に追加する方法｜アプリのようにワンタップで開ける【iPhone・Android】",
   "description": "アイカツ！アンコールの相場サイトを、スマホのホーム画面に追加する方法です。iPhone（Safari）とAndroid（Chrome）の手順を、画面の絵つきでまとめました。追加しておくと、アプリのようにワンタップで開けます。",
   "keywords": [
     "アイカツ アンコール 相場 アプリ",
@@ -43,8 +43,7 @@
       "src": "/column/add-to-home-screen.webp",
       "alt": "ホーム画面に追加する手順（iPhoneのSafariとAndroidのChrome）",
       "width": 1122,
-      "height": 1402,
-      "caption": "画面やメニュー名は機種・OSによって異なります"
+      "height": 1402
     },
     {
       "type": "h2",

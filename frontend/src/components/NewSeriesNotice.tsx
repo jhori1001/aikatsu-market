@@ -19,7 +19,7 @@ const NOTICE_DAYS = 14;
  * 「アプリ化する方法って記事作成して、お知らせの新弾追加のお知らせの下にリンク表示して」）
  */
 const PINNED: { href: string; text: string }[] = [
-  { href: "/column/2026-12-18-add-to-home-screen", text: "スマホのホーム画面に追加して、アプリのように開く方法" },
+  { href: "/column/2026-12-18-add-to-home-screen", text: "ホーム画面に追加して、アプリのように開く方法" },
 ];
 
 function todayJst(): string {
