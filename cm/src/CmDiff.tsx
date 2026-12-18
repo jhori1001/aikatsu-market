@@ -104,20 +104,25 @@ const Graph: React.FC<{ it: Item; at: number; color: string }> = ({ it, at, colo
   );
 };
 
-const Change: React.FC<{ it: Item; at: number; color: string; size?: number }> = ({ it, at, color, size = 140 }) => {
+const Change: React.FC<{ it: Item; at: number; color: string; size?: number }> = ({ it, at, color, size = 150 }) => {
+  // 今日の値段を大きく、前日の値段と差はその上に小さく（2026-12-18、ユーザー指示「金額を大きく見せたい 前日はその上でいいねん」）
   const frame = useCurrentFrame();
-  const v = (it.change ?? 0) * ease((frame - at) / 18);
+  const to = it.to ?? it.price ?? 0;
+  const v = to * ease((frame - at) / 18);
   const pop = usePop(at, 10);
   return (
     <div style={{ textAlign: "center", transform: `scale(${0.6 + 0.4 * pop})` }}>
-      <BigText size={size} color={color}>
-        {sign(it.change ?? 0)}
-        {Math.abs(Math.round(v)).toLocaleString("ja-JP")}円
-      </BigText>
-      <div style={{ fontFamily, fontWeight: 900, fontSize: 42, color: INK, marginTop: 6 }}>
-        {yen(it.from ?? 0)} → {yen(it.to ?? 0)}（{sign(it.change_ratio ?? 0)}
-        {Math.abs(it.change_ratio ?? 0)}%）
+      <div style={{ fontFamily, fontWeight: 900, fontSize: 40, color: INK, marginBottom: 4 }}>
+        {PREV} {yen(it.from ?? 0)}
+        <span style={{ color, marginLeft: 16 }}>
+          {sign(it.change ?? 0)}
+          {Math.abs(it.change ?? 0).toLocaleString("ja-JP")}円（{sign(it.change_ratio ?? 0)}
+          {Math.abs(it.change_ratio ?? 0)}%）
+        </span>
       </div>
+      <BigText size={size} color={color}>
+        {(Math.round(v / 10) * 10).toLocaleString("ja-JP")}円
+      </BigText>
     </div>
   );
 };
