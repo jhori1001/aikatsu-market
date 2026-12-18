@@ -262,13 +262,17 @@ const Spot: React.FC<{ it: Item; kind: "up" | "down" | "top" }> = ({ it, kind })
       <>1位は…</>
     ) : (
       <>
-        {kind === "up" ? "▲" : "▼"} {it.prev_rank}位 → {it.rank}位
+        {it.prev_rank === null
+          ? `TOP10入り！ ${it.rank}位`
+          : it.prev_rank === it.rank
+            ? `${it.rank}位キープ`
+            : `${kind === "up" ? "▲" : "▼"} ${it.prev_rank}位 → ${it.rank}位`}
       </>
     );
   return (
     <AbsoluteFill>
       <PinkBg from={kind === "down" ? "#dfe6ff" : "#ffd6ea"} />
-      <Heading kicker={kind === "up" ? "上がった！" : kind === "down" ? "順位ダウン" : `${it.prev_rank === 1 ? "1位キープ" : "新1位"}`} color={color}>
+      <Heading kicker={kind === "up" ? "値上がり！" : kind === "down" ? (it.prev_rank !== null && it.rank > it.prev_rank ? "順位ダウン" : "値下がり") : `${it.prev_rank === 1 ? "1位キープ" : "新1位"}`} color={color}>
         {head}
       </Heading>
       <div style={{ position: "absolute", top: 380, left: 60, right: 60, display: "flex", justifyContent: "center", alignItems: "center", gap: 36, transform: `scale(${0.85 + 0.15 * pop})` }}>
