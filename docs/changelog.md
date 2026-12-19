@@ -9,6 +9,14 @@
 
 
 
+
+## 2026-12-19 相場集めに guard（毎朝7時の時計役と二重にならないように）
+
+- 何を: `track-prices.yml`・`fetch-shop-prices.yml` に guard を足し、決まった時刻の実行（schedule）は、18時間以内に成功した・動いている実行があれば何もしない
+- なぜ: ユーザー指示「毎日朝7時に更新必ずされるようにしたいな」。カドソバ側の Cloudflare Workers の時計役（nichirin-market の `cloudflare/clock`、手順は `docs/09_clock.md`）が
+  3:03 に dry_run=false で手動実行するため。GitHub の決まった時刻の実行は予備として残す
+- どうなった: 手動の実行はこれまでどおり。時計役の設定はユーザー待ち
+
 ## 2026-12-18 カード画像は変わったものだけ DB から読む（Neon の転送量を減らす）
 
 - 何を: `frontend/scripts/export-images.mjs` を、先に「画像の一覧と md5」だけ読み、前回（`frontend/.card-images-manifest.json`）と
