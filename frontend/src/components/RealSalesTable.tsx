@@ -202,16 +202,8 @@ export function RealSalesTable({ items, mercariUrl }: { items: RealListing[]; me
                     </a>
                   </td>
                   <td className="col-link">
+                    {/* メルカリを左、フリマを右に（2026-12-21、ユーザー指示「メルカリとフリマの位置逆にして」） */}
                     <div className="see-pair">
-                      <a
-                        className="see-btn"
-                        href={item.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${item.title} をYahoo!フリマで見る`}
-                      >
-                        フリマ
-                      </a>
                       {mercariUrl ? (
                         <a
                           className="see-btn mercari"
@@ -223,6 +215,15 @@ export function RealSalesTable({ items, mercariUrl }: { items: RealListing[]; me
                           メルカリ
                         </a>
                       ) : null}
+                      <a
+                        className="see-btn"
+                        href={item.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${item.title} をYahoo!フリマで見る`}
+                      >
+                        フリマ
+                      </a>
                     </div>
                   </td>
                 </tr>
