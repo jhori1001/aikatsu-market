@@ -11,6 +11,15 @@
 
 
 
+
+## 2026-12-22 ショップの値段を取りに行くときの名乗り（User-Agent）の URL を kadosoba.com/aikatsu に
+
+- 何を: `backend/app/collectors/fullahead.py`・`backend/app/jobs/probe_fullahead.py` の User-Agent の URL を
+  `aikatsu-market.vercel.app` → `kadosoba.com/aikatsu` に
+- なぜ: Vercel はもう使っておらず（11/23 から Cloudflare）、ユーザーが Vercel のプロジェクトを止める／消すため。
+  消すと vercel.app のアドレスは開けなくなる。ユーザー指示「はい」（古いアドレスを書きかえるか、への答え）
+- どうなった: 名乗りの中の連絡先のアドレスが、いまのサイトに。動き（取りに行く間隔・ページ）は変えていない
+
 ## 2026-12-21 出品の表: メルカリのボタンを左、フリマを右に
 
 - 何を: `RealSalesTable.tsx` の各行の「フリマ」「メルカリ」ボタンの並びを入れかえた（メルカリが左）

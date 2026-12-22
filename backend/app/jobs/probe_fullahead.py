@@ -27,7 +27,7 @@ BASE = "https://fullahead-idol.com"
 LIST_URL = BASE + (os.environ.get("PROBE_LIST") or "/shopbrand/ak-e01/")
 # 利用規約などを読み飛ばす（2回目以降の下見用）
 SKIP_TERMS = os.environ.get("PROBE_SKIP_TERMS") == "true"
-USER_AGENT = "aikatsu-market-price-check (+https://aikatsu-market.vercel.app; contact: wanc0968@gmail.com)"
+USER_AGENT = "aikatsu-market-price-check (+https://kadosoba.com/aikatsu; contact: wanc0968@gmail.com)"
 INTERVAL_SEC = 5.0
 MAX_PAGES = 6
 
