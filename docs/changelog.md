@@ -12,6 +12,13 @@
 
 
 
+
+## 2026-12-22 Vercel の GitHub の接続を外した（ユーザー）
+
+- 何を: ユーザーが Vercel の画面で、このリポジトリとの接続を外した（コードの変更ではないのでここに記録）
+- なぜ: Vercel はもう使っておらず（11/23 から Cloudflare）、push のたびに Vercel が裏でサイトを作り直して DB を読んでいたため
+- どうなった: このあとの push に Vercel の結果（commit status）が付かないことで確認
+
 ## 2026-12-22 ショップの値段を取りに行くときの名乗り（User-Agent）の URL を kadosoba.com/aikatsu に
 
 - 何を: `backend/app/collectors/fullahead.py`・`backend/app/jobs/probe_fullahead.py` の User-Agent の URL を
