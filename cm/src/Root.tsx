@@ -11,6 +11,7 @@ import { CmCoord, COORD_FRAMES } from "./CmCoord";
 import { CmSince, SINCE_FRAMES } from "./CmSince";
 import { CmRankLive, RANK_LIVE_FRAMES } from "./CmRankLive";
 import { CmBoard, BOARD_FRAMES } from "./CmBoard";
+import { CmIntro, INTRO_FRAMES } from "./CmIntro";
 
 // 15秒（30fps × 450フレーム）、縦型 1080×1920。TikTok 用と YouTube ショート用の2本
 export const RemotionRoot: React.FC = () => (
@@ -38,5 +39,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="CmDiff" component={CmDiff} durationInFrames={DIFF_FRAMES} fps={30} width={1080} height={1920} />
     {/* 前日比のスコアボード版（2026-12-18〜。CmDiff と同じデータ・声で、見た目だけちがう） */}
     <Composition id="CmBoard" component={CmBoard} durationInFrames={BOARD_FRAMES} fps={30} width={1080} height={1920} />
+    {/* サイト紹介（2026-12-23〜、60秒） */}
+    <Composition id="CmIntro" component={CmIntro} durationInFrames={INTRO_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
