@@ -1,4 +1,4 @@
-"""YouTube 用の横長動画「2弾 高いカード TOP30」（CmRow2。カードが左から右へ流れる）のデータ・声・位置。2026-12-25〜。
+"""YouTube 用の横長動画「2弾 高いカード TOP30」（CmRow2。カードが右から左へ流れる）のデータ・声・位置。2026-12-25〜。
 
     VV=<VOICEVOX一式のフォルダ> <その venv の python> tools/make_row2.py <coldata.json>
 
@@ -26,9 +26,10 @@ def main() -> None:
         ps = c["series"]
         rank = items[-1]["rank"] if items and items[-1]["price"] == c["current"] else i + 1
         items.append({"no": i + 1, "rank": rank, "code": c["code"], "name": c["name"], "idol": c["idol"], "rarity": c["rarity"], "parallel": c["parallel"],
-                      "wide": c["wide"], "price": c["current"], "first": next((p["price"] for p in ps if p["date"] == "2026-12-17"), None)})
+                      "wide": c["wide"], "price": c["current"], "first": next((p["price"] for p in ps if p["date"] == "2026-12-17"), None),
+                      "series": [[p["date"], p["price"]] for p in ps if p["date"] >= "2026-12-17"]})
         art(c["code"])
-    lines = {"open": "アイカツアンコール、二弾の高いカード、トップサーティー！ 左から、どんどん流れてくるよ！", "m30": "まずは、三十位から！", "m20": "ここから、二十位！"}
+    lines = {"open": "アイカツアンコール、二弾の高いカード、トップサーティー！ グラフといっしょに、どんどん流れてくるよ！", "m30": "まずは、三十位から！", "m20": "ここから、二十位！"}
     for it in reversed(items[:10]):
         n = it["name"]
         for k, v in READ.items():

@@ -5,8 +5,8 @@ import { fontFamily } from "./common";
 
 /*
  * YouTube 用の横長動画「2弾 高いカード TOP30」（1920×1080、60fps）。2026-12-25〜。
- * ユーザー指示「横にスライドしていくパターンも作成して 2弾だけで 左から右にスライドしていく感じ」。
- * 30位から1位までを1列に並べ、左から右へ同じ速さで流す。1位がまん中に来たところで止まる。
+ * ユーザー指示「横にスライドしていくパターンも作成して 2弾だけで 左から右に」→「間違えた 右から左だ グラフも欲しいな」。
+ * 30位から1位までを1列に並べ、右から左へ同じ速さで流す。値段の下に稼働日からの値動きの線。1位がまん中に来たところで止まる。
  * 横に流れる動きがカクつかないよう 60fps。データ・声・位置は tools/make_row2.py。BGM は自作（make_bgm_long.py b）。
  */
 
@@ -37,12 +37,30 @@ const scroll = (t: number) => {
   return LAST - BRAKE + BRAKE * (2 * p - p * p);
 };
 
+/** 値動きの線（2弾の稼働日 12/17 から）。カードがまん中に近づくあいだに描かれる */
+const Spark: React.FC<{ it: Item; c: string; w: number; h: number; pr: number }> = ({ it, c, w, h, pr }) => {
+  const s = it.series as [string, number][], vs = s.map((p) => p[1]), lo = Math.min(...vs), hi = Math.max(...vs);
+  const X = (i: number) => 12 + (i / (s.length - 1)) * (w - 24), Y = (v: number) => 14 + (1 - (v - lo) / (hi - lo || 1)) * (h - 28);
+  const line = s.map((p, i) => `${i ? "L" : "M"}${X(i)} ${Y(p[1])}`).join(" "), n = s.length - 1;
+  return (
+    <div style={{ width: w, marginTop: 14 }}>
+      <svg width={w} height={h} style={{ display: "block", overflow: "visible" }}>
+        <rect x={-10} y={0} width={w + 20} height={h} rx={14} fill="rgba(255,255,255,0.07)" />
+        <path d={`${line} L${X(n)} ${h - 4} L${X(0)} ${h - 4} Z`} fill={c} opacity={0.2 * Math.max(0, pr * 3 - 2)} />
+        <path d={line} fill="none" stroke={c} strokeWidth={7} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - pr} />
+        <circle cx={X(0)} cy={Y(vs[0])} r={7} fill={c} />
+        <circle cx={X(n)} cy={Y(vs[n])} r={11 * Math.max(0, pr * 6 - 5)} fill={W} stroke={c} strokeWidth={6} />
+      </svg>
+      <div style={{ ...T, fontSize: 25, color: "rgba(255,255,255,0.78)", display: "flex", justifyContent: "space-between", marginTop: 6 }}><span>{md(s[0][0])} {yen(vs[0])}</span><span>{md(s[n][0])}</span></div>
+    </div>
+  );
+};
+
 const Column: React.FC<{ it: Item; x: number; t: number }> = ({ it, x, t }) => {
   const big = it.no <= 10, c = tierOf(it.no), near = Math.exp(-(((x - 960) / 330) ** 2));
-  const w = it.wide ? (big ? 640 : 490) : big ? 400 : 330, h = it.wide ? (big ? 440 : 336) : big ? 583 : 480;
-  const cy = big ? 398 : 420, shine = interpolate((x - 960) / 500, [-1, 1], [-0.5, 1.5]);
+  const w = it.wide ? (big ? 610 : 490) : big ? 344 : 316, h = it.wide ? (big ? 419 : 336) : big ? 501 : 460;
+  const cy = big ? 320 : 334, shine = interpolate((x - 960) / 500, [-1, 1], [1.5, -0.5]);
   const nameSize = Math.min(big ? 50 : 40, Math.floor((it.w - 24) / it.name.length));
-  const diff = it.first === null ? null : it.price - it.first;
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: it.w, height: 1080, transform: `translateX(${x - it.w / 2}px)`, zIndex: big ? 2 : 1 }}>
       <div style={{ position: "absolute", left: it.w / 2 - w / 2, top: cy - h / 2 + 34, width: w, height: h, transform: `scale(${1 + near * 0.05}) translateY(${Math.sin(t * 1.5 + it.no) * 5}px)` }}>
@@ -52,11 +70,11 @@ const Column: React.FC<{ it: Item; x: number; t: number }> = ({ it, x, t }) => {
         </div>
         <div style={{ ...T, position: "absolute", left: "50%", top: big ? -78 : -62, transform: "translateX(-50%)", background: c, color: BG, fontSize: big ? 84 : 62, lineHeight: 1, borderRadius: 24, padding: big ? "8px 30px 18px" : "7px 24px 14px", border: `6px solid ${BG}` }}>{it.rank}<span style={{ fontSize: big ? 44 : 34 }}>位</span></div>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: big ? 742 : 722, display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: big ? 618 : 612, display: "flex", flexDirection: "column", alignItems: "center" }}>
         <div style={{ ...T, fontSize: nameSize, lineHeight: 1.25 }}>{it.name}</div>
         <div style={{ ...T, fontSize: big ? 32 : 27, color: "rgba(255,255,255,0.78)", lineHeight: 1.4 }}>{it.idol}　<span style={{ color: it.parallel ? c : W }}>{it.parallel ? "パラレル" : "通常版"} {it.rarity}</span></div>
-        <div style={{ ...T, fontSize: big ? 104 : 74, lineHeight: 1.12 }}>{yen(it.price)}</div>
-        {diff === null ? null : <div style={{ ...T, fontSize: big ? 30 : 25, color: "rgba(255,255,255,0.72)" }}>12/17は {yen(it.first as number)}</div>}
+        <div style={{ ...T, fontSize: big ? 100 : 74, lineHeight: 1.12 }}>{yen(it.price)}</div>
+<Spark it={it} c={c} w={Math.min(it.w - 56, big ? 520 : 400)} h={big ? 118 : 104} pr={interpolate(x, [1000, 1750], [1, 0], clamp)} />
       </div>
     </div>
   );
@@ -64,13 +82,13 @@ const Column: React.FC<{ it: Item; x: number; t: number }> = ({ it, x, t }) => {
 
 /** 背景。帯と粒がカードよりゆっくり、同じ向きに流れる */
 const Back: React.FC<{ s: number; t: number; no: number }> = ({ s, t, no }) => {
-  const c = tierOf(no), k = ((s * 0.35) % 480 + 480) % 480;
+  const c = tierOf(no), k = ((s * -0.35) % 480 + 480) % 480;
   return (
     <AbsoluteFill style={{ background: `radial-gradient(90% 80% at 50% 30%, #3d1458 0%, ${BG} 78%)`, overflow: "hidden" }}>
       {Array.from({ length: 7 }, (_, i) => <div key={i} style={{ position: "absolute", top: -200, height: 1500, width: 150, left: 0, transform: `translateX(${(i - 1) * 480 + k - 200}px) rotate(14deg)`, background: c, opacity: 0.09 }} />)}
       {Array.from({ length: 34 }, (_, i) => {
         const r = (n: number) => { const v = Math.sin(i * 12.9 + n * 78.2) * 43758.5; return v - Math.floor(v); };
-        const x = (((r(1) * 2000 + s * (0.3 + r(2) * 0.35)) % 2000) + 2000) % 2000 - 40;
+        const x = (((r(1) * 2000 - s * (0.3 + r(2) * 0.35)) % 2000) + 2000) % 2000 - 40;
         return <div key={i} style={{ position: "absolute", left: 0, transform: `translateX(${x}px)`, top: r(3) * 1000, width: 6 + r(4) * 8, height: 6 + r(4) * 8, borderRadius: 9, background: i % 3 ? W : c, opacity: 0.2 + 0.4 * Math.abs(Math.sin(t * 1.4 + i)) }} />;
       })}
     </AbsoluteFill>
@@ -82,7 +100,7 @@ const Title: React.FC<{ t: number; fan?: number[] }> = ({ t, fan = OPEN_FAN }) =
   <AbsoluteFill style={{ background: `radial-gradient(100% 100% at 50% 100%, #6a1c74 0%, ${BG} 74%)`, overflow: "hidden" }}>
     {fan.map((no, i) => {
       const it = d.items[no - 1], s = spring({ frame: (t + 0.1) * 60 - i * 7, fps: 60, config: { damping: 15, stiffness: 90 } }), w = it.wide ? 440 : 330;
-      return <Img key={no} src={art(it.code)} style={{ position: "absolute", left: 960 - w / 2 + (i - 2) * 368 - (1 - s) * 1900, top: 530 + (it.wide ? 80 : 0) + (i % 2) * 34, width: w, borderRadius: 22, border: "8px solid #fff", boxSizing: "border-box", transform: `rotate(${(i % 2 ? 3 : -3) + Math.sin(t * 1.6 + i)}deg)`, boxShadow: "0 22px 46px rgba(0,0,0,0.5)" }} />;
+      return <Img key={no} src={art(it.code)} style={{ position: "absolute", left: 960 - w / 2 + (i - 2) * 368 - (s - 1) * 1900, top: 530 + (it.wide ? 80 : 0) + (i % 2) * 34, width: w, borderRadius: 22, border: "8px solid #fff", boxSizing: "border-box", transform: `rotate(${(i % 2 ? 3 : -3) + Math.sin(t * 1.6 + i)}deg)`, boxShadow: "0 22px 46px rgba(0,0,0,0.5)" }} />;
     })}
     <div style={{ position: "absolute", top: 54, left: 0, right: 0, textAlign: "center" }}>
       <div style={{ ...T, fontSize: 74 }}>アイカツ！アンコール <span style={{ background: PINK, borderRadius: 20, padding: "0 30px 10px", marginLeft: 12 }}>2弾</span></div>
@@ -136,15 +154,15 @@ export const CmRow2: React.FC = () => {
         <AbsoluteFill>
           <Back s={s} t={t} no={cur.no} />
           {one > 0 ? <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: one * 0.2 }}><g transform={`translate(960 470) rotate(${t * 9})`}>{Array.from({ length: 16 }, (_, i) => <path key={i} d="M0 0 L-90 -1500 L90 -1500 Z" fill={GOLD} transform={`rotate(${i * 22.5})`} />)}</g></svg> : null}
-          {d.items.map((it) => { const x = 960 + s - it.x; return x > -500 && x < 2420 ? <Column key={it.code} it={it} x={x} t={t} /> : null; })}
+          {d.items.map((it) => { const x = 960 - s + it.x; return x > -500 && x < 2420 ? <Column key={it.code} it={it} x={x} t={t} /> : null; })}
           <div style={{ position: "absolute", left: 40, right: 40, bottom: 20, display: "flex", gap: 8 }}>
-            {/* 進みぐあい。カードと同じく左から右へのびる */}
+            {/* 進みぐあい */}
             {Array.from({ length: 30 }, (_, i) => 30 - i).map((n) => <div key={n} style={{ flex: 1, height: 9, borderRadius: 5, background: n >= cur.no ? tierOf(n) : "rgba(255,255,255,0.2)" }} />)}
           </div>
         </AbsoluteFill>
       ) : null}
-      {open < 1 ? <AbsoluteFill style={{ transform: `translateX(${open * 1920}px)` }}><Title t={t} /></AbsoluteFill> : null}
-      {t > END ? <AbsoluteFill style={{ transform: `translateX(${(end - 1) * 1920}px)` }}><End t={t - END} /></AbsoluteFill> : null}
+      {open < 1 ? <AbsoluteFill style={{ transform: `translateX(${-open * 1920}px)` }}><Title t={t} /></AbsoluteFill> : null}
+      {t > END ? <AbsoluteFill style={{ transform: `translateX(${(1 - end) * 1920}px)` }}><End t={t - END} /></AbsoluteFill> : null}
     </AbsoluteFill>
   );
 };
