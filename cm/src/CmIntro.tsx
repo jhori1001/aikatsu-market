@@ -14,56 +14,56 @@ import { fontFamily } from "./common";
  * 大事なものは 上 150〜下 1440px（TikTok・ショートの表示に隠れないように）。
  */
 
-type Key = "hook" | "title" | "search" | "price" | "graph" | "list" | "rank" | "mylist" | "end";
+export type Key = "hook" | "title" | "search" | "price" | "graph" | "list" | "rank" | "mylist" | "end";
 /** 動きを書いたときの場面の長さ。書いていない場面は実際の長さのまま */
 const VDUR: Partial<Record<Key, number>> = { search: 190, price: 140, graph: 160, list: 170, rank: 190, mylist: 124 };
 type Scene = { key: Key; from: number; dur: number; cues: number[]; real: number; realDur: number };
-const SCENES: Scene[] = [];
+export const SCENES: Scene[] = [];
 for (const s of tl.scenes) {
   const prev = SCENES[SCENES.length - 1];
   const key = s.key as Key;
   SCENES.push({ key, from: prev ? prev.from + prev.dur : 0, dur: VDUR[key] ?? s.dur, cues: s.cues, real: s.from, realDur: s.dur });
 }
-const T = Object.fromEntries(SCENES.map((s) => [s.key, s])) as Record<Key, Scene>;
+export const T = Object.fromEntries(SCENES.map((s) => [s.key, s])) as Record<Key, Scene>;
 /** 動きのフレーム。Freeze は動画の長さをこえるフレームで止まるので使わない */
-const VF = React.createContext(0);
-const useVF = () => React.useContext(VF);
+export const VF = React.createContext(0);
+export const useVF = () => React.useContext(VF);
 /** 実際のフレーム → 動きのフレーム、その逆（効果音の位置に使う） */
-const toVirtual = (f: number) => { const s = [...SCENES].reverse().find((x) => f >= x.real) ?? SCENES[0]; return s.from + ((f - s.real) * s.dur) / s.realDur; };
-const toReal = (v: number) => { const s = [...SCENES].reverse().find((x) => v >= x.from) ?? SCENES[0]; return Math.max(0, Math.round(s.real + ((v - s.from) * s.realDur) / s.dur)); };
+export const toVirtual = (f: number) => { const s = [...SCENES].reverse().find((x) => f >= x.real) ?? SCENES[0]; return s.from + ((f - s.real) * s.dur) / s.realDur; };
+export const toReal = (v: number) => { const s = [...SCENES].reverse().find((x) => v >= x.from) ?? SCENES[0]; return Math.max(0, Math.round(s.real + ((v - s.from) * s.realDur) / s.dur)); };
 export const INTRO_FRAMES = tl.frames;
 
-// 撮った日（2026-12-23）のサイトの数字。撮り直したらここも直す
-const SNOW = { avg: 63040, diff: 950, count: 15 };
-const SERIES: [string, number][] = [["12/17", 64760], ["12/18", 69870], ["12/19", 63210], ["12/20", 60330], ["12/21", 62090], ["12/22", 63040]];
-const TOP3 = [
-  { code: "E2-18_ER_p1", name: "エンジェルアリス", price: 35920, rank: 3 },
-  { code: "E2-40_ER_p1", name: "スノープリンセス", price: 63040, rank: 1 },
-  { code: "E1-30_ER_p1", name: "オデットスワン", price: 50650, rank: 2 },
+// 撮った日（2026-12-25）のサイトの数字。撮り直したらここも直す
+const SNOW = { avg: 53140, diff: -7880, count: 13 };
+const SERIES: [string, number][] = [["12/17", 64760], ["12/18", 69870], ["12/19", 63210], ["12/20", 60330], ["12/21", 62090], ["12/22", 63040], ["12/23", 59490], ["12/24", 61020], ["12/25", 53140]];
+export const TOP3 = [
+  { code: "E2-18_ER_p1", name: "エンジェルアリス", price: 34730, rank: 3 },
+  { code: "E1-30_ER_p1", name: "オデットスワン", price: 53510, rank: 1 },
+  { code: "E2-40_ER_p1", name: "スノープリンセス", price: 53140, rank: 2 },
 ];
 
-const INK = "#3a2233";
-const HOT = "#ff4f9a";
-const CUTE = "#ffc2dc";
+export const INK = "#3a2233";
+export const HOT = "#ff4f9a";
+export const CUTE = "#ffc2dc";
 const COOL = "#a9e2fb";
-const SEXY = "#cfc0ff";
-const POP = "#ffe06b";
-const PALE = "#fff0f7";
-const BG: Record<Key, string> = { hook: HOT, title: PALE, search: SEXY, price: POP, graph: COOL, list: CUTE, rank: POP, mylist: HOT, end: PALE };
-const yen = (n: number) => `${Math.round(n).toLocaleString("ja-JP")}円`;
-const card = (c: string) => staticFile(`cards/${c}.webp`);
+export const SEXY = "#cfc0ff";
+export const POP = "#ffe06b";
+export const PALE = "#fff0f7";
+export const BG: Record<Key, string> = { hook: HOT, title: PALE, search: SEXY, price: POP, graph: COOL, list: CUTE, rank: POP, mylist: HOT, end: PALE };
+export const yen = (n: number) => `${Math.round(n).toLocaleString("ja-JP")}円`;
+export const card = (c: string) => staticFile(`cards/${c}.webp`);
 const shot = (n: string) => staticFile(`shots/intro/${n}.jpg`);
-const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const io = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2; };
-const out = (x: number) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 4;
+export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+export const io = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2; };
+export const out = (x: number) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 4;
 
 // ---------------------------------------------------------------- スマホの寸法（css px → 動画の px は ×K）
 const PW = 740, BZ = 20, K = (PW - BZ * 2) / 390, PX = (1080 - PW) / 2, PY = 480, HEAD = 99;
 /** スマホの画面の中の位置（css px、スクロール後）→ 動画の位置 */
-const at = (x: number, y: number) => ({ x: PX + BZ + x * K, y: PY + BZ + y * K });
+export const at = (x: number, y: number) => ({ x: PX + BZ + x * K, y: PY + BZ + y * K });
 
 /** 押す場所と時刻（全体のフレーム） */
-const TAPS = {
+export const TAPS = {
   field: { f: T.search.from + 14, x: 150, y: 69 },
   snow: { f: T.price.from - 8, x: 71, y: 395 },
   mercari: { f: T.list.from + 78, x: 280, y: 0 },
@@ -99,7 +99,7 @@ const Screen: React.FC<{ p: (typeof PAGES)[number]; f: number; first?: boolean }
   );
 };
 
-const Phone: React.FC = () => {
+export const Phone: React.FC = () => {
   const f = useVF();
   const { fps } = useVideoConfig();
   const up = spring({ frame: f - T.title.from - 28, fps, config: { damping: 16, stiffness: 80 } });
@@ -127,7 +127,7 @@ const Phone: React.FC = () => {
 };
 
 /** 押したしるし（輪が広がる） */
-const Tap: React.FC<{ f0: number; x: number; y: number }> = ({ f0, x, y }) => {
+export const Tap: React.FC<{ f0: number; x: number; y: number }> = ({ f0, x, y }) => {
   const f = useVF() - f0;
   if (f < -12 || f > 20) return null;
   const press = interpolate(f, [-12, -3, 0, 5], [0, 1, 0.78, 1], clamp);
@@ -182,10 +182,10 @@ const Sheet: React.FC<{ children: React.ReactNode; pad?: string }> = ({ children
 );
 
 // ---------------------------------------------------------------- 背景（水玉。次の色が丸く広がる）
-const ORIGIN: Partial<Record<Key, [number, number]>> = {
+export const ORIGIN: Partial<Record<Key, [number, number]>> = {
   title: [540, 900], search: [at(150, 69).x, at(150, 69).y], price: [at(71, 395).x, at(71, 395).y], mylist: [at(354, 207).x, at(354, 207).y], end: [540, 1000],
 };
-const Dots: React.FC<{ c: string; o: number }> = ({ c, o }) => {
+export const Dots: React.FC<{ c: string; o: number }> = ({ c, o }) => {
   const f = useVF();
   return <AbsoluteFill style={{ inset: -80, width: 1240, height: 2080, opacity: o, backgroundImage: `radial-gradient(${c} 11px, transparent 12px), radial-gradient(${c} 11px, transparent 12px)`, backgroundSize: "88px 88px", backgroundPosition: `${f * 0.35}px ${f * 0.35}px, ${44 + f * 0.35}px ${44 + f * 0.35}px` }} />;
 };
@@ -210,7 +210,7 @@ const Bg: React.FC = () => {
 };
 
 // ---------------------------------------------------------------- 場面
-const KOKO = T.hook.cues[3]; // 声が「ココ！」と言うところ
+export const KOKO = T.hook.cues[3]; // 声が「ココ！」と言うところ
 const FAN = [
   { ...TOP3[2], x: 205, y: 740, w: 360, r: -7, d: 4 },
   { ...TOP3[0], x: 875, y: 740, w: 360, r: 7, d: 9 },
@@ -246,7 +246,7 @@ const Hook: React.FC = () => {
   );
 };
 
-const Price: React.FC = () => {
+export const Price: React.FC = () => {
   const f = useVF() - T.price.from;
   const n = SNOW.avg * out((f - 34) / 26);
   const o = (d: number) => out((f - d) / 10);
@@ -258,22 +258,22 @@ const Price: React.FC = () => {
           <span style={{ fontSize: 38, background: SEXY, borderRadius: 99, padding: "6px 28px 10px", opacity: o(74) }}>出品 {SNOW.count}件</span>
         </div>
         <div style={{ fontWeight: 900, fontSize: 176, lineHeight: 1.15, color: HOT, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{yen(Math.round(n / 10) * 10)}</div>
-        <div style={{ fontWeight: 900, fontSize: 52, opacity: o(62) }}>前日比 <span style={{ color: HOT }}>+{yen(SNOW.diff)}</span></div>
+        <div style={{ fontWeight: 900, fontSize: 52, opacity: o(62) }}>前日比 <span style={{ color: SNOW.diff < 0 ? "#3f7fd6" : HOT }}>{SNOW.diff < 0 ? "−" : "+"}{yen(Math.abs(SNOW.diff))}</span></div>
       </Sheet>
     </PopOut>
   );
 };
 
-const Graph: React.FC = () => {
+export const Graph: React.FC = () => {
   const f = useVF() - T.graph.from;
-  const W = 860, H = 470, lo = 58500, hi = 71500;
+  const W = 860, H = 470, lo = 51500, hi = 71500;
   const X = (i: number) => 60 + (i * (W - 120)) / (SERIES.length - 1);
   const Y = (v: number) => H - 70 - ((v - lo) / (hi - lo)) * (H - 150);
   const pr = io((f - 34) / 52);
   const d = SERIES.map(([, v], i) => `${i ? "L" : "M"}${X(i)} ${Y(v)}`).join(" ");
   const label = (i: number, t: string, c: string, dy: number, when: number, anchor: "middle" | "end" = "middle") => (
     <g opacity={out((f - when) / 8)}>
-      <text x={X(i) + (anchor === "end" ? 34 : 0)} y={Y(SERIES[i][1]) + dy} textAnchor={anchor} fontFamily={fontFamily} fontWeight={900} fontSize={44} fill={c}>{t}</text>
+      <text x={X(i) + (anchor === "end" ? -34 : 0)} y={Y(SERIES[i][1]) + dy} textAnchor={anchor} fontFamily={fontFamily} fontWeight={900} fontSize={44} fill={c} stroke="#fff" strokeWidth={12} paintOrder="stroke">{t}</text>
     </g>
   );
   return (
@@ -285,13 +285,12 @@ const Graph: React.FC = () => {
           <path d={d} fill="none" stroke={HOT} strokeWidth={14} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - pr} />
           {SERIES.map(([day, v], i) => (
             <g key={day}>
-              <circle cx={X(i)} cy={Y(v)} r={15 * out((pr * 5 - i + 0.3) * 3)} fill="#fff" stroke={HOT} strokeWidth={9} />
-              <text x={X(i)} y={H - 8} textAnchor="middle" fontFamily={fontFamily} fontWeight={900} fontSize={34} fill="#8a6b7c">{day}</text>
+              <circle cx={X(i)} cy={Y(v)} r={15 * out((pr * (SERIES.length - 1) - i + 0.3) * 3)} fill="#fff" stroke={HOT} strokeWidth={9} />
+              <text x={X(i)} y={H - 8} textAnchor="middle" fontFamily={fontFamily} fontWeight={900} fontSize={28} fill="#8a6b7c">{day}</text>
             </g>
           ))}
-          {label(1, yen(69870), INK, -34, 52)}
-          {label(3, yen(60330), "#3f7fd6", 60, 68)}
-          {label(5, yen(63040), HOT, -36, 88, "end")}
+          {label(1, yen(69870), INK, -34, 46)}
+          {label(8, yen(53140), HOT, 18, 86, "end")}
         </svg>
       </Sheet>
     </PopOut>
@@ -300,7 +299,7 @@ const Graph: React.FC = () => {
 
 /** 出品の表。写真から4行だけ切り出して大きく見せる */
 const ROW = { x: 15, y: 1929, w: 360, h: 164 };
-const List: React.FC = () => {
+export const List: React.FC = () => {
   const f = useVF() - T.list.from;
   const s = 984 / ROW.w;
   const go = out((f - 80) / 12);
@@ -321,7 +320,7 @@ const List: React.FC = () => {
   );
 };
 
-const Rank: React.FC = () => {
+export const Rank: React.FC = () => {
   const f = useVF() - T.rank.from;
   const { fps } = useVideoConfig();
   const bye = io((f - T.rank.dur + 9) / 9);
@@ -347,7 +346,7 @@ const Rank: React.FC = () => {
 };
 
 /** ハートを押したときの、はじけるハート */
-const Hearts: React.FC = () => {
+export const Hearts: React.FC = () => {
   const f = useVF() - TAPS.heart.f;
   const { x, y } = at(354, 207);
   if (f < 0 || f > 46) return null;
@@ -388,7 +387,7 @@ const End: React.FC = () => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 1236, textAlign: "center", fontFamily, fontWeight: 900, color: INK, opacity: out((f - 34) / 12) }}>
         <div style={{ fontSize: 62, color: HOT }}>kadosoba.com/aikatsu</div>
         <div style={{ fontSize: 42, marginTop: 12 }}>無料・登録なし・画面をふさぐ広告なし</div>
-        <div style={{ fontSize: 25, marginTop: 24, lineHeight: 1.6, color: "#8a6b7c" }}>値段は2026年12月23日のサイトの表示（フリマで販売中の平均・参考値）<br />非公式のファンサイトです　VOICEVOX:春日部つむぎ</div>
+        <div style={{ fontSize: 25, marginTop: 24, lineHeight: 1.6, color: "#8a6b7c" }}>値段は2026年12月25日のサイトの表示（フリマで販売中の平均・参考値）<br />非公式のファンサイトです　VOICEVOX:春日部つむぎ</div>
       </div>
     </>
   );
@@ -410,7 +409,7 @@ const Title: React.FC = () => {
 };
 
 /** 声に合わせてスマホに貼る札（無料／画面をふさぐ広告なし） */
-const FREE = T.title.cues[3], NOAD = T.title.cues[5];
+export const FREE = T.title.cues[3], NOAD = T.title.cues[5];
 const Stamps: React.FC = () => {
   const f = useVF() - T.title.from;
   const { fps } = useVideoConfig();
@@ -434,7 +433,7 @@ const Stamps: React.FC = () => {
   );
 };
 
-const SFX: [string, number, number][] = [
+export const SFX: [string, number, number][] = [
   ...FAN.map((c): [string, number, number] => ["sfx-pop", c.d, 0.4]), ["sfx-tap", KOKO, 0.7], ["sfx-pop", KOKO + 1, 0.6],
   ["sfx-swoosh", T.title.from - 4, 0.5], ["sfx-swoosh", T.title.from + 28, 0.45], ["sfx-pop", T.title.from + FREE, 0.5], ["sfx-pop", T.title.from + NOAD, 0.6], ["sfx-tap", TAPS.field.f, 0.5], ["sfx-tap", TAPS.snow.f, 0.55],
   ["sfx-pop", T.price.from + 27, 0.45], ["sfx-pop", T.graph.from + 23, 0.45], ["sfx-swoosh", T.list.from, 0.4], ["sfx-pop", T.list.from + 35, 0.45], ["sfx-tap", TAPS.mercari.f, 0.55],
