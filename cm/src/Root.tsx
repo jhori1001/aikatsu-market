@@ -11,6 +11,7 @@ import { CmCoord, COORD_FRAMES } from "./CmCoord";
 import { CmSince, SINCE_FRAMES } from "./CmSince";
 import { CmRankLive, RANK_LIVE_FRAMES } from "./CmRankLive";
 import { CmBoard, BOARD_FRAMES } from "./CmBoard";
+import { CmSlide30, SLIDE30_FRAMES, Slide30Thumb } from "./CmSlide30";
 import { CmIntro, INTRO_FRAMES } from "./CmIntro";
 
 // 15秒（30fps × 450フレーム）、縦型 1080×1920。TikTok 用と YouTube ショート用の2本
@@ -41,5 +42,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="CmBoard" component={CmBoard} durationInFrames={BOARD_FRAMES} fps={30} width={1080} height={1920} />
     {/* サイト紹介（2026-12-23〜、60秒） */}
     <Composition id="CmIntro" component={CmIntro} durationInFrames={INTRO_FRAMES} fps={30} width={1080} height={1920} />
+    {/* YouTube 用の横長スライドショー（高いカード TOP30、約3分）と、そのサムネイル */}
+    <Composition id="CmSlide30" component={CmSlide30} durationInFrames={SLIDE30_FRAMES} fps={30} width={1920} height={1080} />
+    <Composition id="Slide30Thumb" component={Slide30Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
   </>
 );
