@@ -11,6 +11,7 @@ import { CmCoord, COORD_FRAMES } from "./CmCoord";
 import { CmSince, SINCE_FRAMES } from "./CmSince";
 import { CmRankLive, RANK_LIVE_FRAMES } from "./CmRankLive";
 import { CmBoard, BOARD_FRAMES } from "./CmBoard";
+import { CmRow2, ROW2_FRAMES, Row2Thumb } from "./CmRow2";
 import { CmSlide30, SLIDE30_FRAMES, Slide30Thumb } from "./CmSlide30";
 import { CmIntro, INTRO_FRAMES } from "./CmIntro";
 
@@ -45,5 +46,8 @@ export const RemotionRoot: React.FC = () => (
     {/* YouTube 用の横長スライドショー（高いカード TOP30、約3分）と、そのサムネイル */}
     <Composition id="CmSlide30" component={CmSlide30} durationInFrames={SLIDE30_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Slide30Thumb" component={Slide30Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
+    {/* YouTube 用、2弾だけの TOP30 が左から右へ流れる版（60fps）と、そのサムネイル */}
+    <Composition id="CmRow2" component={CmRow2} durationInFrames={ROW2_FRAMES} fps={60} width={1920} height={1080} />
+    <Composition id="Row2Thumb" component={Row2Thumb} durationInFrames={1} fps={60} width={1920} height={1080} />
   </>
 );

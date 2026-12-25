@@ -24,6 +24,15 @@ IDOL = {"大空あかり": "おおぞらあかり", "氷上スミレ": "ひか�
         "黒沢凛": "黒沢リン", "新条ひなき": "シンジョウヒナキ", "星宮いちご": "ほしみやいちご", "姫石らき": "ヒメイシラキ", "音城ノエル": "オトシロノエル"}
 
 
+def art(code: str) -> None:
+    """カードの絵が手元に無ければ、公開サイトから取る"""
+    path = os.path.join(ROOT, "public", "cards", f"{code}.webp")
+    if not os.path.exists(path):
+        req = urllib.request.Request(f"https://kadosoba.com/aikatsu/img/cards/{code}/front-large.webp", headers={"User-Agent": "kadosoba-video (own site)"})
+        with urllib.request.urlopen(req, timeout=60) as r, open(path, "wb") as f:
+            f.write(r.read())
+
+
 def main() -> None:
     d = json.load(open(sys.argv[1], encoding="utf-8"))
     cs = sorted([c for c in d["cards"] if c["current"]], key=lambda c: -c["current"])[:N]
@@ -31,10 +40,7 @@ def main() -> None:
     for i, c in enumerate(cs):
         rank = items[-1]["rank"] if items and items[-1]["price"] == c["current"] else i + 1
         ps = c["series"]
-        path = os.path.join(ROOT, "public", "cards", f"{c['code']}.webp")
-        if not os.path.exists(path):
-            req = urllib.request.Request(f"https://kadosoba.com/aikatsu/img/cards/{c['code']}/front-large.webp", headers={"User-Agent": "kadosoba-video (own site)"})
-            open(path, "wb").write(urllib.request.urlopen(req, timeout=60).read())
+        art(c["code"])
         items.append({"no": i + 1, "rank": rank, "code": c["code"], "name": c["name"], "idol": c["idol"], "set": c["set"], "rarity": c["rarity"], "parallel": c["parallel"],
                       "wide": c["wide"], "price": c["current"], "prev": ps[-2]["price"] if len(ps) > 1 else None, "count": c["asking"],
                       "series": [[p["date"], p["price"]] for p in ps if p["date"] >= ("2026-11-25")]})

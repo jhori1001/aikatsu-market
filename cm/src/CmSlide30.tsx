@@ -206,12 +206,10 @@ const Enter: React.FC<{ s: Scene; no: number; children: React.ReactNode }> = ({ 
   return <AbsoluteFill style={st}>{children}</AbsoluteFill>;
 };
 
-const LOOP = 1380, BV = 0.17; // BGM（46.8秒）は46秒ごとに重ねてつなぐ
+const BV = 0.15; // BGM は自作の曲（tools/make_bgm_long.py。ほかの人の権利に触れない）
 export const CmSlide30: React.FC = () => (
   <AbsoluteFill style={{ background: BG }}>
-    {Array.from({ length: Math.ceil(d.frames / LOOP) }, (_, i) => (
-      <Sequence key={i} from={i * LOOP}><Audio src={staticFile("audio/bgm-aikatsu.mp3")} volume={(x) => BV * interpolate(x, i ? [0, 20, LOOP, LOOP + 20] : [0, 1, LOOP, LOOP + 20], [0, 1, 1, 0], clamp) * interpolate(x + i * LOOP, [d.frames - 60, d.frames - 4], [1, 0], clamp)} /></Sequence>
-    ))}
+    <Audio src={staticFile("audio/bgm-long-a.mp3")} volume={(x) => BV * interpolate(x, [d.frames - 60, d.frames - 4], [1, 0], clamp)} />
     {d.scenes.map((s) => {
       const no = s.key.startsWith("c") ? Number(s.key.slice(1)) : s.key.startsWith("sec") ? Number(s.key.slice(3)) : 0;
       return (
