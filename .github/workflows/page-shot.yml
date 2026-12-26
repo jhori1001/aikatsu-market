@@ -46,6 +46,18 @@ jobs:
 
       - run: npm ci
 
+      # カード画像は DB から書き出す（リポジトリには入れない）。前回の書き出しをキャッシュから戻すだけで、保存はしない
+      - name: カード画像のキャッシュを戻す
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            frontend/public/img/cards
+            frontend/.card-images-manifest.json
+          key: card-images-${{ github.run_id }}
+          restore-keys: card-images-
+      - name: カード画像を書き出す
+        run: SITE_KEY=official_code node scripts/export-images.mjs
+
       - run: npm run build
 
       - name: ブラウザを用意する
@@ -53,7 +65,10 @@ jobs:
 
       - name: サーバーを起動
         run: |
-          npm run start -- --port 3000 > /tmp/next.log 2>&1 &
+          # 静的書き出し（out/）を配る。next start は output: "export" では使えない（2026-12-26、カドソバと同じ直し）。
+          # サイトは basePath=/aikatsu なので、/tmp/site/aikatsu に out を置いて /tmp/site を配る
+          mkdir -p /tmp/site && cp -r out /tmp/site/aikatsu
+          npx --yes serve@14.2.4 /tmp/site -l 3000 > /tmp/next.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:3000/aikatsu/about -o /dev/null 2>/dev/null; then
               echo "起動しました"; exit 0

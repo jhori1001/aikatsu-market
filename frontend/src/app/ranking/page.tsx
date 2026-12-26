@@ -2,27 +2,27 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getAllCards, type Card } from "@/lib/cards";
 import { getTrackedData } from "@/lib/realPrice";
-import { getLatestShopPrices, getShopMiniHistories } from "@/lib/shopPrice";
+import { getLatestShopPrices } from "@/lib/shopPrice";
 import { SITE } from "@/lib/site";
 import { RankingFromUrl, RankingView, type RankedItem } from "@/components/RankingView";
 import { CATEGORY_ORDER, orderedOptions } from "@/lib/cardAttributes";
 
 // 毎日の更新のあとに1回だけ作り、あとは作り置きを出す（日輪と同じ F2）。
-// タブ（?type=）の切り替えはブラウザ側（RankingView）で行う。
+// 並び（?sort=）・タブ（?type= など）の切り替えはブラウザ側（RankingView）で行う。
 export const dynamic = "force-static";
 export const revalidate = false;
 
 /**
  * ランキングのページ（日輪の /ranking と同じ作り、2026-11-11）。
- * ホームの「価格ランキング」の「すべて見る」を押した先。ホームと同じ、
- * カードの絵・相場・グラフが1枚に収まったタイルを高い順に並べる。
+ * ホームの「価格ランキング」の「すべて見る」を押した先。
+ * 2026-12-26 から、1〜3位を表彰台・4位からリスト、値上がり・値下がりにも切り替えられる形（カドソバと同じ）。
  */
 
 export const metadata: Metadata = {
   title: `カードランキング｜${SITE.game}の相場・価格推移｜${SITE.name}`,
   description:
     `${SITE.game}のカードを販売中の平均の高い順に並べています。`
-    + "30日ぶんの値動きもカードごとにグラフで見られます。",
+    + "前日からの値上がり・値下がりの大きいカードにも切り替えられます。",
   alternates: { canonical: "/ranking" },
 };
 
@@ -45,20 +45,20 @@ export default async function RankingPage() {
     .filter((r): r is NonNullable<typeof r> => r !== null)
     .sort((a, b) => b.price - a.price);
 
-  // カテゴリ別・アイドル別のタブ（2026-11-16）もここから絞るので、値段のあるカードは全部渡す
-  // （アイカツは全部で130枚ほど。グラフはタブで見えている40枚までしか描かない）
-  const picked = ranked;
-
-  // ショップ参考価格で出すタイルだけ、その推移を引く
-  const shopHistories = await getShopMiniHistories(
-    picked.filter((r) => r.data?.summary.current == null).map((r) => r.card.id),
-  );
-  const items: RankedItem[] = picked.map((r) => ({
-    card: r.card,
-    data: r.data,
-    shop: r.shop,
-    shopPoints: shopHistories.get(r.card.id) ?? [],
-  }));
+  // カテゴリ別・アイドル別のタブもここから絞るので、値段のあるカードは全部渡す（アイカツは全部で130枚ほど）。
+  // 2026-12-26 からグラフを描かないので、画面には並べるのに要る分だけ渡す（ショップの値段の推移も読まない）
+  const items: RankedItem[] = ranked.map((r) => {
+    const s = r.data?.summary;
+    const useShop = s?.current == null;
+    return {
+      card: r.card,
+      price: r.price,
+      useShop,
+      diff: useShop ? null : (s?.change1.amount ?? null),
+      ratio: useShop ? null : (s?.change1.ratio ?? null),
+      asking: useShop ? null : (s?.askingCount ?? null),
+    };
+  });
 
   // カテゴリ別のボタンは公式の並び順、アイドル別はランキングに載るカードの多い順
   const categories = orderedOptions(items.map((r) => r.card.category), CATEGORY_ORDER);
@@ -72,7 +72,7 @@ export default async function RankingPage() {
     <>
       <div className="section-head accent-pink" style={{ marginTop: 4 }}>
         <h1 className="section-head-title">
-          カードランキング <small>販売中の平均の高い順</small>
+          カードランキング
         </h1>
       </div>
 
