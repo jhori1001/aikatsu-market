@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { HeaderSearch } from "@/components/HeaderSearch";
 import { MyListLink } from "@/components/MyListLink";
 import { BlogSidebar } from "@/components/BlogSidebar";
+import { BottomNav } from "@/components/BottomNav";
 import { SITE, asset } from "@/lib/site";
 
 // 検索結果に出る説明文。日輪（「…最新相場情報。高騰・下落ランキング、取引件数などを…」）と同じ形の
@@ -136,6 +137,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         <Footer />
+        {/* スマホだけ、下に小さなタブ（2026-12-26、カドソバと同じ） */}
+        <BottomNav />
       </body>
     </html>
   );
