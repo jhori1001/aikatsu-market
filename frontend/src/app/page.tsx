@@ -12,6 +12,7 @@ import { RankTile } from "@/components/RankTile";
 import { Carousel } from "@/components/Carousel";
 import { RareStrip } from "@/components/RareStrip";
 import { NewSeriesNotice } from "@/components/NewSeriesNotice";
+import { HomeBlogTop } from "@/components/BlogSidebar";
 
 // 毎日の更新のあとに1回だけ作り、あとは作り置きを出す（カドソバの F2 と同じ、2026-11-05）。
 // 作り直しは /api/revalidate が行う。見に来た人やロボットが来てもDB（Neon）は起きない。
@@ -126,6 +127,8 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* パソコンだけ、一番上に最新の記事（ブログの形。スマホでは CSS で隠す。2026-12-26） */}
+      <HomeBlogTop />
       <section className="hero">
         {/* アイキャッチ画像（ユーザー支給、2048×768 を 2000・1000px の webp にしたもの） */}
         <h1 className="sr-only">

@@ -105,6 +105,21 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <span aria-hidden="true">→</span>
       </Link>
 
+      {/* この記事について（書いた人・数字の出し方。2026-12-26、AdSense「有用性の低いコンテンツ」対策で全記事に。カドソバ＝日輪と同じ） */}
+      <aside className="post-about">
+        <p className="post-about-title">この記事について</p>
+        <p>
+          <strong>書いた人</strong>：カドソバ（個人で運営している、アイカツ！アンコールのカード相場サイト）。
+          毎晩、フリマの出品とカードショップの値段を集めて、カードごとの相場とグラフを更新しています。
+        </p>
+        <p>
+          <strong>数字の出し方</strong>：ER・PRの値段は、書いた日の「Yahoo!フリマで販売中の出品の平均」です。
+          まとめ売り・コーデのセット売り・ほかのカードと見分けられない出品は数えていません。そのほかのカードは、カードショップの販売価格を参考にしています。
+          売れた値段そのものではないので、目安として見てください。くわしくは<Link href="/guide/how-to-read-prices">相場の見方</Link>と
+          <Link href="/about">運営者情報</Link>にまとめています。
+        </p>
+      </aside>
+
       {related.length ? (
         <section className="post-related">
           <h2 className="post-related-title">あわせて読みたい</h2>

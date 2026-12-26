@@ -5,6 +5,7 @@ import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { HeaderSearch } from "@/components/HeaderSearch";
 import { MyListLink } from "@/components/MyListLink";
+import { BlogSidebar } from "@/components/BlogSidebar";
 import { SITE, asset } from "@/lib/site";
 
 // 検索結果に出る説明文。日輪（「…最新相場情報。高騰・下落ランキング、取引件数などを…」）と同じ形の
@@ -127,7 +128,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
 
-        <main>{children}</main>
+        {/* パソコン（1100px 以上）だけ、右にブログのような列を出す（2026-12-26、カドソバ＝日輪と同じ。ユーザー指示「アイカツにも入れて」）。
+            スマホ・タブレットでは .blog-side を隠し、今までどおり main だけ */}
+        <div className="page-wrap">
+          <main>{children}</main>
+          <BlogSidebar />
+        </div>
 
         <Footer />
       </body>
