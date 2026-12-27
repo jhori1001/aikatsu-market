@@ -1446,76 +1446,140 @@ button:active {
 
 .big-tile {
   flex: 0 0 auto;
-  width: min(340px, 86vw);
+  width: min(326px, 86vw);
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   scroll-snap-align: start;
   scroll-snap-stop: always;
-  background: var(--bg);
-  border-radius: 14px;
-  padding: 2px;
-}
-
-@media (min-width: 720px) {
-  .big-tile {
-    width: 360px;
-  }
-}
-
-.big-tile-head {
-  display: block;
   /* 横にスライドさせるとき、絵や文字が掴まれて選択されないように */
   -webkit-user-drag: none;
   user-select: none;
 }
 
-.big-tile-head img {
+@media (min-width: 720px) {
+  .big-tile {
+    width: 348px;
+  }
+}
+
+.big-tile img {
   -webkit-user-drag: none;
   pointer-events: none;
 }
 
+.big-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 78px;
+}
+
+.big-tile-art {
+  position: relative;
+  flex: none;
+  width: 54px;
+}
+.big-tile-art.wide {
+  width: 78px;
+}
+.big-tile-art .card-art {
+  border-radius: 6px;
+}
+/* 横向きのカードは枠も横長にする（縦の枠のままだと上下が空く） */
+.big-tile-art.wide .card-art {
+  aspect-ratio: 88 / 63;
+}
+
+/* 順位は絵の左上の角に重ねる。総合ランキングの丸と同じ色 */
+.big-tile-no {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  margin: 0;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.big-tile-title {
+  flex: 1;
+  min-width: 0;
+}
+
 .big-tile-name {
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 800;
-  line-height: 1.3;
-  margin-bottom: 6px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.big-tile-chips {
-  margin-bottom: 8px;
+.big-tile-money {
+  flex: none;
+  text-align: right;
+  white-space: nowrap;
 }
 
-.big-tile-body {
-  display: grid;
-  grid-template-columns: 116px minmax(0, 1fr);
-  column-gap: 10px;
-  align-items: start;
+.big-tile-price {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
 }
 
-.big-tile-art .card-art {
-  border-radius: 8px;
-  box-shadow: var(--shadow-sm);
+/* 幅のせまいスマホ（iPhone SE など）は、絵と値段を少し縮めて名前の幅を残す */
+@media (max-width: 359px) {
+  .big-tile-head {
+    gap: 8px;
+  }
+  .big-tile-art.wide {
+    width: 62px;
+  }
+  .big-tile-name {
+    font-size: 13px;
+    -webkit-line-clamp: 3;
+  }
+  .big-tile-price {
+    font-size: 18px;
+  }
 }
 
-.big-tile-panel {
-  padding: 12px 12px 10px;
+/* タイルの中のグラフ（components/TrendChart.tsx）。線の色は .mini-spark と同じ */
+.trend-chart {
+  margin-top: 6px;
+}
+.trend-price {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.trend-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+/* グラフが無いタイルも同じ高さにそろえる（1枚だけ低いと崩れて見える） */
+.trend-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 124px;
+  color: var(--text-faint);
+  font-size: 12px;
 }
 
 .price-asof {
   margin-top: 2px;
   font-size: 10.5px;
   color: var(--text-faint);
-}
-
-.big-tile .stat-label {
-  font-size: 11px;
-}
-
-.big-tile .price-hero {
-  font-size: 24px;
-  line-height: 1.2;
 }
 
 .big-tile-diff {
@@ -1529,28 +1593,6 @@ button:active {
   font-size: 11px;
   font-weight: 700;
   color: var(--text-faint);
-}
-
-.big-tile .stat-mini-row {
-  margin-top: 8px;
-  padding-top: 2px;
-}
-
-.big-tile .stat-mini-item {
-  padding: 2px 0;
-}
-
-.big-tile .stat-mini-value {
-  font-size: 13px;
-}
-
-.big-tile-chart {
-  margin-top: 10px;
-  padding: 10px 10px 4px;
-}
-
-.big-tile-chart .chart-box {
-  height: 190px;
 }
 
 .big-tile-more {

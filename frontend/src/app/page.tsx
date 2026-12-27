@@ -4,6 +4,7 @@ import { getAllCards, getHomeStats, getIdolList, getRareCards, type Card } from 
 import { SITE, asset } from "@/lib/site";
 import { getTrackedData, type TrackedCardData } from "@/lib/realPrice";
 import { getLatestShopPrices, getShopMiniHistories, type ShopPrice } from "@/lib/shopPrice";
+import { SHOP_SHORT_LABEL } from "@/lib/shopLabel";
 import { yen } from "@/lib/format";
 import { CardArt } from "@/components/CardThumb";
 import { BigTile } from "@/components/BigTile";
@@ -97,15 +98,23 @@ export default async function HomePage() {
   const shopHistories = await getShopMiniHistories(
     [...overall, ...landscapeTop].filter((r) => r.data?.summary.current == null).map((r) => r.card.id),
   );
-  const overallRows = overall.map((r) => {
+  const withTrend = (r: Ranked) => {
     if (r.data?.summary.current != null) {
-      return { ...r, delta: r.data.summary.change1.amount, points: r.data.series };
+      // 販売中の平均が線にならない（出品が3件未満の日が続いた）ときは、売れた価格の平均で線を引く（2026-11-15）
+      const bySold = r.data.series.length < 2 && r.data.soldSeries.length >= 2;
+      return {
+        ...r,
+        delta: r.data.summary.change1.amount,
+        points: bySold ? r.data.soldSeries : r.data.series,
+        label: bySold ? "売れた価格の平均" : undefined,
+      };
     }
     // ショップ参考価格: 最後の点が今の値段。1つ前の点と比べる
     const points = shopHistories.get(r.card.id) ?? [];
     const prev = points.length >= 2 ? points[points.length - 2] : null;
-    return { ...r, delta: prev ? r.price - prev.price : null, points };
-  });
+    return { ...r, delta: prev ? r.price - prev.price : null, points, label: SHOP_SHORT_LABEL };
+  };
+  const overallRows = overall.map(withTrend);
   // コーデ一式の合計（通常版とパラレル版が両方あるコーデだけ）
   const coords = coordPairs(allCards.map((card) => ({ ...card, price: priceById.get(card.id) ?? null })));
   const gainers = [...priced]
@@ -184,14 +193,8 @@ export default async function HomePage() {
           </div>
           {/* 1枚ずつ止める（惰性で2枚3枚と飛ばさない）。カドソバと同じ */}
           <Carousel variant="snap-one">
-            {topPriced.map(({ card, data, shop }) => (
-              <BigTile
-                key={card.id}
-                card={card}
-                data={data}
-                shop={shop}
-                shopPoints={shopHistories.get(card.id)}
-              />
+            {topPriced.map(withTrend).map(({ card, price, delta, points, label }, i) => (
+              <BigTile key={card.id} card={card} no={i + 1} price={price} delta={delta} points={points} label={label} />
             ))}
           </Carousel>
         </section>
@@ -217,14 +220,8 @@ export default async function HomePage() {
             </Link>
           </div>
           <Carousel variant="snap-one">
-            {landscapeTop.map(({ card, data, shop }) => (
-              <BigTile
-                key={card.id}
-                card={card}
-                data={data}
-                shop={shop}
-                shopPoints={shopHistories.get(card.id)}
-              />
+            {landscapeTop.map(withTrend).map(({ card, price, delta, points, label }, i) => (
+              <BigTile key={card.id} card={card} no={i + 1} price={price} delta={delta} points={points} label={label} />
             ))}
           </Carousel>
         </section>
