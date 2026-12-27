@@ -23,8 +23,18 @@ export function trendShape(points: TrendPoint[], days: number, box: Box) {
   const y = (p: TrendPoint) =>
     hi === lo ? (box.top + box.bottom) / 2 : box.top + (1 - (p.price - lo) / (hi - lo)) * (box.bottom - box.top);
   const line = shown.map((p) => `${x(p).toFixed(1)},${y(p).toFixed(1)}`).join(" ");
+  // 角を丸めた線。点と点のまん中で水平につなぐので、実際の値段より上や下にふくらまない
+  const curve = shown
+    .map((p, i) => {
+      const at = `${x(p).toFixed(1)},${y(p).toFixed(1)}`;
+      const prev = shown[i - 1];
+      if (!prev) return `M${at}`;
+      const mid = ((x(prev) + x(p)) / 2).toFixed(1);
+      return `C${mid},${y(prev).toFixed(1)} ${mid},${y(p).toFixed(1)} ${at}`;
+    })
+    .join(" ");
   const tone: TrendTone = last.price > first.price ? "up" : last.price < first.price ? "down" : "flat";
-  return { first, last, lo, hi, shown, x, y, line, tone };
+  return { first, last, lo, hi, shown, x, y, line, curve, tone };
 }
 
 export const TREND_WORD: Record<TrendTone, string> = {
