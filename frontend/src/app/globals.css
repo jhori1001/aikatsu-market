@@ -1960,7 +1960,7 @@ button:active {
   color: var(--accent);
 }
 
-/* ---------------- コーデ一式、いくら？（ホーム、components/CoordTile.tsx） ---------------- */
+/* ---------------- コーデ一式（ホーム、components/CoordTile.tsx） ---------------- */
 
 .coord-tile {
   flex: 0 0 auto;

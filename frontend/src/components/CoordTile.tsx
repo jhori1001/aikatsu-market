@@ -4,7 +4,7 @@ import type { CoordSet } from "@/lib/coordSets";
 import { yen } from "@/lib/format";
 import { CardArt } from "@/components/CardThumb";
 
-/** ホームの「コーデ一式、いくら？」の1組。4枚の絵と値段・合計（2026-12-27、ユーザー指示「コーデ一式いくらも欲しいね」） */
+/** ホームの「コーデ一式」の1組。4枚の絵と値段・合計（2026-12-27、ユーザー指示「コーデ一式いくらも欲しいね」） */
 export function CoordTile({ set, parallelTotal }: { set: CoordSet<Card & { price: number | null }>; parallelTotal: number }) {
   return (
     <div className="coord-tile">

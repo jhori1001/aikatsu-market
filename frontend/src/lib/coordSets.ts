@@ -27,7 +27,7 @@ function commonPrefix(names: string[]): string {
 /**
  * 同じブランド・同じアイドルで、カード名の頭（5文字）がそろうカードを1つの「コーデ」としてまとめる（3枚以上あるものだけ）。
  * 例: 天の川コズミック〇〇（トップス・スカート・ブーツ…）。ブランドとアイドルだけだと別のコーデがまざるため。
- * 通常版とパラレル版はまぜない。ガイド「コーデをそろえる前に」とホームの「コーデ一式、いくら？」で使う
+ * 通常版とパラレル版はまぜない。ガイド「コーデをそろえる前に」とホームの「コーデ一式」で使う
  */
 export function coordSets<T extends CoordCard>(cards: T[], parallel = false): CoordSet<T>[] {
   const m = new Map<string, T[]>();

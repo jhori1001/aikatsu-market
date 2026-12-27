@@ -343,11 +343,8 @@ export default async function HomePage() {
         <section className="rank-section">
           <div className="section-head accent-pink">
             <h2 className="section-head-title">
-              コーデ一式、いくら？ <small>通常版をそろえた合計</small>
+              コーデ一式 <small>通常版をそろえた合計</small>
             </h2>
-            <Link href="/guide/coord-sets" className="section-more">
-              くわしく
-            </Link>
           </div>
           <Carousel>
             {coords.map(({ normal, parallelTotal }) => (
