@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { guideBySlug } from "@/lib/guides";
 import { cardHref, getGuideCards, yen, type GuideCard } from "@/lib/guideData";
+import { COORD_ORDER, coordSets, type CoordSet } from "@/lib/coordSets";
 import { SITE } from "@/lib/site";
 import { CardPic, Figure, GuideHead, MoreGuides, Point } from "@/components/GuideParts";
 
@@ -15,46 +16,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `/guide/${SLUG}` },
 };
 
-const ORDER = ["トップス", "ボトムス", "トップス&ボトムス", "シューズ", "アクセサリー", "フルコーデ"];
-
-type CoordSet = { brand: string; idol: string; series: string; items: GuideCard[]; total: number; missing: number };
-
-/**
- * 同じブランド・同じアイドルで、カード名の頭（5文字）がそろう通常版カードを1つの「コーデ」としてまとめる（3枚以上あるものだけ）。
- * 例: 天の川コズミック〇〇（トップス・スカート・ブーツ…）。ブランドとアイドルだけだと別のコーデがまざるため
- */
-function coordSets(cards: GuideCard[]): CoordSet[] {
-  const m = new Map<string, GuideCard[]>();
-  for (const c of cards) {
-    if (c.is_parallel || !c.brand || c.brand === "ノーブランド" || !c.idol_name) continue;
-    const k = `${c.brand}|${c.idol_name}|${(c.name ?? "").slice(0, 5)}`;
-    m.set(k, [...(m.get(k) ?? []), c]);
-  }
-  return [...m.entries()]
-    .filter(([, items]) => items.length >= 3)
-    .map(([k, items]) => {
-      const [brand, idol] = k.split("|");
-      const series = commonPrefix(items.map((c) => c.name ?? ""));
-      const sorted = [...items].sort((a, b) => ORDER.indexOf(a.category ?? "") - ORDER.indexOf(b.category ?? ""));
-      return {
-        brand,
-        idol,
-        series,
-        items: sorted,
-        total: sorted.reduce((s, c) => s + (c.price ?? 0), 0),
-        missing: sorted.filter((c) => c.price == null).length,
-      };
-    });
-}
-
-/** 名前の共通の頭（例: 天の川コズミック） */
-function commonPrefix(names: string[]): string {
-  let p = names[0] ?? "";
-  for (const n of names) while (!n.startsWith(p)) p = p.slice(0, -1);
-  return p;
-}
-
-function SetFigure({ set, caption }: { set: CoordSet; caption: string }) {
+function SetFigure({ set, caption }: { set: CoordSet<GuideCard>; caption: string }) {
   return (
     <Figure
       caption={
@@ -81,7 +43,7 @@ function SetFigure({ set, caption }: { set: CoordSet; caption: string }) {
 export default async function Page() {
   const cards = await getGuideCards();
   const normal = cards.filter((c) => !c.is_parallel);
-  const cats = ORDER.map((k) => ({ k, n: normal.filter((c) => c.category === k).length })).filter((x) => x.n > 0);
+  const cats = COORD_ORDER.map((k) => ({ k, n: normal.filter((c) => c.category === k).length })).filter((x) => x.n > 0);
   const brands = [...new Set(normal.map((c) => c.brand).filter((b): b is string => !!b && b !== "ノーブランド"))]
     .map((b) => ({ b, n: normal.filter((c) => c.brand === b).length }))
     .sort((a, b) => b.n - a.n);

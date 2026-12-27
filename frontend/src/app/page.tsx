@@ -5,10 +5,12 @@ import { SITE, asset } from "@/lib/site";
 import { getTrackedData, type TrackedCardData } from "@/lib/realPrice";
 import { getLatestShopPrices, getShopMiniHistories, type ShopPrice } from "@/lib/shopPrice";
 import { yen } from "@/lib/format";
-import { RARITY_SHORT_LABEL } from "@/lib/rarity";
 import { CardArt } from "@/components/CardThumb";
 import { BigTile } from "@/components/BigTile";
 import { RankTile } from "@/components/RankTile";
+import { MiniSpark } from "@/components/MiniSpark";
+import { CoordTile } from "@/components/CoordTile";
+import { coordPairs } from "@/lib/coordSets";
 import { Carousel } from "@/components/Carousel";
 import { RareStrip } from "@/components/RareStrip";
 import { NewSeriesNotice } from "@/components/NewSeriesNotice";
@@ -28,6 +30,8 @@ function num(n: number): string {
 
 // カドソバのホームと同じく、並びは5枚で止めて6枚目を「すべて見る」にする
 const RANK_SIZE = 5;
+// 総合ランキングは1行が低いので7枚（2026-12-27）
+const OVERALL_SIZE = 7;
 
 /**
  * 並びの最後に置く「すべて見る」（カドソバの MoreTile と同じ）。
@@ -80,9 +84,9 @@ export default async function HomePage() {
   const topPriced = [...ranked].sort((a, b) => b.price - a.price).slice(0, RANK_SIZE);
   // きらめくレアカード（流れる並び）の絵の下側に出す金額（2026-11-16）
   const priceById = new Map(ranked.map((r) => [r.card.id, r.price]));
-  // 総合ランキングの行に出す「前日比」と「7日前」（カドソバの総合ランキングと同じ表示、2026-11-16 ユーザー指示）。
-  // フリマの相場があるカードはその変化、無いカードはショップ参考価格の推移から出す（下で shopHistories を引いてから）
-  const overall = topPriced;
+  // 総合ランキングの行に出す「前日比」と小さいグラフ（2026-12-27、ユーザー指示）。
+  // フリマの相場があるカードはその推移、無いカードはショップ参考価格の推移から出す（下で shopHistories を引いてから）
+  const overall = [...ranked].sort((a, b) => b.price - a.price).slice(0, OVERALL_SIZE);
   // 横向きのカード（アクセサリー）だけの価格ランキング（2026-11-16、ユーザー指示「横向きのカードだけのランキング、グラフ付き」）。
   // 縦のカードと並べると絵が小さく見えて埋もれるので、別の並びにする
   const landscapeTop = [...ranked]
@@ -91,31 +95,19 @@ export default async function HomePage() {
     .slice(0, RANK_SIZE);
   // ショップ参考価格で出すタイルだけ、その推移を引く
   const shopHistories = await getShopMiniHistories(
-    [...topPriced, ...landscapeTop].filter((r) => r.data?.summary.current == null).map((r) => r.card.id),
+    [...overall, ...landscapeTop].filter((r) => r.data?.summary.current == null).map((r) => r.card.id),
   );
-  const dayMs = 86_400_000;
   const overallRows = overall.map((r) => {
     if (r.data?.summary.current != null) {
-      const s = r.data.summary;
-      return {
-        ...r,
-        delta: s.change1.amount,
-        deltaRatio: s.change1.ratio,
-        before7: s.change7.amount != null ? r.price - s.change7.amount : null,
-      };
+      return { ...r, delta: r.data.summary.change1.amount, points: r.data.series };
     }
-    // ショップ参考価格: 最後の点が今の値段。1つ前の点と比べ、7日前はその日以前で一番近い点
-    const hist = shopHistories.get(r.card.id) ?? [];
-    const last = hist[hist.length - 1];
-    const prev = hist.length >= 2 ? hist[hist.length - 2] : null;
-    let before7: number | null = null;
-    if (last) {
-      const target = new Date(last.date).getTime() - 7 * dayMs;
-      for (const p of hist) if (new Date(p.date).getTime() <= target) before7 = p.price;
-    }
-    const delta = prev ? r.price - prev.price : null;
-    return { ...r, delta, deltaRatio: prev && prev.price > 0 && delta !== null ? (delta / prev.price) * 100 : null, before7 };
+    // ショップ参考価格: 最後の点が今の値段。1つ前の点と比べる
+    const points = shopHistories.get(r.card.id) ?? [];
+    const prev = points.length >= 2 ? points[points.length - 2] : null;
+    return { ...r, delta: prev ? r.price - prev.price : null, points };
   });
+  // コーデ一式の合計（通常版とパラレル版が両方あるコーデだけ）
+  const coords = coordPairs(allCards.map((card) => ({ ...card, price: priceById.get(card.id) ?? null })));
   const gainers = [...priced]
     .filter((p) => (p.data.summary.change7.ratio ?? 0) > 0)
     .sort((a, b) => (b.data.summary.change7.ratio ?? 0) - (a.data.summary.change7.ratio ?? 0))
@@ -292,7 +284,7 @@ export default async function HomePage() {
         <section className="rank-section">
           <div className="section-head accent-pink">
             <h2 className="section-head-title">
-              総合ランキング <small>販売中の平均の高い順</small>
+              総合ランキング <small>グラフは直近10日</small>
             </h2>
             {/* 押した先はグラフ付きのランキング（/ranking）。カドソバの総合ランキングと同じ（2026-11-15、ユーザー指示）。
                 一覧（/cards）に飛ばすと絵と値段だけになってグラフが消えてしまう */}
@@ -301,7 +293,7 @@ export default async function HomePage() {
             </Link>
           </div>
           <div className="rank-list">
-            {overallRows.map(({ card, price, delta, deltaRatio, before7 }, i) => (
+            {overallRows.map(({ card, price, delta, points }, i) => (
               <Link
                 key={card.id}
                 href={`/cards/${encodeURIComponent(card.official_code)}`}
@@ -313,49 +305,55 @@ export default async function HomePage() {
                 </div>
                 <div className="rank-row-body">
                   <div className="rank-row-name">{card.name ?? card.official_code}</div>
-                  <div className="rank-row-price">
-                    {yen(price)}
-                    {delta != null && delta !== 0 ? (
-                      <span className={`rank-row-delta ${delta > 0 ? "diff-up" : "diff-down"}`}>
-                        （{delta > 0 ? "+" : ""}
-                        {yen(delta)}
-                        {deltaRatio != null ? ` ${deltaRatio > 0 ? "+" : ""}${deltaRatio.toFixed(1)}%` : ""}）
+                  <div className="rank-row-idol">
+                    {card.is_parallel ? (
+                      <span className="rank-row-star" role="img" aria-label="パラレル">
+                        ★
                       </span>
                     ) : null}
+                    {card.idol_name}
                   </div>
-                  <dl className="rank-row-kv">
-                    {before7 !== null ? (
-                      <>
-                        <dt>7日前</dt>
-                        <dd>{yen(before7)}</dd>
-                      </>
-                    ) : null}
-                    {card.code_suffix ? (
-                      <>
-                        <dt>レアリティ</dt>
-                        <dd>{RARITY_SHORT_LABEL[card.code_suffix] ?? card.code_suffix}</dd>
-                      </>
-                    ) : null}
-                    {card.idol_name ? (
-                      <>
-                        <dt>アイドル</dt>
-                        <dd>{card.idol_name}</dd>
-                      </>
-                    ) : null}
-                  </dl>
+                </div>
+                <MiniSpark points={points} />
+                <div className="rank-row-money">
+                  <div className="rank-row-price">{yen(price)}</div>
+                  {delta != null ? (
+                    <div className={`rank-row-delta ${delta > 0 ? "up" : delta < 0 ? "down" : ""}`}>
+                      {delta > 0 ? "▲ " : delta < 0 ? "▼ " : ""}
+                      {delta !== 0 ? yen(Math.abs(delta)) : "変わらず"}
+                    </div>
+                  ) : null}
                 </div>
               </Link>
             ))}
-            {/* 6行目は続きへの入口。5枚で止まると、ここで終わりだと思われる */}
+            {/* 最後の行は続きへの入口。途中で止まると、ここで終わりだと思われる */}
             <Link href="/ranking" className="rank-row-item rank-row-more">
               すべて見る
               <span aria-hidden="true">→</span>
             </Link>
           </div>
           <p className="sample-note">
-            ※ ER・PRカードはYahoo!フリマの販売中の出品の平均、それ以外とフリマの相場が出せない
+            ※ ★はパラレル。▲▼は前日とくらべた差です。ER・PRカードはYahoo!フリマの販売中の出品の平均、それ以外とフリマの相場が出せない
             カードはカードショップ（某店）の販売価格です。
           </p>
+        </section>
+      ) : null}
+
+      {coords.length > 0 ? (
+        <section className="rank-section">
+          <div className="section-head accent-pink">
+            <h2 className="section-head-title">
+              コーデ一式、いくら？ <small>通常版をそろえた合計</small>
+            </h2>
+            <Link href="/guide/coord-sets" className="section-more">
+              くわしく
+            </Link>
+          </div>
+          <Carousel>
+            {coords.map(({ normal, parallelTotal }) => (
+              <CoordTile key={`${normal.series}-${normal.idol}`} set={normal} parallelTotal={parallelTotal} />
+            ))}
+          </Carousel>
         </section>
       ) : null}
 
