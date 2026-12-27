@@ -30,13 +30,14 @@ SCRIPT = [
 ]
 
 
-def main() -> None:
+def main(script=SCRIPT, pre="in", name="intro") -> None:
+    """ほかの動画（make_update_narration.py）からも使う。pre は音のファイル名、name は timeline の名前"""
     ort = Onnxruntime.load_once(filename=os.path.join(VV, "voicevox_onnxruntime-linux-x64-1.17.3", "lib", "libvoicevox_onnxruntime.so.1.17.3"))
     syn = Synthesizer(ort, OpenJtalk(os.path.join(VV, "open_jtalk_dic_utf_8-1.11")))
     with VoiceModelFile.open(os.path.join(VV, "0.vvm")) as m:
         syn.load_voice_model(m)
     ln, cues = {}, {}
-    for key, text, _ in SCRIPT:
+    for key, text, _ in script:
         q = syn.create_audio_query(text, STYLE)
         q.speed_scale, q.intonation_scale = SPEED, 1.25
         q.pre_phoneme_length, q.post_phoneme_length = 0.05, 0.1
@@ -46,20 +47,20 @@ def main() -> None:
             for mo in [vars(m) if not isinstance(m, dict) else m for m in [*ap.moras, *([ap.pause_mora] if ap.pause_mora else [])]]:
                 t += (mo["consonant_length"] or 0) + mo["vowel_length"]
         print(key, list(zip(cues[key], q.kana.replace("、", "/").split("/"))))
-        path = os.path.join(OUT, f"narr-in-{key}.wav")
+        path = os.path.join(OUT, f"narr-{pre}-{key}.wav")
         with open(path, "wb") as f:
             f.write(syn.synthesis(q, STYLE))
         with wave.open(path) as w:
             ln[key] = w.getnframes() / w.getframerate()
     scenes, t = [], 0.0
-    for key, _, w in SCRIPT:
+    for key, _, w in script:
         end = t + LEAD + ln[key] + w
         a, b = round(t * 30), round(end * 30)
         scenes.append({"key": key, "from": a, "dur": b - a, "narr": round(ln[key] * 30), "cues": cues[key]})
         t = end
         print(f"{key:7s} {a/30:5.1f}s〜 声{ln[key]:.2f}s")
     json.dump({"fps": 30, "frames": round(t * 30), "lead": round(LEAD * 30), "scenes": scenes},
-              open(os.path.join(ROOT, "src", "intro-timeline.json"), "w"), indent=1)
+              open(os.path.join(ROOT, "src", f"{name}-timeline.json"), "w"), indent=1)
     print("合計", round(t, 1), "秒")
 
 

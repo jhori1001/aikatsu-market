@@ -1,4 +1,5 @@
 import React from "react";
+import { CmUpdate, UPDATE_FRAMES } from "./CmUpdate";
 import { Composition } from "remotion";
 import { CmShorts } from "./CmShorts";
 import { CmGamer } from "./CmGamer";
@@ -44,6 +45,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="CmBoard" component={CmBoard} durationInFrames={BOARD_FRAMES} fps={30} width={1080} height={1920} />
     {/* サイト紹介（2026-12-23〜、60秒） */}
     <Composition id="CmIntro" component={CmIntro} durationInFrames={INTRO_FRAMES} fps={30} width={1080} height={1920} />
+    {/* アップデート紹介（2026-12-27、約33秒） */}
+    <Composition id="CmUpdate" component={CmUpdate} durationInFrames={UPDATE_FRAMES} fps={30} width={1080} height={1920} />
     {/* YouTube 用の横長スライドショー（高いカード TOP30、約3分）と、そのサムネイル */}
     <Composition id="CmSlide30" component={CmSlide30} durationInFrames={SLIDE30_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Slide30Thumb" component={Slide30Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
