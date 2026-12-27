@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getAllCards, type Card } from "@/lib/cards";
 import { getTrackedData } from "@/lib/realPrice";
-import { getLatestShopPrices } from "@/lib/shopPrice";
+import { getLatestShopPrices, getShopMiniHistories } from "@/lib/shopPrice";
+import { sparkLine } from "@/components/MiniSpark";
 import { SITE } from "@/lib/site";
 import { RankingFromUrl, RankingView, type RankedItem } from "@/components/RankingView";
 import { CATEGORY_ORDER, orderedOptions } from "@/lib/cardAttributes";
@@ -46,7 +47,11 @@ export default async function RankingPage() {
     .sort((a, b) => b.price - a.price);
 
   // カテゴリ別・アイドル別のタブもここから絞るので、値段のあるカードは全部渡す（アイカツは全部で130枚ほど）。
-  // 2026-12-26 からグラフを描かないので、画面には並べるのに要る分だけ渡す（ショップの値段の推移も読まない）
+  // 画面には並べるのに要る分だけ渡す。小さい線は、ここで形にしてから渡す（2026-12-27）
+  const shopHistories = await getShopMiniHistories(
+    ranked.filter((r) => r.data?.summary.current == null).map((r) => r.card.id),
+    14,
+  );
   const items: RankedItem[] = ranked.map((r) => {
     const s = r.data?.summary;
     const useShop = s?.current == null;
@@ -57,6 +62,7 @@ export default async function RankingPage() {
       diff: useShop ? null : (s?.change1.amount ?? null),
       ratio: useShop ? null : (s?.change1.ratio ?? null),
       asking: useShop ? null : (s?.askingCount ?? null),
+      spark: sparkLine(useShop ? (shopHistories.get(r.card.id) ?? []) : (r.data?.series ?? [])),
     };
   });
 

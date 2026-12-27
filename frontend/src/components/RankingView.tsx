@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Card } from "@/lib/cards";
 import { displayCode, suffixLabel } from "@/lib/cardFormat";
 import { thumbUrl } from "@/components/CardThumb";
+import { SparkSvg, type SparkLine } from "@/components/MiniSpark";
 import { yen } from "@/lib/format";
 import { useUrlParams } from "@/lib/useUrlParams";
 
@@ -16,7 +17,8 @@ import { useUrlParams } from "@/lib/useUrlParams";
  * 2026-12-26、カドソバと同じ作り直し（ユーザー指示「候補bでいこ」「値上がり値下がりのDも採用」「アイカツにも反映」）:
  * - 高い順: 1〜3位を表彰台（絵を大きく、1位は金の枠）、4位からは1行1枚のリスト
  * - 値上がり・値下がり: 前日比（％）の大きい順のリスト。％の大きさを棒で見せる
- * - カードごとのグラフはやめた（1画面に1〜2枚しか見えずページがとても長かった）。グラフはカードのページで見る
+ * - カードごとの大きいグラフはやめた（1画面に1〜2枚しか見えずページがとても長かった）
+ * 2026-12-27、高い順の表彰台とリストに直近10日の小さい線を入れた（ユーザー指示「ランキングのところにもグラフ」）。値上がり・値下がりは棒のまま
  * URL: 並び ?sort=up|down、総合 ?type=parallel、カテゴリ別 ?by=category&c=フルコーデ、アイドル別 ?by=idol&idol=星宮いちご
  */
 export const TABS = [
@@ -32,7 +34,7 @@ const GROUPS = [
 ] as const;
 
 const SORTS = [
-  { key: "price", label: "高い順", lead: "販売中の平均の高い順" },
+  { key: "price", label: "高い順", lead: "販売中の平均の高い順（グラフは直近10日）" },
   { key: "up", label: "値上がり", lead: "前日からの値上がりが大きい順（フリマの相場が出ているER・PR）" },
   { key: "down", label: "値下がり", lead: "前日からの値下がりが大きい順（フリマの相場が出ているER・PR）" },
 ] as const;
@@ -46,7 +48,7 @@ const MAX = 40;
 /** 値上がり・値下がりに出す枚数 */
 const MAX_MOVERS = 20;
 
-/** 画面に渡すのは並べるのに要る分だけ（グラフの点は渡さない） */
+/** 画面に渡すのは並べるのに要る分だけ（値動きは線の形だけ） */
 export type RankedItem = {
   card: Card;
   price: number;
@@ -55,6 +57,8 @@ export type RankedItem = {
   diff: number | null;
   ratio: number | null;
   asking: number | null;
+  /** 直近10日の小さい線。記録が足りなければ null */
+  spark: SparkLine | null;
 };
 
 const q = (params: Record<string, string | null | undefined>) => {
@@ -110,7 +114,7 @@ const href = (card: Card) => `/cards/${encodeURIComponent(card.official_code)}`;
 function Row({ r, no, mover, max }: { r: RankedItem; no: number; mover?: "up" | "down"; max?: number }) {
   return (
     <li>
-      <Link href={href(r.card)} className="rk2-row">
+      <Link href={href(r.card)} className={`rk2-row${mover ? "" : " has-spark"}`}>
         <span className={`rk2-no${no <= 3 ? ` is-${no}` : ""}`}>{no}</span>
         <Art card={r.card} className="rk2-art" />
         <span className="rk2-body">
@@ -127,6 +131,7 @@ function Row({ r, no, mover, max }: { r: RankedItem; no: number; mover?: "up" | 
             </span>
           )}
         </span>
+        {mover ? null : <SparkSvg spark={r.spark} />}
         <span className="rk2-price">
           {mover && r.ratio !== null ? (
             <>
@@ -163,6 +168,7 @@ function Podium({ top }: { top: RankedItem[] }) {
             <span className="rk2-pod-name">{r.card.name ?? "（名称未入力）"}</span>
             <b>{yen(r.price)}</b>
             <Diff amount={r.diff} />
+            <SparkSvg spark={r.spark} />
           </Link>
         </li>
       ))}

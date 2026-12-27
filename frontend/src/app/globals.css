@@ -4534,10 +4534,21 @@ th.num {
 .rk2-price { display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-variant-numeric: tabular-nums; }
 .rk2-price b { font-size: 16px; font-weight: 900; white-space: nowrap; }
 .rk2-price small { font-size: 11px; font-weight: 700; white-space: nowrap; }
+/* 直近10日の小さい線（components/MiniSpark.tsx） */
+.rk2-row.has-spark { grid-template-columns: 20px 44px minmax(0, 1fr) 54px auto; gap: 8px; }
+.rk2-pod .mini-spark { width: 100%; max-width: 92px; min-height: 40px; margin-top: 4px; }
+@media (max-width: 359px) {
+  .rk2-row.has-spark { grid-template-columns: 16px 38px minmax(0, 1fr) 40px auto; gap: 6px; padding: 9px 8px; }
+  .has-spark .rk2-art, .has-spark .rk2-art img { width: 38px; max-width: 38px; }
+  .has-spark .rk2-price b { font-size: 14.5px; }
+  /* 「ER★」の★でパラレルと分かるので、札は1つだけにする */
+  .has-spark .rk2-chip.is-p + .rk2-chip.is-p { display: none; }
+}
 .rk2-note { margin: 10px 2px 0; font-size: 11.5px; line-height: 1.7; color: var(--text-dim); }
 
 @media (min-width: 820px) {
   .rk2-podium { max-width: 560px; margin-left: auto; margin-right: auto; gap: 14px; }
   .rk2-row { grid-template-columns: 28px 52px minmax(0, 1fr) auto; padding: 10px 16px; }
+  .rk2-row.has-spark { grid-template-columns: 28px 52px minmax(0, 1fr) 110px 110px; gap: 14px; }
   .rk2-art, .rk2-art img { width: 52px; max-width: 52px; height: 72px; max-height: 72px; }
 }
