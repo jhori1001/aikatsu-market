@@ -29,7 +29,7 @@ def main() -> None:
     d = json.load(open(os.path.join(ROOT, "src", "since.json"), encoding="utf-8"))
     up, down, n = d["up"], d["down"], d["counts"]
     s = dt.date.fromisoformat(d["start"])
-    script = [("hook", f"稼働日のころに買ってたら、いまいくら？{kanji(s.month)}月末と比べてみた！")]
+    script = [("hook", f"{kanji(s.month)}月の終わりに買ってたら、いまいくら？今の値段と、くらべてみた！")]
     for i, r in reversed(list(enumerate(up))):
         pct = f"{kanji(round(r['change_ratio']))}パーセントアップ！"
         if i == 0:

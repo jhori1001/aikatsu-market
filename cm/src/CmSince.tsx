@@ -18,7 +18,7 @@ const DOWN = "#6f8cff";
 const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 const art = (r: Row) => staticFile(`cards/${r.code}.webp`);
-const tag = (r: Row) => `${r.rarity}★${r.parallel ? " パラレル" : " 通常版"}`;
+const tag = (r: Row) => `${r.rarity}${r.parallel ? "★ パラレル" : " 通常版"}`;
 
 const Pill: React.FC<{ children: React.ReactNode; bg?: string; color?: string }> = ({ children, bg = "#ffffff", color = INK }) => (
   <div style={{ fontFamily, fontWeight: 900, fontSize: 34, padding: "10px 24px", borderRadius: 999, background: bg, color, border: "3px solid #ffd0e6", whiteSpace: "nowrap" }}>{children}</div>
@@ -189,7 +189,7 @@ const Hook: React.FC = () => {
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-start", paddingTop: 250, flexDirection: "column", gap: 24 }}>
         <div style={{ fontFamily, fontWeight: 900, fontSize: 46, color: INK, opacity: a, letterSpacing: "0.06em" }}>アイカツ！アンコール ER・PR</div>
         <BigText size={118} color={INK} style={{ transform: `scale(${a})` }}>
-          <span style={{ color: PINK_DARK }}>稼働日</span>に
+          <span style={{ color: PINK_DARK }}>{Number(data.start.slice(5, 7))}月末</span>に
           <br />
           買ってたら
         </BigText>
