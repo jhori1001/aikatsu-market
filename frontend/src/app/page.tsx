@@ -8,7 +8,7 @@ import { SHOP_SHORT_LABEL } from "@/lib/shopLabel";
 import { yen } from "@/lib/format";
 import { CardArt } from "@/components/CardThumb";
 import { BigTile } from "@/components/BigTile";
-import { MoverColumn, type Mover } from "@/components/MoverColumn";
+import { RankTile } from "@/components/RankTile";
 import { MiniSpark } from "@/components/MiniSpark";
 import { CoordTile } from "@/components/CoordTile";
 import { coordPairs } from "@/lib/coordSets";
@@ -29,12 +29,28 @@ function num(n: number): string {
   return n.toLocaleString("ja-JP");
 }
 
-// 大きいグラフのタイルの並びは5枚まで
+// カドソバのホームと同じく、並びは5枚で止めて6枚目を「すべて見る」にする
 const RANK_SIZE = 5;
 // 総合ランキングは1行が低いので7枚（2026-12-27）
 const OVERALL_SIZE = 7;
-// 値上がり・値下がりは左右に3枚ずつ（2026-12-27）
-const MOVER_SIZE = 3;
+
+/**
+ * 並びの最後に置く「すべて見る」（カドソバの MoreTile と同じ）。
+ * 隣のカードと同じ大きさにして、並びから浮かないようにしている。
+ * グラフ付きの大きいタイルの並びには置かない（見出しの右の「すべて見る」で足りる）。
+ */
+function MoreTile({ href }: { href: string }) {
+  return (
+    <Link href={href} className="rank-tile more-tile">
+      <div className="more-box">
+        <span className="more-box-text">
+          すべて見る
+          <span aria-hidden="true"> →</span>
+        </span>
+      </div>
+    </Link>
+  );
+}
 
 export default async function HomePage() {
   // DBが落ちていれば例外のまま。エラー表示を作り置きすると次の更新まで丸1日出続けるので、
@@ -101,14 +117,14 @@ export default async function HomePage() {
   const overallRows = overall.map(withTrend);
   // コーデ一式の合計（通常版とパラレル版が両方あるコーデだけ）
   const coords = coordPairs(allCards.map((card) => ({ ...card, price: priceById.get(card.id) ?? null })));
-  // この1週間（ちょうど7日前との差）で大きく動いたカード。左に値上がり、右に値下がり
-  const moved: Mover[] = priced.flatMap(({ card, data }) => {
-    const { current, change7 } = data.summary;
-    if (current == null || change7.amount == null || change7.ratio == null) return [];
-    return [{ card, price: current, amount: change7.amount, ratio: change7.ratio, points: data.series }];
-  });
-  const gainers = moved.filter((m) => m.ratio > 0).sort((a, b) => b.ratio - a.ratio).slice(0, MOVER_SIZE);
-  const losers = moved.filter((m) => m.ratio < 0).sort((a, b) => a.ratio - b.ratio).slice(0, MOVER_SIZE);
+  const gainers = [...priced]
+    .filter((p) => (p.data.summary.change7.ratio ?? 0) > 0)
+    .sort((a, b) => (b.data.summary.change7.ratio ?? 0) - (a.data.summary.change7.ratio ?? 0))
+    .slice(0, RANK_SIZE);
+  const losers = [...priced]
+    .filter((p) => (p.data.summary.change7.ratio ?? 0) < 0)
+    .sort((a, b) => (a.data.summary.change7.ratio ?? 0) - (b.data.summary.change7.ratio ?? 0))
+    .slice(0, RANK_SIZE);
 
   return (
     <>
@@ -211,17 +227,53 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {gainers.length + losers.length > 0 ? (
+      {gainers.length > 0 ? (
         <section className="rank-section">
           <div className="section-head accent-pink">
             <h2 className="section-head-title">
-              この1週間の値動き <small>ER・PRのみ</small>
+              値上がり <small>前7日間・ER・PRのみ</small>
             </h2>
+            <Link href="/cards?sort=change_desc" className="section-more">
+              すべて見る
+            </Link>
           </div>
-          <div className="mover-grid">
-            <MoverColumn side="up" items={gainers} moreHref="/cards?sort=change_desc" />
-            <MoverColumn side="down" items={losers} moreHref="/cards?sort=change_asc" />
+          <Carousel>
+            {gainers.map(({ card, data }, i) => (
+              <RankTile
+                key={card.id}
+                card={card}
+                no={i + 1}
+                price={data.summary.current}
+                ratio={data.summary.change7.ratio}
+              />
+            ))}
+            <MoreTile href="/cards?sort=change_desc" />
+          </Carousel>
+        </section>
+      ) : null}
+
+      {losers.length > 0 ? (
+        <section className="rank-section">
+          <div className="section-head accent-pink">
+            <h2 className="section-head-title">
+              値下がり <small>前7日間・ER・PRのみ</small>
+            </h2>
+            <Link href="/cards?sort=change_asc" className="section-more">
+              すべて見る
+            </Link>
           </div>
+          <Carousel>
+            {losers.map(({ card, data }, i) => (
+              <RankTile
+                key={card.id}
+                card={card}
+                no={i + 1}
+                price={data.summary.current}
+                ratio={data.summary.change7.ratio}
+              />
+            ))}
+            <MoreTile href="/cards?sort=change_asc" />
+          </Carousel>
         </section>
       ) : null}
 
