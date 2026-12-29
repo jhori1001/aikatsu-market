@@ -177,9 +177,6 @@ export default async function HomePage() {
       {/* きらめくレアカード（カードのページでも同じ帯を使う。components/RareStrip.tsx） */}
       <RareStrip cards={rareCards} priceById={priceById} home />
 
-      {/* アイドルのページ（/idol/〜）への入口。横1列の顔アイコン（2026-12-29） */}
-      <IdolRow idols={IDOLS.filter((i) => i.face)} cards={allCards} total={idols.length} />
-
       {topPriced.length > 0 ? (
         <section className="rank-section">
           <div className="section-head accent-pink">
@@ -349,6 +346,9 @@ export default async function HomePage() {
           </Carousel>
         </section>
       ) : null}
+
+      {/* アイドルのページ（/idol/〜）への入口。横1列の顔アイコン（2026-12-29） */}
+      <IdolRow idols={IDOLS.filter((i) => i.face)} cards={allCards} total={idols.length} />
     </>
   );
 }
