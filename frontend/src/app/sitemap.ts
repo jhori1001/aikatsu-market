@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllCardCodes } from "@/lib/cards";
 import { PAGES, SITE, indexableCode } from "@/lib/site";
+import { IDOLS, idolIndexable } from "@/lib/idols";
 import { GUIDES } from "@/lib/guides";
 import { COLUMN_ARTICLES } from "@/lib/column";
 import { getPosts, postHref } from "@/lib/columnPosts";
@@ -42,6 +43,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(p.date),
       changeFrequency: "monthly" as const,
       priority: 0.7,
+    })),
+    // アイドルごとのページ（2026-12-29〜）。パラレルの無いアイドルは検索に出さない
+    { url: `${SITE.url}/idol`, lastModified: now, changeFrequency: "daily" as const, priority: 0.7 },
+    ...IDOLS.filter(idolIndexable).map((i) => ({
+      url: `${SITE.url}/idol/${i.slug}`,
+      lastModified: now,
+      changeFrequency: "daily" as const,
+      priority: 0.9,
     })),
     // ガイド（読み物。2026-11-26〜）
     ...GUIDES.map((g) => ({

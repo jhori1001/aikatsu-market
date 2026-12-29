@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { displayCode, getAllCardCodes, getCard } from "@/lib/cards";
+import { idolHref } from "@/lib/idols";
 import { SITE, indexableCode } from "@/lib/site";
 import { RARITY_SHORT_LABEL, rarityClass } from "@/lib/rarity";
 import { getGradeData, getRealPriceSeries, getRealSummary, getRealListings, type Grade, type GradeData } from "@/lib/realPrice";
@@ -138,7 +139,7 @@ export default async function CardDetailPage({
                 </span>
               ) : null}
               {card.idol_name ? (
-                <Link href={`/cards?idol=${encodeURIComponent(card.idol_name)}`} className="badge">
+                <Link href={idolHref(card.idol_name)} className="badge">
                   {card.idol_name}
                 </Link>
               ) : null}

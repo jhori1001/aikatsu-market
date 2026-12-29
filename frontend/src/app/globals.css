@@ -585,13 +585,6 @@ button:active {
   border: 0;
 }
 
-.hero-cta-row {
-  display: flex;
-  justify-content: center;
-  padding: 14px 16px 16px;
-  border-top: 1px solid var(--border);
-}
-
 .hero-cta {
   display: inline-block;
   padding: 8px 22px;
@@ -815,36 +808,393 @@ button:active {
 
 /* ---------------- アイドルで探す ---------------- */
 
-.idol-chip-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 8px;
-}
-
-.idol-chip {
+/* 丸い顔アイコン（components/IdolFace.tsx） */
+.idol-faces {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-weight: 700;
-  font-size: 13px;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.12s ease, border-color 0.12s ease;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px 2px 4px;
 }
-
-.idol-chip-count {
+.idol-faces::-webkit-scrollbar {
+  display: none;
+}
+.idol-face {
+  --tone: var(--accent);
+  flex: none;
+  width: 68px;
+  text-align: center;
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--text-faint);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.idol-face.cool {
+  --tone: #5f9bea;
+}
+.idol-face.sexy {
+  --tone: #a78bfa;
+}
+.idol-face.pop {
+  --tone: #f5a623;
+}
+.idol-face-ring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 6px;
+  overflow: hidden;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--tone);
+  background: var(--surface-2);
+}
+.idol-face-ring img {
+  position: absolute;
+  max-width: none;
+}
+.idol-face-ring b {
+  color: var(--tone);
+  font-size: 22px;
+}
+.idol-face small {
+  display: block;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+.idol-face-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 16px 6px;
+  justify-items: center;
 }
 
-@media (hover: hover) {
-  .idol-chip:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent);
+/* ---------------- アイドルのページ（/idol/〜。2026-12-29〜） ---------------- */
+
+.idol-lead {
+  margin: 0 0 4px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.idol-sub {
+  margin: 20px 2px 12px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.idol-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 20px 14px 16px;
+  background: var(--surface);
+  border-radius: 22px;
+  box-shadow: 0 4px 14px rgba(200, 80, 140, 0.14);
+  text-align: center;
+}
+.idol-glow {
+  height: 260px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.idol-fan {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 172px;
+  margin-bottom: 12px;
+}
+.idol-fan a {
+  width: 100px;
+  margin: 0 -9px;
+}
+.idol-fan a.wide {
+  width: 122px;
+}
+.idol-fan.n1 a {
+  width: 116px;
+  transform: rotate(-3deg);
+}
+.idol-fan.n2 a:first-child,
+.idol-fan.n3 a:first-child {
+  transform: rotate(-9deg) translateY(6px);
+}
+.idol-fan.n2 a:last-child,
+.idol-fan.n3 a:last-child {
+  transform: rotate(9deg) translateY(6px);
+}
+.idol-fan.n3 a:nth-child(2) {
+  z-index: 1;
+  width: 116px;
+}
+.idol-fan .card-art {
+  border-radius: 9px;
+  box-shadow: 0 8px 20px rgba(60, 20, 50, 0.3);
+}
+.idol-fan .wide .card-art,
+.idol-pair-art.wide .card-art {
+  aspect-ratio: 88 / 63;
+}
+.idol-hero h1 {
+  margin: 0;
+  font-family: "Zen Maru Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.idol-hero h1 small {
+  margin-left: 3px;
+  font-size: 17px;
+}
+.idol-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin: 9px 0 7px;
+}
+.idol-meta span {
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--accent-dark);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.idol-asof {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 11.5px;
+}
+.idol-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.idol-stats.n2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.idol-stats > div {
+  padding: 11px 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-align: center;
+}
+.idol-stats small,
+.idol-stats span {
+  display: block;
+  color: var(--text-dim);
+  font-size: 10.5px;
+}
+.idol-stats small {
+  font-weight: 700;
+}
+.idol-stats b {
+  display: block;
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+}
+.idol-stats i {
+  font-size: 12px;
+  font-style: normal;
+}
+.idol-intro {
+  margin: 14px 2px 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+
+.idol-pair,
+.idol-chart {
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.idol-pair-head,
+.idol-pair-row {
+  display: grid;
+  grid-template-columns: 96px 1fr 1fr 48px;
+  gap: 6px;
+  align-items: center;
+  padding: 9px 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+.idol-pair-head {
+  padding-block: 7px;
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 800;
+}
+.idol-pair-row {
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.idol-pair-row > b {
+  color: var(--accent-dark);
+  font-size: 16px;
+}
+.idol-pair-row em {
+  display: block;
+  color: var(--text-dim);
+  font-size: 10.5px;
+  font-style: normal;
+}
+.idol-pair-art {
+  display: flex;
+  gap: 5px;
+}
+.idol-pair-art .card-art {
+  width: 43px;
+  border-radius: 5px;
+  box-shadow: none;
+}
+.idol-pair-row.total {
+  background: var(--bg);
+}
+.idol-pair-row.total > span:first-child {
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.idol-chart {
+  margin-top: 10px;
+  padding: 12px 0 9px;
+}
+.idol-chart-head,
+.idol-chart-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 14px;
+}
+.idol-chart-head {
+  font-size: 13px;
+}
+.idol-chart-head span {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.idol-chart-head .up {
+  color: var(--accent-dark);
+}
+.idol-chart-head .down {
+  color: #3d6fd8;
+}
+.idol-chart-foot {
+  padding-top: 4px;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+.idol-text {
+  margin: 12px 2px 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+.idol-text p {
+  margin: 0 0 8px;
+}
+
+.idol-row.rank-row-item {
+  grid-template-columns: 42px minmax(0, 1fr) 62px auto;
+}
+.idol-shop {
+  color: var(--text-dim);
+  font-size: 10px;
+  text-align: center;
+}
+.idol-group h3 {
+  margin: 14px 2px 7px;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.idol-group h3 small {
+  margin-left: 6px;
+  color: var(--text-dim);
+}
+
+.idol-faq details {
+  margin-bottom: 8px;
+  padding: 12px 15px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+.idol-faq summary {
+  font-weight: 800;
+  cursor: pointer;
+}
+.idol-faq p {
+  margin: 7px 0 0;
+}
+.idol-faq a,
+.idol-posts a {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+.idol-faq a {
+  text-decoration: underline;
+}
+.idol-posts {
+  margin: 0;
+  padding: 0 15px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.idol-posts li {
+  padding: 11px 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.idol-posts li + li {
+  border-top: 1px dashed var(--border);
+}
+
+@media (max-width: 359px) {
+  .idol-pair-head,
+  .idol-pair-row {
+    grid-template-columns: 72px 1fr 1fr 42px;
+    padding-inline: 9px;
+  }
+  .idol-pair-art .card-art {
+    width: 33px;
+  }
+  .idol-pair-row {
+    font-size: 12.5px;
+  }
+  .idol-pair-row > b {
+    font-size: 14px;
+  }
+  .idol-hero h1 {
+    font-size: 23px;
+  }
+  .idol-hero h1 small {
+    font-size: 14.5px;
+  }
+  .idol-stats b {
+    font-size: 17px;
+  }
+}
+@media (min-width: 760px) {
+  .idol-chart {
+    max-width: 520px;
+  }
+  .idol-row.rank-row-item {
+    grid-template-columns: 48px minmax(0, 1fr) 120px 110px;
   }
 }
 

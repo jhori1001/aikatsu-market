@@ -15,16 +15,13 @@ import { query } from "@/lib/db";
 // 画面には店名を出さない（2026-11-11、ユーザー指示「フルアヘッドではなく、某カードショップに変更」）。
 // 店名が分かるロゴ・店のページへのリンクも出さない
 export const SHOP_LABEL = "某カードショップ";
-// basePath（/aikatsu）付き。<img src> にそのまま使うため
-export const SHOP_LOGO = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/shops/fullahead.png`;
+// 2026-12-29: 店のアドレスとロゴの道は、画面に出なくてもページのデータ（ソース）に入ってしまうので、読まない・渡さない
 
 export type ShopPrice = {
   shop: string;
-  logo: string;
   price: number;
   /** 在庫数。null は店のページに在庫数が出ていない */
   stock: number | null;
-  url: string | null;
   date: string;
 };
 
@@ -57,10 +54,9 @@ export async function getLatestShopPrices(): Promise<Map<number, ShopPrices>> {
     is_parallel: boolean;
     price: number;
     stock: number | null;
-    url: string | null;
     date: string;
   }>(
-    `select card_pk, shown_pk, is_parallel, price, stock, url, date
+    `select card_pk, shown_pk, is_parallel, price, stock, date
        from (${SHOP_ROWS}) s
       where date = (select max(date) from shop_fetch_logs where complete)`,
   );
@@ -69,10 +65,8 @@ export async function getLatestShopPrices(): Promise<Map<number, ShopPrices>> {
     const entry = out.get(r.card_pk) ?? { normal: null, parallel: null };
     const price: ShopPrice = {
       shop: SHOP_LABEL,
-      logo: SHOP_LOGO,
       price: r.price,
       stock: r.stock,
-      url: r.url,
       date: r.date,
     };
     if (r.is_parallel) entry.parallel = price;

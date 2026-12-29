@@ -13,6 +13,8 @@ import { MiniSpark } from "@/components/MiniSpark";
 import { CoordTile } from "@/components/CoordTile";
 import { coordPairs } from "@/lib/coordSets";
 import { Carousel } from "@/components/Carousel";
+import { IdolRow } from "@/components/IdolFace";
+import { IDOLS } from "@/lib/idols";
 import { RareStrip } from "@/components/RareStrip";
 import { NewSeriesNotice } from "@/components/NewSeriesNotice";
 import { HomeBlogTop } from "@/components/BlogSidebar";
@@ -148,12 +150,6 @@ export default async function HomePage() {
           decoding="async"
         />
 
-        <div className="hero-cta-row">
-          <Link href="/cards" className="hero-cta">
-            カードを探す <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-
         <div className="hero-stats">
           <div className="hero-stat">
             <div className="hero-stat-value">{num(summary.total)}</div>
@@ -180,6 +176,9 @@ export default async function HomePage() {
 
       {/* きらめくレアカード（カードのページでも同じ帯を使う。components/RareStrip.tsx） */}
       <RareStrip cards={rareCards} priceById={priceById} home />
+
+      {/* アイドルのページ（/idol/〜）への入口。横1列の顔アイコン（2026-12-29） */}
+      <IdolRow idols={IDOLS.filter((i) => i.face)} cards={allCards} total={idols.length} />
 
       {topPriced.length > 0 ? (
         <section className="rank-section">
@@ -348,28 +347,6 @@ export default async function HomePage() {
               <CoordTile key={`${normal.series}-${normal.idol}`} set={normal} parallelTotal={parallelTotal} />
             ))}
           </Carousel>
-        </section>
-      ) : null}
-
-      {idols.length > 0 ? (
-        <section className="rank-section">
-          <div className="section-head accent-pink">
-            <h2 className="section-head-title">
-              アイドルでさがす <small>{idols.length}人</small>
-            </h2>
-          </div>
-          <div className="idol-chip-grid">
-            {idols.map(({ idol_name, count }) => (
-              <Link
-                key={idol_name}
-                href={`/cards?idol=${encodeURIComponent(idol_name)}`}
-                className="idol-chip"
-              >
-                {idol_name}
-                <span className="idol-chip-count">{count}枚</span>
-              </Link>
-            ))}
-          </div>
         </section>
       ) : null}
     </>
