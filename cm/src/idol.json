@@ -1,0 +1,150 @@
+{
+ "idol": "有栖川おとめ",
+ "date": "2026-12-30",
+ "count": 15,
+ "title": "トロピカルバスケット",
+ "brand": "ハッピーレインボー",
+ "normal": [
+  {
+   "code": "E2-66_PR",
+   "name": "トロピカルバスケットワンショルダー",
+   "category": "トップス",
+   "rarity": "PR",
+   "wide": false,
+   "price": 680
+  },
+  {
+   "code": "E2-67_PR",
+   "name": "トロピカルバスケットスカート",
+   "category": "ボトムス",
+   "rarity": "PR",
+   "wide": false,
+   "price": 730
+  },
+  {
+   "code": "E2-68_PR",
+   "name": "トロピカルバスケットシューズ",
+   "category": "シューズ",
+   "rarity": "PR",
+   "wide": false,
+   "price": 740
+  },
+  {
+   "code": "E2-69_PR",
+   "name": "トロピカルバスケットカチューシャ",
+   "category": "アクセサリー",
+   "rarity": "PR",
+   "wide": true,
+   "price": 690
+  }
+ ],
+ "parallel": [
+  {
+   "code": "E2-66_PR_p1",
+   "name": "トロピカルバスケットワンショルダー",
+   "category": "トップス",
+   "rarity": "PR",
+   "wide": false,
+   "price": 4300
+  },
+  {
+   "code": "E2-67_PR_p1",
+   "name": "トロピカルバスケットスカート",
+   "category": "ボトムス",
+   "rarity": "PR",
+   "wide": false,
+   "price": 4500
+  },
+  {
+   "code": "E2-68_PR_p1",
+   "name": "トロピカルバスケットシューズ",
+   "category": "シューズ",
+   "rarity": "PR",
+   "wide": false,
+   "price": 3930
+  },
+  {
+   "code": "E2-69_PR_p1",
+   "name": "トロピカルバスケットカチューシャ",
+   "category": "アクセサリー",
+   "rarity": "PR",
+   "wide": true,
+   "price": 4440
+  }
+ ],
+ "normal_total": 2840,
+ "parallel_total": 17170,
+ "top": {
+  "code": "E2-67_PR_p1",
+  "name": "トロピカルバスケットスカート",
+  "category": "ボトムス",
+  "rarity": "PR",
+  "wide": false,
+  "price": 4500,
+  "graph": [
+   {
+    "date": "2026-12-17",
+    "price": 13070
+   },
+   {
+    "date": "2026-12-18",
+    "price": 7590
+   },
+   {
+    "date": "2026-12-19",
+    "price": 7510
+   },
+   {
+    "date": "2026-12-20",
+    "price": 5650
+   },
+   {
+    "date": "2026-12-21",
+    "price": 5490
+   },
+   {
+    "date": "2026-12-22",
+    "price": 6320
+   },
+   {
+    "date": "2026-12-23",
+    "price": 5470
+   },
+   {
+    "date": "2026-12-24",
+    "price": 5360
+   },
+   {
+    "date": "2026-12-25",
+    "price": 5230
+   },
+   {
+    "date": "2026-12-26",
+    "price": 5180
+   },
+   {
+    "date": "2026-12-27",
+    "price": 5180
+   },
+   {
+    "date": "2026-12-28",
+    "price": 4870
+   },
+   {
+    "date": "2026-12-29",
+    "price": 4520
+   },
+   {
+    "date": "2026-12-30",
+    "price": 4500
+   }
+  ],
+  "first": {
+   "date": "2026-12-17",
+   "price": 13070
+  },
+  "change_ratio": -66,
+  "days": 13
+ },
+ "display": "トロピカルバスケット"
+}

@@ -1,0 +1,36 @@
+{
+ "fps": 30,
+ "total": 27.62,
+ "scenes": [
+  {
+   "key": "hook",
+   "start": 0.0,
+   "dur": 3.2,
+   "narr": 2.3
+  },
+  {
+   "key": "normal",
+   "start": 3.2,
+   "dur": 6.48,
+   "narr": 5.58
+  },
+  {
+   "key": "para",
+   "start": 9.68,
+   "dur": 5.53,
+   "narr": 4.63
+  },
+  {
+   "key": "graph",
+   "start": 15.21,
+   "dur": 6.18,
+   "narr": 5.28
+  },
+  {
+   "key": "end",
+   "start": 21.39,
+   "dur": 6.23,
+   "narr": 5.33
+  }
+ ]
+}

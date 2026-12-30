@@ -9,6 +9,7 @@ import { CmPromo, PROMO_FRAMES } from "./CmPromo";
 import { CmDiff, DIFF_FRAMES } from "./CmDiff";
 import { CmChance, CHANCE_FRAMES } from "./CmChance";
 import { CmCoord, COORD_FRAMES } from "./CmCoord";
+import { CmIdol, IDOL_FRAMES } from "./CmIdol";
 import { CmSince, SINCE_FRAMES } from "./CmSince";
 import { CmRankLive, RANK_LIVE_FRAMES } from "./CmRankLive";
 import { CmBoard, BOARD_FRAMES } from "./CmBoard";
@@ -36,6 +37,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="CmChanceNoBgm" component={CmChance} durationInFrames={CHANCE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ bgm: false }} />
     {/* 推しコーデ一式いくら？（2026-12-09〜） */}
     <Composition id="CmCoord" component={CmCoord} durationInFrames={COORD_FRAMES} fps={30} width={1080} height={1920} />
+    {/* アイドル紹介（2026-12-30〜、約27秒） */}
+    <Composition id="CmIdol" component={CmIdol} durationInFrames={IDOL_FRAMES} fps={30} width={1080} height={1920} />
     {/* 稼働日に買ってたら、いまいくら？（2026-12-12〜） */}
     <Composition id="CmSince" component={CmSince} durationInFrames={SINCE_FRAMES} fps={30} width={1080} height={1920} />
     {/* 相場ランキング（毎回のデータで作る版。2026-12-16〜、2弾の動画） */}
