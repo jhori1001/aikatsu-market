@@ -197,6 +197,14 @@ export async function getLatestPrices(): Promise<Map<number, number | null>> {
   return new Map(rows.map((r) => [r.card_pk, r.average_asking_price]));
 }
 
+/**
+ * 「確認中」を出しておく日数。商品ページが取引中（HOLD）のまま何週間も動かない出品があり、
+ * 「確認中」がずっと残っていた（2026-12-31、ユーザー指摘「一生消えてない」。419件、いちばん古いものは 11/24）。
+ * これより長く検索に出ていないものは、売れたとも取消とも言えないので内訳に出さない。
+ * あとで売れた・取消と分かれば、その状態でまた出る（resolve_listings が確かめ直している）
+ */
+const UNCONFIRMED_DAYS = 7;
+
 export async function getRealListings(cardPk: number, limit = 200): Promise<RealListing[]> {
   const rows = await query<{
     id: number;
@@ -226,6 +234,13 @@ export async function getRealListings(cardPk: number, limit = 200): Promise<Real
             item_condition, condition_grade
        from sale_listings
       where card_pk = $1 and is_adopted is true
+        and not (
+          last_seen_at < now() - interval '${UNCONFIRMED_DAYS} days'
+          and (listing_status = 'unknown'
+               or (listing_status = 'open'
+                   and (last_seen_at at time zone 'Asia/Tokyo')::date
+                       < (select max(date) from daily_prices where card_pk = $1)))
+        )
       order by coalesce(sold_at, last_seen_at) desc
       limit $2`,
     [cardPk, limit],
