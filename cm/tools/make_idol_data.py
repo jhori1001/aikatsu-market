@@ -8,6 +8,8 @@
 （ショップの値段は混ぜない。くらべる相手がずれるため）。
 書き出すもの: src/idol.json、public/cards/<コード>.webp（.gitignore 済み）
 作れるアイドルがいなければ終了コード 3。
+値段は必ず今日（日本時間）のもの（2026-12-31、ユーザー指示「ちゃんとその日で相場作ってよ」）。
+朝の更新がまだサイトに出ていなければ終了コード 4 で止める。使うカードに今日の値段が無いアイドルは次の人に回す。
 """
 import argparse
 import datetime as dt
@@ -24,9 +26,15 @@ ORDER = ["有栖川おとめ", "大空あかり", "紫吹蘭", "氷上スミレ"
          "藤原みやび", "姫石らき", "黒沢凛", "ハナ", "天羽まどか", "音城ノエル"]
 DAYS = 30
 MIN_POINTS = 7
+JST = dt.timezone(dt.timedelta(hours=9))
+SITE_CHECK = "E1-30_ER_p1"  # 毎日かならず出品のあるカード。サイトの値段が今日のものかをこれで見る
 
 
-def build(name: str, rows: list[dict]) -> dict | None:
+def last_date(c: dict | None) -> str:
+    return c["series"][-1]["date"] if c and c["series"] else ""
+
+
+def build(name: str, rows: list[dict], today: str) -> dict | None:
     mine = [r for r in rows if r["card"].get("idol_name") == name]
     by = {r["card"]["official_code"]: r for r in mine}
     item = lambda r: {"code": r["card"]["official_code"], "name": r["card"]["name"], "category": r["card"]["category"],
@@ -38,17 +46,20 @@ def build(name: str, rows: list[dict]) -> dict | None:
     rank = lambda x: coord.ORDER.index(x["category"]) if x["category"] in coord.ORDER else 99
     para.sort(key=rank)
     normal.sort(key=rank)
-    top = max(para, key=lambda x: x["price"])
-    c = base.card(top["code"])
-    if not c or not c["current"]:
+    # 使うカード全部のページを開き、値段が今日のものか確かめて、その値段を使う
+    pages = {x["code"]: base.card(x["code"]) for x in para + normal}
+    old = [k for k, c in pages.items() if last_date(c) != today or not c["current"]]
+    if old:
+        print(f"{name}: 今日の値段が無いカードがあるので次の人へ {old}")
         return None
-    last = c["series"][-1]["date"] if c["series"] else ""
-    start = (dt.date.fromisoformat(last) - dt.timedelta(days=DAYS)).isoformat() if last else ""
+    for x in para + normal:
+        x["price"] = pages[x["code"]]["current"]
+    top = max(para, key=lambda x: x["price"])
+    c, last = pages[top["code"]], today
+    start = (dt.date.fromisoformat(last) - dt.timedelta(days=DAYS)).isoformat()
     graph = [p for p in c["series"] if p["date"] >= start]
     if len(graph) < MIN_POINTS:
         return None
-    # 一覧とカードのページで値段が食いちがわないように、いちばん高いカードはページの値段にそろえる
-    top["price"] = c["current"]
     first = graph[0]
     return {
         "idol": name, "date": last, "count": len(mine),
@@ -70,8 +81,13 @@ def main() -> None:
     # まだの人 → いちばん前に出した人 の順
     last_used = {n: i for i, n in enumerate(used)}
     names = [a.idol] if a.idol else sorted(ORDER, key=lambda n: last_used.get(n, -1))
+    today = dt.datetime.now(JST).date().isoformat()
+    site = last_date(base.card(SITE_CHECK))
+    if site != today:
+        print(f"サイトの値段がまだ {site} のもの（今日は {today}）。朝の更新が出てから作る")
+        sys.exit(4)
     rows = coord.rows()
-    d = next((x for x in (build(n, rows) for n in names) if x), None)
+    d = next((x for x in (build(n, rows, today) for n in names) if x), None)
     if not d:
         print("値段とグラフのそろうアイドルがいない")
         sys.exit(3)
