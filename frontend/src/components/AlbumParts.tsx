@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { checkLogin, confirmLogin, deleteServerData, logout, claimLogin, pendingLogin, startLogin, syncAlbum, useAlbum, MAX_COUNT } from "@/lib/album";
+import { checkLogin, confirmLogin, deleteServerData, logout, claimLogin, needLoginCheck, pendingLogin, startLogin, syncAlbum, useAlbum, MAX_COUNT } from "@/lib/album";
 import { thumbUrl } from "@/components/CardThumb";
 import type { AlbumCard } from "@/lib/albumCards";
 
@@ -69,10 +69,17 @@ export function AlbumLine() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const result = q.get("line");
+    // 一度も連携していない人は、サーバーに聞かずにログインのボタンを出す（呼び出しを減らす。2027-01-02〜）。
+    // ?line= を消す前に決める
+    const check = needLoginCheck();
     if (result) {
       setNotice(MESSAGE[result] ?? null);
       setAsking(result === "confirm");
       window.history.replaceState(null, "", window.location.pathname);
+    }
+    if (!check) {
+      setState("on");
+      return;
     }
     void checkLogin().then((me) => {
       setState(me.ready ? "on" : "off");

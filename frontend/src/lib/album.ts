@@ -84,6 +84,7 @@ const post = (path: string, body: unknown, keepalive = false) =>
 export async function syncAlbum(): Promise<boolean> {
   clearTimeout(timer);
   timer = undefined;
+  firstPending = undefined;
   // 前の送信が終わってから、いまの中身を送る
   while (running) await running;
   running = (async () => {
@@ -114,20 +115,52 @@ export async function syncAlbum(): Promise<boolean> {
   }
 }
 
+// サーバーへ送るのは、最後に変えてから IDLE_MS たったとき（続けて変えていても、最初に変えてから MAX_WAIT_MS で一度は送る）。
+// 2027-01-02〜。それまでは 1.5秒で、ゆっくりタップすると1枚ごとに保存していた（初日 1人平均37回）。
+// Cloudflare の無料の上限（Functions の呼び出し・D1 の書き込み、各1日10万）を長く使えるようにするため。
+// 端末の中にはタップしたその場で書くので、画面の表示も、あとで送る中身も変わらない。
+// サーバーはカードごとに「変えた時刻が新しいほう」を残すので、送るのが遅れても、新しい変更が古い変更に負けることはない
+const IDLE_MS = 10_000;
+const MAX_WAIT_MS = 30_000;
+let firstPending: number | undefined;
+
 function syncSoon(): void {
   if (!isLinked()) return;
   clearTimeout(timer);
-  timer = setTimeout(() => void syncAlbum(), 1500);
+  const now = Date.now();
+  firstPending ??= now;
+  const wait = Math.max(0, Math.min(IDLE_MS, firstPending + MAX_WAIT_MS - now));
+  timer = setTimeout(() => void syncAlbum(), wait);
 }
 
-// 変えてすぐ画面を閉じても、まだ送っていない分を送る
+// 変えてすぐ画面を閉じたり、別のアプリに切りかえたりしても、まだ送っていない分を送る
+// （スマホはアプリを切りかえたまま画面を消すことがあり、pagehide が来ないので visibilitychange でも送る）
+function flush(): void {
+  if (timer === undefined) return;
+  clearTimeout(timer);
+  timer = undefined;
+  firstPending = undefined;
+  void post("/album", { items: read() }, true).catch(() => undefined);
+}
 if (typeof window !== "undefined") {
-  window.addEventListener("pagehide", () => {
-    if (timer === undefined) return;
-    clearTimeout(timer);
-    timer = undefined;
-    void post("/album", { items: read() }, true).catch(() => undefined);
+  window.addEventListener("pagehide", flush);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flush();
   });
+}
+
+/**
+ * アルバムのページを開いたとき、サーバーにログインを聞きに行く必要があるか（2027-01-02〜）。
+ * 連携中の印がある／LINE から戻ってきたところ（?line=）／ログインの途中、のどれかのときだけ聞く。
+ * それ以外（一度も連携していない人）は聞かずに「LINEでログイン」を出す。それまでは開くたびに全員が聞いていた
+ */
+export function needLoginCheck(): boolean {
+  if (isLinked() || pendingLogin()) return true;
+  try {
+    return new URLSearchParams(window.location.search).has("line");
+  } catch {
+    return true;
+  }
 }
 
 /** ログインしているか。ready=false は LINE連携がまだ使えない（設定前・調べられなかった） */
@@ -218,6 +251,7 @@ export async function logout(): Promise<boolean> {
 export async function deleteServerData(): Promise<boolean> {
   clearTimeout(timer);
   timer = undefined;
+  firstPending = undefined;
   while (running) await running;
   const res = await post("/delete", {}).catch(() => null);
   if (!res?.ok) return false;
