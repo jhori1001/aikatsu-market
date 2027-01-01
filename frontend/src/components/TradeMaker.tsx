@@ -64,6 +64,7 @@ function Picker({ side, cards, sets, own, draft, toggle, close }: {
   const [idol, setIdol] = useState("");
   const [parallel, setParallel] = useState(false);
   const [q, setQ] = useState("");
+  const [finding, setFinding] = useState(false);
   const idols = useMemo(() => [...new Set(cards.map((c) => c.idol_name).filter((n): n is string => !!n))].sort((a, b) => count(cards, b) - count(cards, a)), [cards]);
   const order = draft[side].map(([c]) => c);
   const picked = new Set(order);
@@ -76,6 +77,11 @@ function Picker({ side, cards, sets, own, draft, toggle, close }: {
   // ゆずるカードは、だぶっているものを先に
   if (mine && side === "give") shown.sort((a, b) => Number(own[b.official_code] > 1) - Number(own[a.official_code] > 1));
   const full = picked.size >= MAX;
+  const filters: { name: string; short: string; value: string; set: (v: string) => void; options: [string, string][] }[] = [
+    { name: "弾", short: "弾", value: set, set: setSet, options: sets.map((x) => [x.slug, x.label]) },
+    { name: "レアリティ", short: "レア", value: rare, set: setRare, options: RARES.map((r) => [r, r]) },
+    { name: "アイドル", short: "アイドル", value: idol, set: setIdol, options: idols.map((n) => [n, n]) },
+  ];
   const shut = useRef(close);
   shut.current = close;
 
@@ -112,34 +118,46 @@ function Picker({ side, cards, sets, own, draft, toggle, close }: {
               </button>
             ))}
           </div>
-          <div className="tr-find">
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="カード名・アイドル名" aria-label="カード名・アイドル名でさがす" />
-            <button type="button" aria-pressed={parallel} className={parallel ? "on" : ""} onClick={() => setParallel(!parallel)}>
-              ★パラレル
-            </button>
-          </div>
-          <div className="tr-find tr-selects">
-            <select value={set} className={set ? "on" : ""} onChange={(e) => setSet(e.target.value)} aria-label="弾">
-              <option value="">弾 ▾</option>
-              {sets.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.label}
-                </option>
+          {finding ? (
+            <div className="tr-find">
+              <input type="search" value={q} autoFocus enterKeyHint="search" onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} placeholder="カード名・アイドル名" aria-label="カード名・アイドル名でさがす" />
+              <button
+                type="button"
+                onClick={() => {
+                  setQ("");
+                  setFinding(false);
+                }}
+              >
+                やめる
+              </button>
+            </div>
+          ) : (
+            <div className="tr-find">
+              <button type="button" className="tr-glass" aria-label="名前でさがす" onClick={() => setFinding(true)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="6.5" />
+                  <path d="M15.5 15.5 21 21" />
+                </svg>
+              </button>
+              {filters.map((x) => (
+                // 見える文字は小さく、上に透明の選択らんを重ねる（文字が小さい選択らんは、iPhone で押すと画面が拡大するため）
+                <label key={x.name} className={`tr-sel ${x.value ? "on" : ""}`}>
+                  <span>{x.options.find(([v]) => v === x.value)?.[1] ?? x.short}</span>
+                  <select value={x.value} onChange={(e) => x.set(e.target.value)} aria-label={x.name}>
+                    <option value="">すべて</option>
+                    {x.options.map(([v, t]) => (
+                      <option key={v} value={v}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               ))}
-            </select>
-            <select value={rare} className={rare ? "on" : ""} onChange={(e) => setRare(e.target.value)} aria-label="レアリティ">
-              <option value="">レア ▾</option>
-              {RARES.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-            <select value={idol} className={idol ? "on" : ""} onChange={(e) => setIdol(e.target.value)} aria-label="アイドル">
-              <option value="">アイドル ▾</option>
-              {idols.map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </div>
+              <button type="button" aria-pressed={parallel} className={parallel ? "on" : ""} onClick={() => setParallel(!parallel)}>
+                ★パラレル
+              </button>
+            </div>
+          )}
         </div>
         <div className="tr-picker-list">
           {shown.length ? (
