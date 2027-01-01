@@ -5166,9 +5166,18 @@ button.bd-pocket { cursor: pointer; }
 .tr-pick:disabled { cursor: default; }
 .tr-pick:disabled img { opacity: 0.3; }
 .tr-pick i { position: absolute; top: -7px; right: -7px; width: 25px; height: 25px; border: 2px solid #fff; border-radius: 50%; background: var(--c); color: #fff; font-size: 13px; font-style: normal; font-weight: 800; line-height: 21px; }
-.tr-pick em { position: absolute; padding: 0 5px; font-size: 11px; font-style: normal; font-weight: 800; }
+.tr-pick em { position: absolute; font-size: 11px; font-style: normal; font-weight: 800; line-height: 1.5; text-align: center; white-space: nowrap; }
 .tr-name { display: -webkit-box; overflow: hidden; margin-top: 6px; font-size: 10.5px; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .tr-none { margin: 30px 10px; color: var(--text-dim); font-size: 13.5px; text-align: center; }
+/* えらんだカード。スクロールしても、いつも「決定」の上に見える。7枚ごとに折り返す */
+.tr-picked { flex: none; padding: 8px 15px 9px; border-top: 1px solid var(--border); background: var(--bg); }
+.tr-picked p { margin: 0 0 6px; font: 700 12px "Zen Maru Gothic", sans-serif; }
+.tr-picked p b { color: var(--c); font-size: 15px; }
+.tr-picked p small { float: right; color: var(--text-dim); font-size: 11px; line-height: 20px; }
+.tr-picked > div { display: grid; grid-template-columns: repeat(7, minmax(0, 46px)); gap: 7px 6px; }
+.tr-picked button { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 63 / 88; padding: 0; border: 0; border-radius: 5px; background: #fff; cursor: pointer; touch-action: manipulation; }
+.tr-picked img { max-width: 100%; max-height: 100%; border-radius: 5px; box-shadow: 0 1px 4px rgba(120, 40, 80, 0.25); }
+.tr-picked i { position: absolute; top: -5px; right: -4px; width: 18px; height: 18px; border: 1.5px solid #fff; border-radius: 50%; background: #3a2233; color: #fff; font-size: 12px; font-style: normal; font-weight: 800; line-height: 14px; text-align: center; }
 .tr-picker-foot { display: flex; flex: none; align-items: center; gap: 12px; padding: 10px 15px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
 .tr-picker-foot span { flex: 1; color: var(--text-dim); font-size: 12px; }
 .tr-picker-foot .tr-main { width: 150px; margin: 0; background: var(--c); }

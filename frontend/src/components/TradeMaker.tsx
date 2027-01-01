@@ -65,7 +65,8 @@ function Picker({ side, cards, sets, own, draft, toggle, close }: {
   const [parallel, setParallel] = useState(false);
   const [q, setQ] = useState("");
   const idols = useMemo(() => [...new Set(cards.map((c) => c.idol_name).filter((n): n is string => !!n))].sort((a, b) => count(cards, b) - count(cards, a)), [cards]);
-  const picked = new Set(draft[side].map(([c]) => c));
+  const order = draft[side].map(([c]) => c);
+  const picked = new Set(order);
   const other = new Set(draft[side === "give" ? "want" : "give"].map(([c]) => c));
   const word = plain(q);
   const shown = cards
@@ -153,7 +154,7 @@ function Picker({ side, cards, sets, own, draft, toggle, close }: {
                       <AlbumImg card={c} />
                       {on ? <i aria-hidden="true">✓</i> : null}
                       {n > 1 ? <u>×{n}</u> : null}
-                      {there ? <em>「{NAMES[side === "give" ? "want" : "give"].kanji}」に入っています</em> : null}
+                      {there ? <em>「{NAMES[side === "give" ? "want" : "give"].kanji}」に<br />入っています</em> : null}
                     </span>
                     <span className="tr-name">
                       {c.is_parallel ? "★" : ""}
@@ -169,8 +170,27 @@ function Picker({ side, cards, sets, own, draft, toggle, close }: {
             </p>
           )}
         </div>
+        {picked.size ? (
+          <div className="tr-picked" role="group" aria-label="えらんだカード">
+            <p>
+              えらんだカード <b>{picked.size}</b> / {MAX}
+              <small>タップで外す</small>
+            </p>
+            <div>
+              {cards
+                .filter((c) => picked.has(c.official_code))
+                .sort((a, b) => order.indexOf(a.official_code) - order.indexOf(b.official_code))
+                .map((c) => (
+                  <button key={c.official_code} type="button" aria-label={`${label(c)}を外す`} onClick={() => toggle(c.official_code)}>
+                    <AlbumImg card={c} eager />
+                    <i aria-hidden="true">×</i>
+                  </button>
+                ))}
+            </div>
+          </div>
+        ) : null}
         <div className="tr-picker-foot">
-          <span>{full ? `${MAX}種類までです` : "タップで選ぶ・もう一度で外す"}</span>
+          <span>{full ? `${MAX}種類までです` : "カードをタップして選ぶ"}</span>
           <button type="button" className="tr-main" onClick={close}>
             決定（{picked.size}）
           </button>
