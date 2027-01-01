@@ -54,7 +54,7 @@ export function NewSeriesNotice({ countBySeries }: { countBySeries: Record<strin
       </div>
       <div className="new-cards-row">
         {news.map((n) => (
-          <Link key={n.href} href={n.href} className="new-cards-item" style={{ whiteSpace: "pre-line" }}>
+          <Link key={n.href} href={n.href} className="new-cards-item news">
             {`${md(n.date)} ${n.text}`}
           </Link>
         ))}
