@@ -1,0 +1,52 @@
+name: 予約・新商品の情報を見に行く
+
+# 公式サイトなどを読み、前回から変わったところ（新しい商品・予約の開始や終了・再販・重版・発売日の変更・付属カード）を
+# data/products/events.json に書き足す（scripts/products/watch.py）。**サイトには自動で出さない**。確かめてから products.json に入れる。
+# DB には触らない。robots.txt で禁止されているページは読まない。くわしくは docs/products.md
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "読むだけ（空白区切りのURL。入れるとログに中身を出して終わる）"
+        required: false
+        default: ""
+  schedule:
+    - cron: "20 1 * * *"    # 10:20 JST
+    - cron: "20 9 * * *"    # 18:20 JST
+
+permissions:
+  contents: write
+
+concurrency: watch-products
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CRAWLER_USER_AGENT: ${{ secrets.CRAWLER_UA }}
+      PYTHONIOENCODING: utf-8
+      TZ: Asia/Tokyo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 読むだけ
+        if: inputs.urls != ''
+        env:
+          URLS: ${{ inputs.urls }}
+        run: python scripts/products/fetch.py $URLS
+      - name: 変わったところを探す
+        if: inputs.urls == ''
+        run: python scripts/products/watch.py
+      - name: 記録を保存する
+        if: inputs.urls == ''
+        run: |
+          git config user.name "product-watch"
+          git config user.email "product-watch@users.noreply.github.com"
+          git add data/products
+          git diff --cached --quiet && { echo "変わりなし"; exit 0; }
+          git commit -m "予約・新商品: 見つけた変化を記録 [skip ci]"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done; exit 1
