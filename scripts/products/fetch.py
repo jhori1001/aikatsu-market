@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 
 UA = os.environ.get("CRAWLER_USER_AGENT") or "kadosoba-product-watch (+https://kadosoba.com/aikatsu/about)"
 GAP = 5.0
@@ -22,12 +22,17 @@ _last: dict[str, float] = {}
 _robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
 
 
+def _enc(url: str) -> str:
+    """日本語の入ったアドレスも読めるように"""
+    return quote(url, safe=":/?&=%#+,;@~")
+
+
 def _raw(url: str) -> tuple[int, bytes, str, str]:
     host = urlsplit(url).netloc
     wait = GAP - (time.monotonic() - _last.get(host, -99))
     if wait > 0:
         time.sleep(wait)
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "ja,en;q=0.8", "Accept-Encoding": "gzip"})
+    req = urllib.request.Request(_enc(url), headers={"User-Agent": UA, "Accept-Language": "ja,en;q=0.8", "Accept-Encoding": "gzip"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             body = r.read(4_000_000)
