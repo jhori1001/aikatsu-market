@@ -21,7 +21,17 @@ const B = 'https://kadosoba.com/aikatsu/album';
   const snap = (p, sel, name) => p.locator(sel).first().screenshot({ path: `${OUT}${name}.png`, omitBackground: true });
   await snap(p0, '.bd', 'empty'); meta.bd = (await box(p0, '.bd'))[0]; meta.sheet = (await box(p0, '.bd-sheet'))[0]; meta.pockets = await box(p0, '.bd-pocket');
   await p0.addStyleTag({ content: '.bd-tabs,.bd-sheet{visibility:hidden!important}.bd-cover{background:none!important}.bd-cover::after{display:none}' }); await snap(p0, '.bd', 'rings');
-  const top = async () => { const e2 = { ...own, 'E2-40_ER_p1': [1, 1], 'E2-40_ER': [1, 1], 'E2-66_PR': [1, 1], 'E2-67_PR': [1, 1], 'E2-68_PR': [1, 1], 'E2-69_PR': [1, 1] }; const p = await open('', e2); await snap(p, '.al-sum', 'sum'); await snap(p, '.al-best', 'best'); await snap(p, '.al-sets', 'sets'); meta.sum = (await p.locator('.al-sum').innerText()).split('\n').filter(Boolean); };
+  // クローゼット（トップ）。鏡の金額は動画の中で数え上げるので、消して撮る
+  const top = async () => {
+    const e2 = { ...own }; for (const c of ['E2-40_ER_p1', 'E2-40_ER', 'E2-66_PR', 'E2-67_PR', 'E2-68_PR', 'E2-69_PR', 'E2-65_ER_p1', 'E1-30_ER_p1', 'E2-18_ER_p1']) e2[c] = [1, 1];
+    const p = await open('', e2); await p.addStyleTag({ content: '.cl,.cl-rail::before{background:transparent!important;box-shadow:none!important}.cl-hang{animation:none!important}' });
+    meta.total = await p.evaluate(() => Number(document.querySelector('.cl-mirror strong').firstChild.textContent.replace(/,/g, '')));
+    const r = await p.evaluate(() => { const m = document.querySelector('.cl-mirror').getBoundingClientRect(), s = document.querySelector('.cl-mirror strong').getBoundingClientRect(); return [m.width, m.height, s.y - m.y, s.height]; }); meta.mirror = r;
+    await p.addStyleTag({ content: '.cl-mirror strong{visibility:hidden}.cl{overflow:visible!important}' });
+    const m = await p.locator('.cl-mirror').boundingBox(); await p.screenshot({ path: OUT + 'mirror.png', omitBackground: true, clip: { x: m.x - 8, y: m.y - 30, width: m.width + 16, height: m.height + 50 } });
+    for (let i = 0; i < 4; i++) { const h = await p.locator('.cl-hang').nth(i).boundingBox(); meta.hang = [h.width + 12, h.height + 12]; await p.screenshot({ path: `${OUT}hang${i + 1}.png`, omitBackground: true, clip: { x: h.x - 6, y: h.y, width: h.width + 12, height: h.height + 12 } }); }
+    const d = await p.locator('.cl-drawer').first().boundingBox(); meta.drawer = [d.width, d.height]; await snap(p, '.cl-drawer', 'drawer');
+  };
   const pages = async () => { const p = await open('/e1', own); for (let i = 1; i <= 3; i++) { await snap(p, '.bd', `bd${i}`); await snap(p, '.bd-sheet', `sheet${i}`); await p.getByLabel('次のページ').click(); await p.waitForTimeout(800); }
     await p.getByRole('button', { name: '全体を見る' }).click(); await p.waitForTimeout(500); await p.setViewportSize({ width: 390, height: 4200 }); await p.waitForTimeout(1500); await snap(p, '.al-page', 'all'); const r = await p.locator('.al-page').boundingBox(); meta.all = [r.width, r.height]; meta.own = Object.keys(own).length; };
   const line = async () => { const p = await open('', own, true); await p.getByText('LINEでログイン', { exact: true }).waitFor(); await snap(p, '.al-line', 'line'); };

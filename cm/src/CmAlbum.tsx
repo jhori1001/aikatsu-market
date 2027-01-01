@@ -6,16 +6,17 @@ import { fontFamily } from "./common";
 import { CUTE, Dots, HOT, INK, PALE, POP, SEXY, VF, card, clamp, io, out } from "./CmIntro";
 
 /*
- * 「アルバム機能」の紹介（縦型 1080×1920、約30秒）。2027-01-01（ユーザー指示「このアルバム機能の実装を動画にしたい
+ * 「アルバム機能」の紹介（縦型 1080×1920、約37秒）。2027-01-01（ユーザー指示「このアルバム機能の実装を動画にしたい
  * 1月1日アップデートしたよって」）。部品は本物のサイトから撮る（tools/shoot_album.js → public/shots/album、リポジトリには入れない）。
  * 冒頭の日付は消し、LINE の場面を足した（同日、ユーザー指示「1月1日は消して」「LINEの登録の説明も少し」「個人情報も取らないよって」）。大事なものは 上 150〜下 1440px。
  */
-type Key = "hook" | "put" | "flip" | "all" | "sum" | "line" | "end";
+type Key = "hook" | "sum" | "put" | "flip" | "all" | "line" | "end";
 const SC = tl.scenes as { key: Key; from: number; dur: number; cues: number[] }[];
 const T = Object.fromEntries(SC.map((s) => [s.key, s])) as Record<Key, (typeof SC)[number]>;
 export const ALBUM_FRAMES = tl.frames;
-const BG: Record<Key, string> = { hook: HOT, put: CUTE, flip: SEXY, all: "#bfe3fb", sum: POP, line: "#bdf0cd", end: PALE };
+const BG: Record<Key, string> = { hook: HOT, put: CUTE, flip: SEXY, all: "#bfe3fb", sum: "#ffd3e5", line: "#bdf0cd", end: PALE };
 const CUE_NO = 6; // 「名前や」の声の始まり
+const HANG0 = 52, HANG_CUE = 4, TAP_CUE = 5; // 「自慢の」「タップ」の声の始まり
 const shot = (n: string) => staticFile(`shots/album/${n}.png`);
 const text: React.CSSProperties = { fontFamily, fontWeight: 900, color: INK, whiteSpace: "nowrap" };
 
@@ -88,13 +89,13 @@ const Hook: React.FC = () => {
 };
 
 /** 空のポケットに、タップで1枚ずつ入っていく */
-const PUT0 = T.put.cues[3] - 2, STEP = 9;
+const PUT0 = T.put.cues[TAP_CUE] - 2, STEP = 9;
 const Put: React.FC = () => {
   const { f, s, bye } = useScene("put");
   const n = Math.min(9, Math.max(0, Math.floor((f - PUT0) / STEP) + 1));
   return (
     <AbsoluteFill style={{ opacity: 1 - bye }}>
-      <Head k="put" lines={[{ t: "持っているカードを", size: 84 }, { t: "タップするだけ！", size: 126, hl: "#fff" }]} />
+      <Head k="put" lines={[{ t: "引き出しを開けて", size: 84 }, { t: "タップするだけ！", size: 126, hl: "#fff" }]} />
       <div style={{ position: "absolute", left: BX, top: BY, width: BW * K, height: BH * K, filter: SHADOW, transform: `scale(${0.6 + 0.4 * s(0)})` }}>
         <Full n="empty" />
         {shots.pockets.map(([x, y, w, h], i) => {
@@ -156,15 +157,35 @@ const All: React.FC = () => {
   );
 };
 
+/** クローゼット: 鏡に総資産（数え上げ）、ハンガーに高いカード、下に引き出し */
+const Closet: React.FC<{ f: number; s: (d: number, damping?: number, stiffness?: number) => number; y: number; at: number; hang: number; drawer: number }> = ({ f, s, y, at, hang, drawer }) => {
+  const [mw, mh, sy, sh] = shots.mirror, k = 820 / mw, [hw, hh] = shots.hang, hk = 246 / hw;
+  const n = Math.round((shots.total * io((f - at) / 30)) / 10) * 10, x0 = 540 - (mw * k) / 2;
+  const ry = y + mh * k + 62;
+  return (
+    <>
+      <div style={{ position: "absolute", left: x0, top: y, width: mw * k, height: mh * k, transform: `scale(${s(at - 10)})` }}>
+        <Img src={shot("mirror")} style={{ position: "absolute", left: -8 * k, top: -30 * k, width: (mw + 16) * k }} />
+        <div style={{ ...text, position: "absolute", left: 0, right: 0, top: sy * k, height: sh * k, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 112, color: "#e8408a", transform: `scale(${1 + Math.max(0, 1 - Math.abs(f - at - 32) / 7) * 0.13})` }}>{n.toLocaleString("ja-JP")}<span style={{ fontSize: 54, marginTop: 34 }}>円</span></div>
+      </div>
+      <div style={{ position: "absolute", left: 26, right: 26, top: ry + 8, height: 26, borderRadius: 20, background: "linear-gradient(#ffe7a8, #e7a93c 60%, #f7d27e)", boxShadow: "0 12px 20px rgba(150,80,40,0.28)", transform: `scaleX(${s(hang - 12)})` }} />
+      {[1, 2, 3, 4].map((i) => {
+        const p = s(hang + (i - 1) * 6, 9, 120);
+        return p ? <Img key={i} src={shot(`hang${i}`)} style={{ position: "absolute", left: 34 + (i - 1) * 255, top: ry, width: hw * hk, height: hh * hk, transformOrigin: "50% 20px", transform: `translateY(${(1 - p) * -700}px) rotate(${Math.sin((f - hang) / 11 + i * 1.7) * 2.4}deg)` }} /> : null;
+      })}
+      <div style={{ position: "absolute", left: 0, right: 0, top: ry + hh * hk + 26, bottom: 0, background: "linear-gradient(#fff, #ffeaf3)", borderTop: "26px solid #ffbfd9", transform: `translateY(${(1 - s(drawer)) * 900}px)` }}>
+        <Img src={shot("drawer")} style={{ position: "absolute", left: 60, top: 34, width: 960 }} />
+      </div>
+    </>
+  );
+};
+
 const Sum: React.FC = () => {
-  const { s, bye } = useScene("sum");
-  const W = 980;
+  const { f, s, bye } = useScene("sum");
   return (
     <AbsoluteFill style={{ opacity: 1 - bye }}>
-      <Head k="sum" lines={[{ t: "そろった割合も、合計も", size: 76 }, { t: "ひと目でチェック！", size: 112, hl: "#fff" }]} />
-      <Img src={shot("sum")} style={{ position: "absolute", left: 540 - W / 2, top: 500, width: W, borderRadius: 54, filter: "drop-shadow(0 20px 22px rgba(120,80,0,0.22))", transform: `scale(${0.5 + 0.5 * s(3)})`, opacity: Math.min(1, s(3) * 2) }} />
-      <div style={{ ...text, position: "absolute", left: 60, top: 1010, fontSize: 56, transform: `translateX(${(1 - s(T.sum.cues[2] - 4)) * -900}px)` }}>もっている中で高いカード</div>
-      <Img src={shot("best")} style={{ position: "absolute", left: 540 - W / 2, top: 1100, width: W, transform: `translateY(${(1 - s(T.sum.cues[2])) * 1000}px)` }} />
+      <Head k="sum" lines={[{ t: "わたしの総資産が", size: 88 }, { t: "ひと目でわかる！", size: 122, hl: "#fff" }]} />
+      <Closet f={f} s={s} y={500} at={14} hang={HANG0} drawer={T.sum.cues[HANG_CUE] + 14} />
     </AbsoluteFill>
   );
 };
@@ -214,7 +235,7 @@ const SFX: [string, number, number][] = [
   ...SC.slice(1).map((s): [string, number, number] => ["sfx-swoosh", s.from - 4, 0.45]),
   ...Array.from({ length: 9 }, (_, i): [string, number, number] => ["sfx-pop", T.put.from + PUT0 + i * STEP, 0.42]),
   ...FLIPS.map((x): [string, number, number] => ["sfx-swoosh", T.flip.from + x, 0.6]),
-  ["sfx-pop", T.all.from + T.all.cues[2] - 14, 0.5], ["sfx-pop", T.all.from + T.all.cues[2], 0.5], ["sfx-pop", T.sum.from + 4, 0.5], ["sfx-pop", T.end.from + 17, 0.45],
+  ["sfx-pop", T.all.from + T.all.cues[2] - 14, 0.5], ["sfx-pop", T.all.from + T.all.cues[2], 0.5], ["sfx-pop", T.sum.from + 46, 0.6], ...[0, 6, 12, 18].map((d): [string, number, number] => ["sfx-pop", T.sum.from + HANG0 + 4 + d, 0.45]), ["sfx-pop", T.end.from + 17, 0.45],
 ];
 
 export const CmAlbum: React.FC = () => {
