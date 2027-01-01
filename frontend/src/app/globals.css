@@ -4452,6 +4452,12 @@ th.num {
   white-space: pre-line;
 }
 
+.new-cards-plain {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
 .new-cards-item::after {
   content: " ›";
   font-weight: 800;

@@ -15,7 +15,9 @@ const RELEASES: { series: string; label: string; date: string }[] = [
 const NOTICE_DAYS = 14;
 
 /** 新しい機能のお知らせ（2027-01-01〜、ユーザー指示「お知らせに載せる」）。日付から NEWS_DAYS 日のあいだ、いちばん上に出す */
-const NEWS: { date: string; href: string; text: string }[] = [
+const NEWS: { date: string; href?: string; text: string }[] = [
+  // 押す先の無いお知らせは、リンクに見えないように黒い文字で出す
+  { date: "2027-01-01", text: "毎朝7時に金額が更新されるようになりました" },
   { date: "2027-01-01", href: "/album", text: "アルバム機能実装！\n持っているカードを登録して、コレクションをひと目でチェックしよう！" },
 ];
 const NEWS_DAYS = 30;
@@ -53,11 +55,17 @@ export function NewSeriesNotice({ countBySeries }: { countBySeries: Record<strin
         <h2 className="section-head-title">お知らせ</h2>
       </div>
       <div className="new-cards-row">
-        {news.map((n) => (
-          <Link key={n.href} href={n.href} className="new-cards-item news">
-            {`${md(n.date)} ${n.text}`}
-          </Link>
-        ))}
+        {news.map((n) =>
+          n.href ? (
+            <Link key={n.text} href={n.href} className="new-cards-item news">
+              {`${md(n.date)} ${n.text}`}
+            </Link>
+          ) : (
+            <p key={n.text} className="new-cards-plain">
+              {`${md(n.date)} ${n.text}`}
+            </p>
+          ),
+        )}
         {notices.map((r) => (
           <Link key={r.series} href={`/cards?series=${encodeURIComponent(r.series)}`} className="new-cards-item">
             {md(r.date)} {r.label}（{countBySeries[r.series]}枚）を追加しました
