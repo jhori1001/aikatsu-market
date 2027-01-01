@@ -6,17 +6,17 @@ import { fontFamily } from "./common";
 import { CUTE, Dots, HOT, INK, PALE, POP, SEXY, VF, card, clamp, io, out } from "./CmIntro";
 
 /*
- * 「アルバム機能」の紹介（縦型 1080×1920、約37秒）。2027-01-01（ユーザー指示「このアルバム機能の実装を動画にしたい
+ * 「アルバム機能」の紹介（縦型 1080×1920、約49秒）。2027-01-01（ユーザー指示「このアルバム機能の実装を動画にしたい
  * 1月1日アップデートしたよって」）。部品は本物のサイトから撮る（tools/shoot_album.js → public/shots/album、リポジトリには入れない）。
  * 冒頭の日付は消し、LINE の場面を足した（同日、ユーザー指示「1月1日は消して」「LINEの登録の説明も少し」「個人情報も取らないよって」）。大事なものは 上 150〜下 1440px。
+ * 本棚・バインダーの新しいボタン・交換カードに合わせて作り直した（同日、「これで動画作成して！みんなに伝わるようにね」）。
  */
-type Key = "hook" | "sum" | "put" | "flip" | "all" | "line" | "end";
+type Key = "hook" | "sum" | "put" | "flip" | "all" | "trade" | "line" | "end";
 const SC = tl.scenes as { key: Key; from: number; dur: number; cues: number[] }[];
 const T = Object.fromEntries(SC.map((s) => [s.key, s])) as Record<Key, (typeof SC)[number]>;
 export const ALBUM_FRAMES = tl.frames;
-const BG: Record<Key, string> = { hook: HOT, put: CUTE, flip: SEXY, all: "#bfe3fb", sum: "#ffd3e5", line: "#bdf0cd", end: PALE };
+const BG: Record<Key, string> = { hook: HOT, put: CUTE, flip: SEXY, all: "#bfe3fb", sum: "#ffd3e5", trade: POP, line: "#bdf0cd", end: PALE };
 const CUE_NO = 6; // 「名前や」の声の始まり
-const HANG0 = 52, HANG_CUE = 4, TAP_CUE = 5; // 「自慢の」「タップ」の声の始まり
 const shot = (n: string) => staticFile(`shots/album/${n}.png`);
 const text: React.CSSProperties = { fontFamily, fontWeight: 900, color: INK, whiteSpace: "nowrap" };
 
@@ -89,13 +89,13 @@ const Hook: React.FC = () => {
 };
 
 /** 空のポケットに、タップで1枚ずつ入っていく */
-const PUT0 = T.put.cues[TAP_CUE] - 2, STEP = 9;
+const PUT0 = T.put.cues[6], STEP = 8, PRESS = T.put.cues[4] - 2; // 「持っている」「押して」の声の始まり
 const Put: React.FC = () => {
   const { f, s, bye } = useScene("put");
   const n = Math.min(9, Math.max(0, Math.floor((f - PUT0) / STEP) + 1));
   return (
     <AbsoluteFill style={{ opacity: 1 - bye }}>
-      <Head k="put" lines={[{ t: "引き出しを開けて", size: 84 }, { t: "タップするだけ！", size: 126, hl: "#fff" }]} />
+      <Head k="put" lines={[{ t: "登録はかんたん！", size: 88 }, { t: "タップするだけ！", size: 126, hl: "#fff" }]} />
       <div style={{ position: "absolute", left: BX, top: BY, width: BW * K, height: BH * K, filter: SHADOW, transform: `scale(${0.6 + 0.4 * s(0)})` }}>
         <Full n="empty" />
         {shots.pockets.map(([x, y, w, h], i) => {
@@ -113,6 +113,12 @@ const Put: React.FC = () => {
         })}
         <Full n="rings" />
       </div>
+      {f < PUT0 + 8 ? (
+        <div style={{ position: "absolute", zIndex: 8, left: 190, top: 1130, width: 700, opacity: 1 - io((f - PUT0 + 4) / 10), transform: `scale(${s(14, 10, 160) * (1 - 0.1 * Math.max(0, 1 - Math.abs(f - PRESS - 2) / 5)) * (1 + 0.025 * Math.sin(f / 4))})`, filter: "drop-shadow(0 18px 20px rgba(150,20,80,0.4))" }}>
+          <Img src={shot("bulk")} style={{ width: "100%", display: "block" }} />
+          {f >= PRESS && f < PRESS + 16 ? <div style={{ position: "absolute", left: 250, top: 0, width: 200, height: 200, borderRadius: 999, border: "16px solid #fff", boxSizing: "border-box", opacity: 1 - (f - PRESS) / 16, transform: `scale(${0.4 + (f - PRESS) / 9})` }} /> : null}
+        </div>
+      ) : null}
       {n ? <div style={{ ...text, position: "absolute", right: 46, top: 440, zIndex: 9, fontSize: 92, color: "#fff", background: HOT, border: "9px solid #fff", borderRadius: 99, padding: "2px 42px 16px", transform: `rotate(6deg) scale(${1 + Math.max(0, 1 - ((f - PUT0) % STEP) / 5) * (n < 9 ? 0.14 : 0)})` }}>{n}枚</div> : null}
     </AbsoluteFill>
   );
@@ -157,35 +163,53 @@ const All: React.FC = () => {
   );
 };
 
-/** クローゼット: 鏡に総資産（数え上げ）、ハンガーに高いカード、下に引き出し */
-const Closet: React.FC<{ f: number; s: (d: number, damping?: number, stiffness?: number) => number; y: number; at: number; hang: number; drawer: number }> = ({ f, s, y, at, hang, drawer }) => {
-  const [mw, mh, sy, sh] = shots.mirror, k = 820 / mw, [hw, hh] = shots.hang, hk = 246 / hw;
-  const n = Math.round((shots.total * io((f - at) / 30)) / 10) * 10, x0 = 540 - (mw * k) / 2;
-  const ry = y + mh * k + 62;
+/** 本棚: 総資産と%を数え上げ、棚に弾ごとのバインダーが立つ。本は本物の画面 */
+const SUM_AT = T.sum.cues[4] + 2, PCT_AT = T.sum.cues[6] - 4; // 「総資産も」「何パーセント」の声の始まり
+const Sum: React.FC = () => {
+  const { f, s, bye } = useScene("sum");
+  const [bw, bh] = shots.book, k = 322 / bw, shelf = 1395;
+  const yen = Math.round((shots.total * io((f - SUM_AT) / 32)) / 10) * 10, pct = Math.round(shots.pct * io((f - PCT_AT) / 24));
+  const pop = (at: number) => 1 + Math.max(0, 1 - Math.abs(f - at) / 7) * 0.14;
   return (
-    <>
-      <div style={{ position: "absolute", left: x0, top: y, width: mw * k, height: mh * k, transform: `scale(${s(at - 10)})` }}>
-        <Img src={shot("mirror")} style={{ position: "absolute", left: -8 * k, top: -30 * k, width: (mw + 16) * k }} />
-        <div style={{ ...text, position: "absolute", left: 0, right: 0, top: sy * k, height: sh * k, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 112, color: "#e8408a", transform: `scale(${1 + Math.max(0, 1 - Math.abs(f - at - 32) / 7) * 0.13})` }}>{n.toLocaleString("ja-JP")}<span style={{ fontSize: 54, marginTop: 34 }}>円</span></div>
+    <AbsoluteFill style={{ opacity: 1 - bye }}>
+      <Head k="sum" lines={[{ t: "持っているカードが", size: 84 }, { t: "本棚にならぶ！", size: 132, hl: "#fff" }]} />
+      <div style={{ position: "absolute", left: 50, right: 50, top: 478, height: 262, borderRadius: 50, background: "#fff", boxShadow: "0 18px 24px rgba(190,50,120,0.2)", transform: `scale(${s(SUM_AT - 12)})` }}>
+        <div style={{ ...text, position: "absolute", left: 48, top: 26, fontSize: 42, color: "#8a6b7c" }}>わたしの総資産</div>
+        <div style={{ ...text, position: "absolute", left: 46, top: 74, fontSize: 112, lineHeight: 1.15, color: "#e8408a", transformOrigin: "0 60%", transform: `scale(${pop(SUM_AT + 33)})` }}>{yen.toLocaleString("ja-JP")}<span style={{ fontSize: 54 }}>円</span></div>
+        <div style={{ ...text, position: "absolute", right: 48, top: 74, fontSize: 112, lineHeight: 1.15, transformOrigin: "100% 60%", opacity: Math.min(1, s(PCT_AT - 4) * 2), transform: `scale(${pop(PCT_AT + 25)})` }}>{pct}<span style={{ fontSize: 50 }}>%</span></div>
+        <div style={{ ...text, position: "absolute", right: 48, top: 26, fontSize: 42, color: "#8a6b7c", opacity: s(PCT_AT - 4) }}>そろった</div>
+        <div style={{ position: "absolute", left: 48, right: 48, top: 212, height: 26, borderRadius: 99, background: "#ffdbe9", overflow: "hidden" }}><div style={{ width: `${pct}%`, height: "100%", borderRadius: 99, background: `linear-gradient(90deg, #ff8fbf, ${HOT})` }} /></div>
       </div>
-      <div style={{ position: "absolute", left: 26, right: 26, top: ry + 8, height: 26, borderRadius: 20, background: "linear-gradient(#ffe7a8, #e7a93c 60%, #f7d27e)", boxShadow: "0 12px 20px rgba(150,80,40,0.28)", transform: `scaleX(${s(hang - 12)})` }} />
-      {[1, 2, 3, 4].map((i) => {
-        const p = s(hang + (i - 1) * 6, 9, 120);
-        return p ? <Img key={i} src={shot(`hang${i}`)} style={{ position: "absolute", left: 34 + (i - 1) * 255, top: ry, width: hw * hk, height: hh * hk, transformOrigin: "50% 20px", transform: `translateY(${(1 - p) * -700}px) rotate(${Math.sin((f - hang) / 11 + i * 1.7) * 2.4}deg)` }} /> : null;
+      {[1, 2, 3].map((i) => {
+        const p = s(4 + i * 7, 12, 120);
+        return p ? <Img key={i} src={shot(`book${i}`)} style={{ position: "absolute", left: 42 + (i - 1) * 340, top: shelf - (bh - 12) * k, width: 322, transformOrigin: "50% 100%", transform: `translateY(${-Math.abs(1 - p) * 900}px) rotate(${(1 - p) * (i - 2 || 1) * 9}deg)` }} /> : null;
       })}
-      <div style={{ position: "absolute", left: 0, right: 0, top: ry + hh * hk + 26, bottom: 0, background: "linear-gradient(#fff, #ffeaf3)", borderTop: "26px solid #ffbfd9", transform: `translateY(${(1 - s(drawer)) * 900}px)` }}>
-        <Img src={shot("drawer")} style={{ position: "absolute", left: 60, top: 34, width: 960 }} />
-      </div>
-    </>
+      <div style={{ position: "absolute", left: 0, right: 0, top: shelf, height: 54, background: "linear-gradient(#fff, #ffe9f3 40%, #eeb0cc)", boxShadow: "0 24px 30px rgba(200,70,130,0.3)", transform: `scaleX(${s(0)})` }} />
+    </AbsoluteFill>
   );
 };
 
-const Sum: React.FC = () => {
-  const { f, s, bye } = useScene("sum");
+/** 交換カード: 譲・求を選ぶ（本物の画面）→ できあがった画像 */
+const DONE = T.trade.cues[8] - 2; // 「エックスに」の声の始まり
+const Trade: React.FC = () => {
+  const { f, s, bye } = useScene("trade");
+  const W = 960, h = (W * shots.side[1]) / shots.side[0], away = io((f - DONE + 8) / 12), p = s(DONE, 12, 120), ok = T.trade.cues[11] - 4;
   return (
     <AbsoluteFill style={{ opacity: 1 - bye }}>
-      <Head k="sum" lines={[{ t: "わたしの総資産が", size: 88 }, { t: "ひと目でわかる！", size: 122, hl: "#fff" }]} />
-      <Closet f={f} s={s} y={500} at={14} hang={HANG0} drawer={T.sum.cues[HANG_CUE] + 14} />
+      <Head k="trade" lines={[{ t: "譲・求を選ぶだけ！", size: 88 }, { t: "交換カードも作れる", size: 108, hl: "#fff" }]} />
+      {["give", "want"].map((n, i) => {
+        const q = s((i ? T.trade.cues[5] : T.trade.cues[3]) - 6, 12, 130);
+        return q && away < 1 ? <Img key={n} src={shot(n)} style={{ position: "absolute", left: 60, top: 500 + i * (h + 34), width: W, borderRadius: 48, boxShadow: "0 20px 26px rgba(120,80,0,0.25)", opacity: 1 - away, transform: `translateX(${(1 - q) * (i ? 1100 : -1100)}px) scale(${1 - away * 0.5})` }} /> : null;
+      })}
+      {f < T.trade.cues[3] - 2 ? (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 640, display: "flex", justifyContent: "center", gap: 60, transform: `scale(${s(T.trade.cues[1] - 6, 9, 150)})` }}>
+          {[["譲", HOT], ["求", "#7558dd"]].map(([t, c]) => <div key={t} style={{ ...text, width: 330, height: 330, borderRadius: 999, border: "14px solid #fff", background: c, color: "#fff", fontSize: 190, lineHeight: "285px", textAlign: "center", boxSizing: "border-box", boxShadow: "0 20px 26px rgba(120,80,0,0.25)" }}>{t}</div>)}
+        </div>
+      ) : null}
+      {p ? <Img src={staticFile("shots/album/trade.jpg")} style={{ position: "absolute", left: 180, top: 478, width: 720, borderRadius: 30, border: "12px solid #fff", boxSizing: "border-box", boxShadow: "0 26px 34px rgba(120,80,0,0.35)", transform: `scale(${p}) rotate(${(1 - p) * -12 - 1.5}deg)` }} /> : null}
+      <div style={{ position: "absolute", left: 90, right: 90, top: 1262, background: INK, border: "11px solid #fff", borderRadius: 60, padding: "12px 0 28px", textAlign: "center", transform: `scale(${s(ok, 10, 170)}) rotate(-2deg)` }}>
+        <span style={{ ...text, color: "#fff", fontSize: 68 }}>Xに載せる画像が</span><span style={{ ...text, color: POP, fontSize: 88 }}>完成！</span>
+      </div>
     </AbsoluteFill>
   );
 };
@@ -209,35 +233,41 @@ const Line: React.FC = () => {
   );
 };
 
+const NAV = T.end.cues[5]; // 「下のメニュー」の声の始まり
 const End: React.FC = () => {
   const { f, s } = useScene("end");
   const word = "カドソバ アイカツ", typed = word.slice(0, Math.max(0, Math.floor((f - T.end.cues[2]) / 4)));
   return (
     <>
-      <Head k="end" lines={[{ t: "自分だけのアルバムを作ろう", size: 72 }, { t: "無料で使える！", size: 132, hl: POP }]} />
+      <Head k="end" lines={[{ t: "下の「アルバム」から", size: 80 }, { t: "無料で使える！", size: 132, hl: POP }]} />
       {["E2-65_ER_p1", "E2-40_ER_p1", "E1-30_ER_p1", "E2-18_ER_p1", "E1-01_PR_p1"].map((c, i) => {
         const k = i - 2, p = s(4 + i * 2);
-        return <Img key={c} src={card(c)} style={{ position: "absolute", left: 410 + k * 168 * p, top: 540 + Math.abs(k) * 26 + (1 - p) * 700, width: 260, borderRadius: 18, border: "7px solid #fff", boxShadow: "0 12px 0 rgba(58,34,51,0.18)", zIndex: 5 - Math.abs(k), transform: `rotate(${k * 7 * p + Math.sin(f / 20 + i) * 1.2}deg)` }} />;
+        return <Img key={c} src={card(c)} style={{ position: "absolute", left: 410 + k * 168 * p, top: 520 + Math.abs(k) * 26 + (1 - p) * 700, width: 260, borderRadius: 18, border: "7px solid #fff", boxShadow: "0 12px 0 rgba(58,34,51,0.18)", zIndex: 5 - Math.abs(k), transform: `rotate(${k * 7 * p + Math.sin(f / 20 + i) * 1.2}deg)` }} />;
       })}
-      <div style={{ position: "absolute", left: 90, right: 90, top: 1040, height: 150, transform: `scale(${s(16)})`, background: "#fff", border: `9px solid ${INK}`, borderRadius: 99, boxShadow: `0 16px 0 ${INK}`, display: "flex", alignItems: "center", gap: 30, padding: "0 48px", boxSizing: "border-box" }}>
+      <div style={{ position: "absolute", left: 90, right: 90, top: 965, height: 140, transform: `scale(${s(16)})`, background: "#fff", border: `9px solid ${INK}`, borderRadius: 99, boxShadow: `0 16px 0 ${INK}`, display: "flex", alignItems: "center", gap: 30, padding: "0 48px", boxSizing: "border-box" }}>
         <svg width={66} height={66} viewBox="0 0 24 24" fill="none" stroke={HOT} strokeWidth={3.6} strokeLinecap="round"><circle cx={10} cy={10} r={7} /><path d="M15.5 15.5 L21.5 21.5" /></svg>
         <div style={{ ...text, fontSize: 78, paddingBottom: 8 }}>{typed}<span style={{ color: HOT, opacity: Math.floor(f / 8) % 2 }}>|</span></div>
       </div>
-      <div style={{ ...text, position: "absolute", left: 0, right: 0, top: 1250, textAlign: "center", opacity: out((f - 22) / 12) }}>
-        <div style={{ fontSize: 62, color: HOT }}>kadosoba.com/aikatsu</div>
-        <div style={{ fontSize: 25, marginTop: 22, lineHeight: 1.6, color: "#8a6b7c" }}>画面は見本のアルバムです。値段は2027年1月1日の参考値<br />非公式のファンサイトです　VOICEVOX:春日部つむぎ</div>
+      <div style={{ position: "absolute", left: 90, right: 90, top: 1150, transform: `translateY(${(1 - s(NAV)) * 900}px)` }}>
+        <Img src={shot("nav")} style={{ width: "100%", display: "block", borderRadius: 34, boxShadow: "0 14px 24px rgba(160,60,110,0.3)" }} />
+        <div style={{ position: "absolute", left: "70%", top: "50%", width: 190, height: 190, margin: "-95px 0 0 -95px", boxSizing: "border-box", borderRadius: 999, border: `12px solid ${HOT}`, opacity: s(NAV + 12), transform: `scale(${0.95 + 0.09 * Math.sin(f / 4)})` }} />
+      </div>
+      <div style={{ ...text, position: "absolute", left: 0, right: 0, top: 1355, textAlign: "center", opacity: out((f - 22) / 12) }}>
+        <div style={{ fontSize: 50, color: HOT }}>kadosoba.com/aikatsu</div>
+        <div style={{ fontSize: 25, marginTop: 8, lineHeight: 1.5, color: "#8a6b7c" }}>画面は見本のアルバムです。値段は2027年1月1日の参考値<br />非公式のファンサイトです　VOICEVOX:春日部つむぎ</div>
       </div>
     </>
   );
 };
 
-const VIEW: Record<Key, React.FC> = { hook: Hook, put: Put, flip: Flip, all: All, sum: Sum, line: Line, end: End };
+const VIEW: Record<Key, React.FC> = { hook: Hook, put: Put, flip: Flip, all: All, trade: Trade, sum: Sum, line: Line, end: End };
 const SFX: [string, number, number][] = [
   ["sfx-tap", 8, 0.7], ["sfx-pop", 9, 0.6],
   ...SC.slice(1).map((s): [string, number, number] => ["sfx-swoosh", s.from - 4, 0.45]),
   ...Array.from({ length: 9 }, (_, i): [string, number, number] => ["sfx-pop", T.put.from + PUT0 + i * STEP, 0.42]),
   ...FLIPS.map((x): [string, number, number] => ["sfx-swoosh", T.flip.from + x, 0.6]),
-  ["sfx-pop", T.all.from + T.all.cues[2] - 14, 0.5], ["sfx-pop", T.all.from + T.all.cues[2], 0.5], ["sfx-pop", T.sum.from + 46, 0.6], ...[0, 6, 12, 18].map((d): [string, number, number] => ["sfx-pop", T.sum.from + HANG0 + 4 + d, 0.45]), ["sfx-pop", T.end.from + 17, 0.45],
+  ["sfx-pop", T.all.from + T.all.cues[2] - 14, 0.5], ["sfx-pop", T.all.from + T.all.cues[2], 0.5], ...[11, 18, 25].map((d): [string, number, number] => ["sfx-tap", T.sum.from + d + 5, 0.4]), ["sfx-pop", T.sum.from + SUM_AT + 32, 0.6], ["sfx-pop", T.sum.from + PCT_AT + 24, 0.6], ["sfx-tap", T.put.from + PRESS, 0.7],
+  ["sfx-pop", T.trade.from + T.trade.cues[1] - 4, 0.5], ["sfx-swoosh", T.trade.from + T.trade.cues[3] - 6, 0.5], ["sfx-swoosh", T.trade.from + T.trade.cues[5] - 6, 0.5], ["sfx-pop", T.trade.from + DONE + 2, 0.6], ["sfx-tap", T.trade.from + T.trade.cues[11] - 2, 0.7], ["sfx-pop", T.end.from + NAV + 12, 0.5], ["sfx-pop", T.end.from + 17, 0.45],
 ];
 
 export const CmAlbum: React.FC = () => {
