@@ -4,10 +4,11 @@
  * ID を変えるとき: GitHub の Settings → Secrets and variables → Actions → **Variables** に
  *   AMAZON_TAG（例 xxxx-22）／ RAKUTEN_AFFILIATE_ID（例 0ea62065.34400275.…）
  * を入れて build-static を流す（.github/workflows/build-static.yml が NEXT_PUBLIC_〜 に渡す）。
- * 楽天の ID が空のうちは、楽天のボタンを出さない（ほかの人の ID は絶対に入れない）。
+ * Variables が空なら下の既定（どちらもユーザー本人の ID）を使う（ほかの人の ID は絶対に入れない）。
  */
 const AMAZON_TAG = process.env.NEXT_PUBLIC_AMAZON_TAG || "wanc0968-22";
-const RAKUTEN_ID = (process.env.NEXT_PUBLIC_RAKUTEN_AFFILIATE_ID || "").trim();
+/** ユーザー本人の楽天アフィリエイトID（2027-01-02、本人が作ったリンクから）。リンクに出る公開の番号 */
+const RAKUTEN_ID = (process.env.NEXT_PUBLIC_RAKUTEN_AFFILIATE_ID || "5bcc6b44.e650e7ca.5bcc6b45.e84bf1a1").trim();
 
 export const RAKUTEN_IS_AFFILIATE = RAKUTEN_ID !== "";
 

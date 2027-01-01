@@ -44,7 +44,7 @@
 GitHub の Settings → Secrets and variables → Actions → **Variables** に入れると、全商品にいっぺんに効く（入れたら build-static を流す）。
 
 - `AMAZON_TAG` … 空なら今のID
-- `RAKUTEN_AFFILIATE_ID` … **まだ空**。空のうちは楽天のボタンを出さない（ユーザー指示）。入れるとボタンが出て、PRの文とプライバシーポリシーも自動で変わる
+- `RAKUTEN_AFFILIATE_ID` … 空なら `affiliate.ts` の今のID（2027-01-02 に設定）。IDがあるとボタンが出て、PRの文とプライバシーポリシーも自動で変わる
 
 ## クリックの見方（購入の数ではない）
 

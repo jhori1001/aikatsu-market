@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RAKUTEN_IS_AFFILIATE } from "@/lib/affiliate";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -100,6 +101,12 @@ export default function TermsPage() {
         <p>
           また、株式会社メルカリが運営するアフィリエイトプログラム「メルカリアンバサダー」にも
           参加しています。カードのページの「メルカリで探す」は広告リンクです。
+        </p>
+      ) : null}
+      {RAKUTEN_IS_AFFILIATE ? (
+        <p>
+          「楽天アフィリエイト」にも参加しています。「予約・新商品情報」の商品に置いている
+          「楽天市場でさがす」は広告リンクです。
         </p>
       ) : null}
       <p>
