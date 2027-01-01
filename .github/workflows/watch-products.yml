@@ -1,7 +1,7 @@
 name: 予約・新商品の情報を見に行く
 
 # 公式サイトなどを読み、前回から変わったところ（新しい商品・予約の開始や終了・再販・重版・発売日の変更・付属カード）を
-# data/products/events.json に書き足す（scripts/products/watch.py）。**サイトには自動で出さない**。確かめてから products.json に入れる。
+# frontend/content/products/events.json に書き足す（scripts/products/watch.py）。**サイトには自動で出さない**。確かめてから products.json に入れる。
 # DB には触らない。robots.txt で禁止されているページは読まない。くわしくは docs/products.md
 
 on:
@@ -46,7 +46,7 @@ jobs:
         run: |
           git config user.name "product-watch"
           git config user.email "product-watch@users.noreply.github.com"
-          git add data/products
+          git add frontend/content/products/state.json frontend/content/products/events.json
           git diff --cached --quiet && { echo "変わりなし"; exit 0; }
           git commit -m "予約・新商品: 見つけた変化を記録 [skip ci]"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done; exit 1

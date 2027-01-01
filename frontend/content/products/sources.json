@@ -1,0 +1,99 @@
+[
+ {
+  "id": "encore-news",
+  "name": "アイカツ！アンコール公式 ニュース",
+  "url": "https://dcd.aikatsu.com/encore/news/",
+  "mode": "links",
+  "include": "#(グッズ|カード|キャンペーン)|発売|ふろく|商品|増産|再販|重版",
+  "auto": true
+ },
+ {
+  "id": "encore-goods",
+  "name": "アイカツ！アンコール公式 関連商品",
+  "url": "https://dcd.aikatsu.com/encore/news/007.php",
+  "mode": "page",
+  "auto": true
+ },
+ {
+  "id": "bandai-toy",
+  "name": "バンダイ トイ アイカツ！シリーズ",
+  "url": "https://toy.bandai.co.jp/ja/series/aikatsu/",
+  "mode": "links",
+  "include": "/ja/item/",
+  "auto": true
+ },
+ {
+  "id": "ciao-tag",
+  "name": "ちゃおプラス（アイカツ！アンコール）",
+  "url": "https://ciao.shogakukan.co.jp/topics/tag/アイカツ！アンコール/",
+  "mode": "links",
+  "include": "/topics/\\d+",
+  "auto": true
+ },
+ {
+  "id": "ciao-topics",
+  "name": "ちゃおプラス 記事一覧",
+  "url": "https://ciao.shogakukan.co.jp/topics/",
+  "mode": "links",
+  "include": "アイカツ|来月号予告|月号発売中",
+  "auto": true
+ },
+ {
+  "id": "ichiban-kuji",
+  "name": "一番くじ倶楽部",
+  "url": "https://1kuji.com/",
+  "mode": "links",
+  "include": "アイカツ|aikatsu",
+  "auto": true
+ },
+ {
+  "id": "aikatsu-style",
+  "name": "プレミアムバンダイ アイカツ！スタイル",
+  "url": "https://p-bandai.jp/aikatsu-designmart/",
+  "mode": "links",
+  "include": "アンコール|カード",
+  "auto": true
+ },
+ {
+  "id": "all-aikatsu",
+  "name": "オールアイカツ！公式ポータル",
+  "url": "https://www.aikatsu.com/",
+  "auto": false,
+  "why": "画面をブラウザで組み立てる作りで、文字が取れない"
+ },
+ {
+  "id": "p-bandai-items",
+  "name": "プレミアムバンダイ 商品ページ",
+  "url": "https://p-bandai.jp/brand/b0101/",
+  "auto": false,
+  "why": "機械での読み取りには中身を返さない（回避はしない）"
+ },
+ {
+  "id": "amazon",
+  "name": "Amazon",
+  "url": "https://www.amazon.co.jp/",
+  "auto": false,
+  "why": "利用規約で自動の情報収集が禁止。値段・在庫は載せず、リンクだけ置く"
+ },
+ {
+  "id": "rakuten",
+  "name": "楽天市場",
+  "url": "https://www.rakuten.co.jp/",
+  "auto": false,
+  "why": "公式の API にはアプリIDが要る。今はリンクだけ置く"
+ },
+ {
+  "id": "amiami",
+  "name": "あみあみ",
+  "url": "https://www.amiami.jp/",
+  "auto": false,
+  "why": "robots.txt が機械から読めず、許可を確かめられない"
+ },
+ {
+  "id": "x",
+  "name": "公式X",
+  "url": "https://x.com/aikatsu_dcd",
+  "auto": false,
+  "why": "robots.txt で禁止"
+ }
+]
