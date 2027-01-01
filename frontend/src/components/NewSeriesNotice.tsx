@@ -16,7 +16,7 @@ const NOTICE_DAYS = 14;
 
 /** 新しい機能のお知らせ（2027-01-01〜、ユーザー指示「お知らせに載せる」）。日付から NEWS_DAYS 日のあいだ、いちばん上に出す */
 const NEWS: { date: string; href: string; text: string }[] = [
-  { date: "2027-01-01", href: "/album", text: "アルバム機能ができました。もっているカードを登録して、LINEで保存できます" },
+  { date: "2027-01-01", href: "/album", text: "アルバム機能実装！\n持っているカードを登録して、コレクションをひと目でチェックしよう！" },
 ];
 const NEWS_DAYS = 30;
 
@@ -54,8 +54,8 @@ export function NewSeriesNotice({ countBySeries }: { countBySeries: Record<strin
       </div>
       <div className="new-cards-row">
         {news.map((n) => (
-          <Link key={n.href} href={n.href} className="new-cards-item">
-            {md(n.date)} {n.text}
+          <Link key={n.href} href={n.href} className="new-cards-item" style={{ whiteSpace: "pre-line" }}>
+            {`${md(n.date)} ${n.text}`}
           </Link>
         ))}
         {notices.map((r) => (
