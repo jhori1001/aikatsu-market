@@ -26,6 +26,8 @@ export function AlbumTop({ cards, sets }: { cards: AlbumCard[]; sets: { slug: st
 
   return (
     <>
+      <AlbumLine />
+
       <div className="al-sum">
         <div className="al-ring" role="img" aria-label={`${p}%そろった`}>
           <svg viewBox="0 0 118 118" aria-hidden="true">
@@ -110,8 +112,6 @@ export function AlbumTop({ cards, sets }: { cards: AlbumCard[]; sets: { slug: st
           </div>
         </>
       ) : null}
-
-      <AlbumLine />
     </>
   );
 }

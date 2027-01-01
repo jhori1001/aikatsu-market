@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { checkLogin, deleteServerData, loginUrl, logout, syncAlbum, useAlbum, MAX_COUNT } from "@/lib/album";
 import { thumbUrl } from "@/components/CardThumb";
 import type { AlbumCard } from "@/lib/albumCards";
@@ -28,26 +28,23 @@ export function AlbumImg({ card }: { card: Pick<AlbumCard, "official_code" | "na
 }
 
 const MESSAGE: Record<string, string> = {
-  ok: "LINEとつながりました。アルバムは自動で保存されます。",
+  ok: "LINEとつながりました。これからは自動で保存されます。",
   cancel: "LINEログインをやめました。アルバムはこの端末に残っています。",
   error: "LINEログインがうまくいきませんでした。もう一度おためしください。",
 };
 
-/** LINE連携の箱（アルバムのトップの下）。LINE の設定がまだのあいだは、端末だけの保存だと伝える */
+/** LINE連携の箱（アルバムのトップのいちばん上。2027-01-01、ユーザー指示「一番上に設置して」）。LINE の設定がまだのあいだは、端末だけの保存だと伝える */
 export function AlbumLine() {
   const { linked, sync } = useAlbum();
   const [state, setState] = useState<"loading" | "off" | "on">("loading");
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const box = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const result = q.get("line");
     if (result) {
       setNotice(MESSAGE[result] ?? null);
-      // LINE から戻ってきたら、結果の出るこの箱まで送る
-      setTimeout(() => box.current?.scrollIntoView({ block: "center" }), 100);
       window.history.replaceState(null, "", window.location.pathname);
     }
     void checkLogin().then((me) => {
@@ -63,7 +60,7 @@ export function AlbumLine() {
   };
 
   return (
-    <section className="al-line" ref={box}>
+    <section className="al-line">
       {notice ? (
         <p className="al-notice" role="status">
           {notice}
@@ -75,13 +72,15 @@ export function AlbumLine() {
             LINE連携中
             <span className={`al-sync ${sync}`}>{sync === "saving" ? "保存中…" : sync === "failed" ? "まだ保存できていません" : "保存ずみ"}</span>
           </h2>
-          <p>機種変更しても、同じLINEでログインするとアルバムが戻ります。</p>
           {sync === "failed" ? (
             <button type="button" className="al-sub" onClick={() => void syncAlbum()}>
               もう一度保存する
             </button>
           ) : null}
-          <div className="al-links">
+          <details>
+            <summary>連携の設定</summary>
+            <p>機種変更しても、同じLINEでログインするとアルバムが戻ります。</p>
+            <div className="al-links">
             <button
               type="button"
               disabled={busy}
@@ -103,23 +102,26 @@ export function AlbumLine() {
               連携をやめてデータを消す
             </button>
           </div>
+          </details>
         </>
       ) : (
         <>
-          <h2>アルバムを消えないようにする</h2>
-          <p>いまは、この端末の中だけに保存されています。機種変更をしたり、ブラウザのデータを消したりすると、一緒に消えます。</p>
-          {state === "on" ? (
+          <h2>LINEでアルバムを保存</h2>
+          <p>機種変更しても、登録したカードが消えません。</p>
+          {state === "off" ? (
+            <small>LINE連携は準備中です。いまはこの端末の中に保存されます。</small>
+          ) : (
             <>
               <a className="al-line-btn" href={loginUrl("/album")} rel="nofollow">
-                LINEでログインして保存
+                LINEでログイン
               </a>
               <small>
-                LINEの名前・アイコン・友だちは受け取りません。メッセージも送りません。<Link href="/privacy">くわしく</Link>
+                ログインしない場合は、この端末の中だけに保存されます。
+                <br />
+                LINEの名前・アイコン・友だちは受け取りません。<Link href="/privacy">くわしく</Link>
               </small>
             </>
-          ) : state === "off" ? (
-            <small>LINE連携は準備中です。</small>
-          ) : null}
+          )}
         </>
       )}
     </section>
