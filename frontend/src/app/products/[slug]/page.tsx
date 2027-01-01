@@ -41,6 +41,7 @@ export default async function ProductPage({ params }: Props) {
   cards ??= getAlbumCards();
   const all = await cards;
   const got = p.cards.codes.map((c) => all.find((x) => x.official_code === c)).filter((c): c is AlbumCard => !!c);
+  const priced = got.some((c) => c.price != null);
   const total = got.reduce((n, c) => n + (c.price ?? 0), 0);
   const related = PRODUCTS.filter((x) => x.slug !== p.slug)
     .map((x) => ({ x, n: (x.category === p.category ? 2 : 0) + (x.cards.game === p.cards.game ? 1 : 0) + (x.released ? 0 : 1) }))
@@ -141,14 +142,14 @@ export default async function ProductPage({ params }: Props) {
       {got.length ? (
         <section className="pd-group">
           <h2>
-            付くカードの相場 <small>押すとカードのページへ</small>
+            {priced ? "付くカードの相場" : "付くカード"} <small>押すとカードのページへ</small>
           </h2>
           <div className="pd-cards">
             {got.map((c) => (
               <Link key={c.official_code} href={`/cards/${encodeURIComponent(c.official_code)}`}>
                 <CardArt card={c} showChip={false} />
                 <span>{c.name}</span>
-                <b>{c.price == null ? "相場なし" : yen(c.price)}</b>
+                {c.price != null ? <b>{yen(c.price)}</b> : priced ? <b>相場なし</b> : null}
               </Link>
             ))}
           </div>
