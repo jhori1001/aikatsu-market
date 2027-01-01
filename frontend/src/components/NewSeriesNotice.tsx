@@ -14,6 +14,12 @@ const RELEASES: { series: string; label: string; date: string }[] = [
 
 const NOTICE_DAYS = 14;
 
+/** 新しい機能のお知らせ（2027-01-01〜、ユーザー指示「お知らせに載せる」）。日付から NEWS_DAYS 日のあいだ、いちばん上に出す */
+const NEWS: { date: string; href: string; text: string }[] = [
+  { date: "2027-01-01", href: "/album", text: "アルバム機能ができました。もっているカードを登録して、LINEで保存できます" },
+];
+const NEWS_DAYS = 30;
+
 /**
  * 新弾のお知らせの下に、いつも出しておくリンク（2026-12-18〜、ユーザー指示
  * 「アプリ化する方法って記事作成して、お知らせの新弾追加のお知らせの下にリンク表示して」）
@@ -32,12 +38,14 @@ function md(d: string): string {
 
 export function NewSeriesNotice({ countBySeries }: { countBySeries: Record<string, number> }) {
   const today = todayJst();
-  const notices = RELEASES.filter((r) => {
-    const end = new Date(`${r.date}T00:00:00Z`);
-    end.setUTCDate(end.getUTCDate() + NOTICE_DAYS);
-    return r.date <= today && today < end.toISOString().slice(0, 10) && (countBySeries[r.series] ?? 0) > 0;
-  }).sort((a, b) => (a.date < b.date ? 1 : -1));
-  if (notices.length === 0 && PINNED.length === 0) return null;
+  const live = (date: string, days: number) => {
+    const end = new Date(`${date}T00:00:00Z`);
+    end.setUTCDate(end.getUTCDate() + days);
+    return date <= today && today < end.toISOString().slice(0, 10);
+  };
+  const news = NEWS.filter((n) => live(n.date, NEWS_DAYS));
+  const notices = RELEASES.filter((r) => live(r.date, NOTICE_DAYS) && (countBySeries[r.series] ?? 0) > 0).sort((a, b) => (a.date < b.date ? 1 : -1));
+  if (news.length === 0 && notices.length === 0 && PINNED.length === 0) return null;
 
   return (
     <section className="rank-section new-cards-notice">
@@ -45,6 +53,11 @@ export function NewSeriesNotice({ countBySeries }: { countBySeries: Record<strin
         <h2 className="section-head-title">お知らせ</h2>
       </div>
       <div className="new-cards-row">
+        {news.map((n) => (
+          <Link key={n.href} href={n.href} className="new-cards-item">
+            {md(n.date)} {n.text}
+          </Link>
+        ))}
         {notices.map((r) => (
           <Link key={r.series} href={`/cards?series=${encodeURIComponent(r.series)}`} className="new-cards-item">
             {md(r.date)} {r.label}（{countBySeries[r.series]}枚）を追加しました
