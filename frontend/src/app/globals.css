@@ -5306,3 +5306,8 @@ button.bd-pocket { cursor: pointer; }
   .segmented { max-width: 100%; }
   .segmented button, .segmented a { min-width: 0; padding-left: 6px; padding-right: 6px; font-size: 12px; }
 }
+
+/* 題名の横の「毎日7時更新！」と、お知らせの右端の「アプリ化方法」（2027-01-01、ユーザー指示） */
+.site-header .brand { display: inline-flex; align-items: center; }
+.brand small { margin-left: 7px; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: #b3306b; font-size: 10.5px; font-weight: 800; line-height: 1.6; letter-spacing: 0; }
+.notice-app { color: #1a66d6; }

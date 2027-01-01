@@ -113,6 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="site-header-inner">
             <Link href="/" className="brand">
               カド<span>ソバ</span>
+              <small>毎日7時更新！</small>
             </Link>
             <nav className="site-nav">
               {NAV.map((item) => (

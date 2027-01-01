@@ -17,19 +17,13 @@ const NOTICE_DAYS = 14;
 /** 新しい機能のお知らせ（2027-01-01〜、ユーザー指示「お知らせに載せる」）。日付から NEWS_DAYS 日のあいだ、いちばん上に出す */
 const NEWS: { date: string; href?: string; text: string }[] = [
   { date: "2027-01-01", href: "/products", text: "予約・新商品情報のページができました！" },
-  // 押す先の無いお知らせは、リンクに見えないように黒い文字で出す
-  { date: "2027-01-01", text: "毎朝7時に金額が更新されるようになりました" },
+  // 「毎日7時更新！」はヘッダーの題名の横に移した（2027-01-01、ユーザー指示）。href を書かなければ黒い文字で出る
   { date: "2027-01-01", href: "/album", text: "アルバム機能実装！\n持っているカードを登録して、コレクションをひと目でチェックしよう！" },
 ];
 const NEWS_DAYS = 30;
 
-/**
- * 新弾のお知らせの下に、いつも出しておくリンク（2026-12-18〜、ユーザー指示
- * 「アプリ化する方法って記事作成して、お知らせの新弾追加のお知らせの下にリンク表示して」）
- */
-const PINNED: { href: string; text: string }[] = [
-  { href: "/column/2026-12-18-add-to-home-screen", text: "アプリ化方法" },
-];
+/** いつも出しておくリンク。お知らせの見出しの右端（2027-01-01〜、ユーザー指示「アプリ化方法、お知らせの右端に設置しといて」） */
+const PINNED = { href: "/column/2026-12-18-add-to-home-screen", text: "アプリ化方法" };
 
 function todayJst(): string {
   return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
@@ -48,13 +42,16 @@ export function NewSeriesNotice({ countBySeries }: { countBySeries: Record<strin
   };
   const news = NEWS.filter((n) => live(n.date, NEWS_DAYS));
   const notices = RELEASES.filter((r) => live(r.date, NOTICE_DAYS) && (countBySeries[r.series] ?? 0) > 0).sort((a, b) => (a.date < b.date ? 1 : -1));
-  if (news.length === 0 && notices.length === 0 && PINNED.length === 0) return null;
 
   return (
     <section className="rank-section new-cards-notice">
       <div className="section-head accent-pink">
         <h2 className="section-head-title">お知らせ</h2>
+        <Link href={PINNED.href} className="section-more notice-app">
+          {PINNED.text}
+        </Link>
       </div>
+      {news.length + notices.length > 0 ? (
       <div className="new-cards-row">
         {news.map((n) =>
           n.href ? (
@@ -72,12 +69,8 @@ export function NewSeriesNotice({ countBySeries }: { countBySeries: Record<strin
             {md(r.date)} {r.label}（{countBySeries[r.series]}枚）を追加しました
           </Link>
         ))}
-        {PINNED.map((p) => (
-          <Link key={p.href} href={p.href} className="new-cards-item">
-            {p.text}
-          </Link>
-        ))}
       </div>
+      ) : null}
     </section>
   );
 }
