@@ -54,8 +54,8 @@ export const viewport: Viewport = {
 
 const NAV: { href: string; label: string }[] = [
   { href: "/cards", label: "カード" },
-  { href: "/products", label: "予約・新商品" },
   { href: "/album", label: "アルバム" },
+  { href: "/products", label: "予約・新商品" },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

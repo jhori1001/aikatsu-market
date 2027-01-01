@@ -31,8 +31,8 @@ const TABS: { href: string; label: string; icon: keyof typeof ICON }[] = [
   { href: "/", label: "ホーム", icon: "home" },
   { href: "/cards", label: "カード", icon: "cards" },
   { href: "/ranking", label: "ランキング", icon: "rank" },
-  { href: "/products", label: "新商品", icon: "gift" },
   { href: "/album", label: "アルバム", icon: "album" },
+  { href: "/products", label: "新商品", icon: "gift" },
 ];
 
 export function BottomNav() {
