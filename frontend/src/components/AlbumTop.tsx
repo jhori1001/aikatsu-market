@@ -36,6 +36,15 @@ export function AlbumTop({ cards, sets }: { cards: AlbumCard[]; sets: { slug: st
     <div className="bs">
       <AlbumLine />
 
+      {/* アルバムだけのお知らせ（2027-01-02〜、ユーザー指示「アルバムのところだけに表示でいいよ」）。ひとことポストの要望から作った2つ */}
+      <div className="bs-news">
+        <b>アルバムの機能に以下を実装しました！</b>
+        <ul>
+          <li>まとめて登録で枚数も入力OK</li>
+          <li>レアリティ順などの並べかえ</li>
+        </ul>
+      </div>
+
       <section className="bs-sum" aria-label="わたしのコレクション">
         <div className="bs-total">
           <span>わたしの総資産</span>
