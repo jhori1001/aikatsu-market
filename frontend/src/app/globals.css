@@ -4439,7 +4439,7 @@ th.num {
 .new-cards-item {
   display: block;
   /* 押せると分かるように色をつける（2027-01-01、ユーザー指示「リンクかどうか判断できないから、色つけて」） */
-  color: var(--accent-dark);
+  color: #1a66d6; /* リンクの色は見慣れた青に（ユーザー指示） */
   font-weight: 700;
   text-decoration: none;
   font-size: 13.5px;
