@@ -15,10 +15,5 @@ export const metadata: Metadata = {
 
 export default async function AlbumPage() {
   const cards = await getAlbumCards();
-  return (
-    <>
-      <h1 className="page-title">アルバム</h1>
-      <AlbumTop cards={cards} sets={albumSets(cards).map((slug) => ({ slug, label: setLabel(slug) }))} />
-    </>
-  );
+  return <AlbumTop cards={cards} sets={albumSets(cards).map((slug) => ({ slug, label: setLabel(slug) }))} />;
 }
