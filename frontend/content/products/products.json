@@ -4,7 +4,7 @@
   {
    "slug": "dress-up-collection",
    "name": "アイカツ！アンコール ドレスアップコレクション",
-   "short": "ドレスアップコレクション（パック・20パック入りBOX）",
+   "short": "ドレスアップコレクション（パック）",
    "category": "pack",
    "status": "確認中",
    "statusNote": "店によって受付・停止が入れかわっています。下の「お店ごとの状況」と各店のページで確かめてください。",
@@ -17,12 +17,13 @@
    ],
    "maker": "バンダイ",
    "announced": "2026-11-13",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": true,
    "cards": {
     "text": "1パックにアイカツ！カード3枚。全51種（N 18・R 15・PR 12・ER 3・パラレル 3）。ここでしか手に入らないカードが入ります。",
-    "codes": []
+    "codes": [],
+    "game": true
    },
    "shops": [
     {
@@ -82,12 +83,13 @@
      "公式サイトで発売が発表されました"
     ]
    ],
-   "exact": false
+   "exact": false,
+   "only": null
   },
   {
    "slug": "ciao-2027-03",
    "name": "ちゃお 2027年3月号",
-   "short": "ちゃお3月号（アイカツ！カードつき）",
+   "short": "ちゃお3月号",
    "category": "magazine",
    "status": "確認中",
    "statusNote": "雑誌なので、発売日に書店やコンビニに並びます。ネットの予約の受付は、お店のページで確かめてください。",
@@ -99,12 +101,13 @@
    ],
    "maker": "小学館",
    "announced": "2026-12-28",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": true,
    "cards": {
     "text": "アイカツ！アンコールのカードがふろくにつきます。どのカードかは、まだ発表されていません。",
-    "codes": []
+    "codes": [],
+    "game": true
    },
    "shops": [],
    "asins": [
@@ -128,7 +131,7 @@
    "points": [
     "カードの名前と番号は、まだ発表されていません。分かりしだいこのページに足します",
     "これまでの付録カードは、11月号が EP-037・038、2月号が EP-076 でした",
-    "ほかに、ファイル・プロフシート・カプセルシールの「友活3点ふろく」がつきます"
+    "ほかに、ちゃおキャラカードや友活プロフシートなどのふろくがつきます"
    ],
    "howto": [
     "書店・コンビニで、2月3日ごろに発売されます（地域によって前後します）",
@@ -146,12 +149,13 @@
      "ちゃおプラスの来月号予告で、カードがつくことが発表されました"
     ]
    ],
-   "exact": false
+   "exact": false,
+   "only": null
   },
   {
    "slug": "card-holder",
    "name": "アイカツ！アンコール カードホルダー",
-   "short": "カードホルダー（全8種・カードつき）",
+   "short": "カードホルダー（全8種）",
    "category": "case",
    "status": "確認中",
    "statusNote": "プレミアムバンダイの受注は終わっています。ほかのお店の予約は、店ごとに受付がちがいます。",
@@ -164,12 +168,13 @@
    ],
    "maker": "バンダイ",
    "announced": "2026-11-27",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": true,
    "cards": {
     "text": "オリジナルデザインのアイカツ！カードが1個に1枚（全8種）。ホルダーとカードの組み合わせは決まっています。",
-    "codes": []
+    "codes": [],
+    "game": true
    },
    "shops": [
     {
@@ -227,7 +232,8 @@
      "プレミアムバンダイの受注が終わりました"
     ]
    ],
-   "exact": false
+   "exact": false,
+   "only": null
   },
   {
    "slug": "official-fanbook-encore1",
@@ -244,7 +250,7 @@
    ],
    "maker": "小学館",
    "announced": "2026-12-11",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": true,
    "cards": {
@@ -253,7 +259,8 @@
      "EP-050_N",
      "EP-051_N",
      "EP-052_N"
-    ]
+    ],
+    "game": true
    },
    "shops": [],
    "asins": [
@@ -311,12 +318,13 @@
      "発売"
     ]
    ],
-   "exact": true
+   "exact": true,
+   "only": null
   },
   {
    "slug": "perfume-hand",
    "name": "Lil’Carry アイカツ！ パフュームハンド",
-   "short": "パフュームハンド（ハンドクリーム・カードつき）",
+   "short": "パフュームハンド（ハンドクリーム）",
    "category": "cosme",
    "status": "予約終了",
    "statusNote": "プレミアムバンダイの予約は2026年10月8日で終わりました。1月18日からは、お店でも発売される予定です。",
@@ -328,12 +336,15 @@
    ],
    "maker": "バンダイ",
    "announced": "2026-08-03",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": true,
    "cards": {
-    "text": "アイカツ！カードが1枚つきます（全2種どちらも同じデザイン）。番号は確認中です。",
-    "codes": []
+    "text": "「ピンクリボンつきフリルシャツ」が1枚（全2種どちらも同じデザイン）。",
+    "codes": [
+     "EP-006_N"
+    ],
+    "game": true
    },
    "shops": [
     {
@@ -354,6 +365,10 @@
     {
      "label": "プレミアムバンダイの商品ページ",
      "url": "https://p-bandai.jp/item/item-1000255100/"
+    },
+    {
+     "label": "バンダイライフスタイルの商品ページ",
+     "url": "https://bandai-lifestyle.jp/products/details.php?detail=4582770170016000"
     }
    ],
    "watch": [
@@ -363,7 +378,7 @@
    "summary": "「オーロラキスコーデ」と「ゴスマジックコーデ」をイメージした、羽のチャームつきハンドクリームです。ゲームで使えるアイカツ！カードが1枚ついてきます。",
    "points": [
     "全2種。使い終わったら、羽のチャームをキーホルダーとして使えます",
-    "カードのデザインは2種類とも同じです",
+    "カードは「ピンクリボンつきフリルシャツ」。2種類とも同じカードです",
     "バラエティショップやドラッグストアなどでも発売される予定です"
    ],
    "howto": [
@@ -381,7 +396,8 @@
      "プレミアムバンダイの予約が終わりました"
     ]
    ],
-   "exact": true
+   "exact": true,
+   "only": null
   },
   {
    "slug": "aikatsuphone-encore",
@@ -398,7 +414,7 @@
    ],
    "maker": "バンダイ",
    "announced": "2026-08-27",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": false,
    "cards": {
@@ -407,7 +423,8 @@
      "EP-007_N",
      "EP-008_N",
      "EP-009_N"
-    ]
+    ],
+    "game": true
    },
    "shops": [],
    "asins": [
@@ -449,7 +466,8 @@
      "発売"
     ]
    ],
-   "exact": true
+   "exact": true,
+   "only": null
   },
   {
    "slug": "aikatsuphone-carry",
@@ -466,14 +484,15 @@
    ],
    "maker": "バンダイ",
    "announced": "2026-08-27",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": false,
    "cards": {
     "text": "アイカツ！カードが1枚つきます（ピンクリボンカチューシャ）。",
     "codes": [
      "EP-010_N"
-    ]
+    ],
+    "game": true
    },
    "shops": [],
    "asins": [
@@ -509,7 +528,8 @@
      "発売"
     ]
    ],
-   "exact": true
+   "exact": true,
+   "only": null
   },
   {
    "slug": "aikatsuphone-debut-set",
@@ -526,7 +546,7 @@
    ],
    "maker": "バンダイ",
    "announced": "2026-08-27",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": false,
    "cards": {
@@ -536,7 +556,8 @@
      "EP-008_N",
      "EP-009_N",
      "EP-010_N"
-    ]
+    ],
+    "game": true
    },
    "shops": [],
    "asins": [
@@ -572,7 +593,8 @@
      "発売"
     ]
    ],
-   "exact": true
+   "exact": true,
+   "only": null
   },
   {
    "slug": "ouen-starlight",
@@ -589,7 +611,7 @@
    ],
    "maker": "バンダイ",
    "announced": "2026-08-27",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": false,
    "cards": {
@@ -600,7 +622,8 @@
      "EP-013_N",
      "EP-014_N",
      "EP-015_N"
-    ]
+    ],
+    "game": true
    },
    "shops": [],
    "asins": [
@@ -668,7 +691,8 @@
      "クール・ポップのカードの裏面について、公式からお知らせ"
     ]
    ],
-   "exact": true
+   "exact": true,
+   "only": null
   },
   {
    "slug": "one-pocket-file",
@@ -685,12 +709,13 @@
    ],
    "maker": "バンダイ",
    "announced": "2026-10-05",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": false,
    "cards": {
     "text": "アイカツ！カードはつきません。限定デザインのアイカツパスが1枚つきます。",
-    "codes": []
+    "codes": [],
+    "game": false
    },
    "shops": [],
    "asins": [
@@ -730,12 +755,13 @@
      "発売"
     ]
    ],
-   "exact": true
+   "exact": true,
+   "only": null
   },
   {
    "slug": "ciao-2027-02",
    "name": "ちゃお 2027年2月号",
-   "short": "ちゃお2月号（アイカツ！カードつき）",
+   "short": "ちゃお2月号",
    "category": "magazine",
    "status": "発売中",
    "statusNote": "3月号が出る2月3日ごろまでが、書店に並ぶ目安です。",
@@ -747,14 +773,15 @@
    ],
    "maker": "小学館",
    "announced": "2026-12-03",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": false,
    "cards": {
     "text": "「ピンクパレードベスト&スカート」が1枚。",
     "codes": [
      "EP-076_N"
-    ]
+    ],
+    "game": true
    },
    "shops": [],
    "asins": [
@@ -799,7 +826,8 @@
      "発売"
     ]
    ],
-   "exact": true
+   "exact": true,
+   "only": null
   },
   {
    "slug": "card-gummy",
@@ -817,12 +845,13 @@
    ],
    "maker": "バンダイ キャンディ事業部",
    "announced": "2026-11-20",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": false,
    "cards": {
     "text": "メタリックプラカード1枚（全24種）。コレクション用のカードです。「アイカツ！アンコール」のゲームで使えるという案内はありません。",
-    "codes": []
+    "codes": [],
+    "game": false
    },
    "shops": [
     {
@@ -866,7 +895,8 @@
      "プレミアムバンダイでBOXの予約が始まりました"
     ]
    ],
-   "exact": false
+   "exact": false,
+   "only": null
   },
   {
    "slug": "ichiban-kuji-aikatsu-series",
@@ -883,12 +913,13 @@
    ],
    "maker": "BANDAI SPIRITS",
    "announced": "2026-12-24",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": false,
    "cards": {
     "text": "ゲームで使えるカードが入るかは、まだ分かっていません。",
-    "codes": []
+    "codes": [],
+    "game": false
    },
    "shops": [],
    "asins": [],
@@ -907,7 +938,7 @@
    "points": [
     "ラストワン賞は、データカードダスのゲーム機の形をした貯金箱",
     "全部の賞の内容は、これから発表されます",
-    "12月のアンコールのくじ（一番くじちょこっと）には、ゲームで使えるカードつきの賞がありました"
+    "12月の「一番くじちょこっと」には、D賞にゲームで使えるカードがついていました"
    ],
    "howto": [
     "ローソン・ミニストップ・書店・ホビーショップ・一番くじ公式ショップ・一番くじONLINEなど",
@@ -920,7 +951,8 @@
      "商品ページが更新され、景品の一部が公開されました"
     ]
    ],
-   "exact": true
+   "exact": true,
+   "only": null
   },
   {
    "slug": "ichiban-kuji-chokotto-encore",
@@ -937,17 +969,29 @@
    ],
    "maker": "BANDAI SPIRITS",
    "announced": "2026-11-25",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": false,
    "cards": {
-    "text": "D賞「アイカツ！アンコール カードケース」に、ゲームで使える限定カードがつきます。番号は確認中です。",
-    "codes": []
+    "text": "D賞「アイカツ！アンコール カードケース」に、ゲームで使えるアイカツ！カードがつきます。対象のカードは全6種です。",
+    "codes": [
+     "EP-023_N",
+     "EP-024_N",
+     "EP-025_N",
+     "EP-026_N",
+     "EP-027_N",
+     "EP-028_N"
+    ],
+    "game": true
    },
    "shops": [],
    "asins": [],
    "keyword": "一番くじちょこっと アイカツ！アンコール",
    "official": [
+    {
+     "label": "一番くじ倶楽部の商品ページ",
+     "url": "https://1kuji.com/products/aikatsu8"
+    },
     {
      "label": "公式の関連商品ページ",
      "url": "https://dcd.aikatsu.com/encore/news/007.php"
@@ -973,7 +1017,8 @@
      "発売"
     ]
    ],
-   "exact": true
+   "exact": true,
+   "only": null
   },
   {
    "slug": "admission-set",
@@ -990,12 +1035,13 @@
    ],
    "maker": "バンダイ",
    "announced": "2026-10-08",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": false,
    "cards": {
     "text": "銀色の箔押しのアイカツ！カード6種と、学生証デザインのアイカツパスがつきます。",
-    "codes": []
+    "codes": [],
+    "game": true
    },
    "shops": [
     {
@@ -1035,7 +1081,8 @@
      "二次受注が終わりました"
     ]
    ],
-   "exact": false
+   "exact": false,
+   "only": "プレミアムバンダイだけの商品です。ほかの通販では、定価より高い転売品のことがあります。"
   },
   {
    "slug": "miniature-holder",
@@ -1053,12 +1100,13 @@
    ],
    "maker": "バンダイ",
    "announced": "2026-08-27",
-   "checkedAt": "2027-01-01T22:20+09:00",
+   "checkedAt": "2027-01-01T21:30+09:00",
    "addedAt": "2027-01-01",
    "featured": false,
    "cards": {
     "text": "ゲームで使えるカードはつきません。チャームはカードをミニチュアにしたものです。",
-    "codes": []
+    "codes": [],
+    "game": false
    },
    "shops": [],
    "asins": [],
@@ -1098,7 +1146,69 @@
      "発売"
     ]
    ],
-   "exact": true
+   "exact": true,
+   "only": null
+  },
+  {
+   "slug": "shimamura-goods",
+   "name": "しまむら「アイカツ！」グッズ（アイカツ！カードつき）",
+   "short": "しまむらのアイカツ！グッズ",
+   "category": "goods",
+   "status": "発売中",
+   "statusNote": "2026年10月31日に発売されました。数に限りがあり、残りは店舗によってちがいます。",
+   "statusBy": "official",
+   "releaseDate": "2026-10-31",
+   "releaseText": "2026年10月31日（土）",
+   "price": [
+    "商品によってちがいます"
+   ],
+   "maker": "しまむら",
+   "announced": "2026-10-31",
+   "checkedAt": "2027-01-01T21:30+09:00",
+   "addedAt": "2027-01-01",
+   "featured": false,
+   "cards": {
+    "text": "一部の商品に、エンジェリーベアのカード（全4種）がつきます。カードがつくのは店頭の商品だけです。",
+    "codes": [
+     "EP-019_N",
+     "EP-020_N",
+     "EP-021_N",
+     "EP-022_N"
+    ],
+    "game": true
+   },
+   "shops": [],
+   "asins": [],
+   "keyword": "アイカツ しまむら",
+   "official": [
+    {
+     "label": "公式の関連商品ページ",
+     "url": "https://dcd.aikatsu.com/encore/news/007.php"
+    }
+   ],
+   "watch": [
+    "https://dcd.aikatsu.com/encore/news/007.php"
+   ],
+   "restock": null,
+   "summary": "しまむらで発売された『アイカツ！』『アイカツスターズ！』のグッズです。店頭の一部の商品に、エンジェリーベアのアイカツ！カードがつきます。",
+   "points": [
+    "カードは、トップス・スカート・スニーカー・リボンの4種。そろえると1つのコーデになります",
+    "オンラインストア（しまむらパーク）の商品には、カードはつきません",
+    "カードがつかない商品もあります。あとからカードだけをもらうことはできません"
+   ],
+   "howto": [
+    "買う前に、商品にカードがついているかを必ず見てください",
+    "売り切れているときは、フリマでカードだけをさがす方法もあります。下の相場を目安にしてください"
+   ],
+   "faq": [],
+   "history": [
+    [
+     "2026-10-31",
+     "しまむらで発売"
+    ]
+   ],
+   "exact": true,
+   "only": "しまむらのお店で売られた商品です。通販サイトへのボタンは置いていません。"
   }
  ],
  "perks": [
@@ -1113,6 +1223,30 @@
     "EP-005_N"
    ],
    "url": "https://p-bandai.jp/aikatsu-style/special-1000019534/",
+   "checkedAt": "2027-01-01"
+  },
+  {
+   "title": "アイカツ！オフィシャルストア 購入特典カード",
+   "text": "秋葉原・京都・名古屋の「バンダイナムコ Cross Store」で、買い物の特典としてカード（全3種）がもらえます。もらえる条件と残りは、お店の案内で確かめてください。",
+   "from": "2026-10-08",
+   "to": null,
+   "cards": [
+    "EP-016_N",
+    "EP-017_N",
+    "EP-018_N"
+   ],
+   "url": "https://bandainamco-am.co.jp/official_shop/aikatsu/",
+   "checkedAt": "2027-01-01"
+  },
+  {
+   "title": "2弾 店頭配布キャンペーン",
+   "text": "お店の人に「アイカツ！カードください！」と声をかけると、「レジェンダリーチェックリボン」が1人1枚もらえます。なくなりしだい終了で、実施していないお店もあります。",
+   "from": "2026-12-19",
+   "to": null,
+   "cards": [
+    "EP-041_R"
+   ],
+   "url": "https://dcd.aikatsu.com/encore/news/016.php",
    "checkedAt": "2027-01-01"
   }
  ]

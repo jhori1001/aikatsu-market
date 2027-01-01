@@ -34,6 +34,8 @@ KINDS = [
     ("予約開始", r"(予約|受注).{0,10}(開始|スタート|受付中)|予約受付"),
     ("付属カード", r"(付属|付録|ふろく|封入|特典).{0,30}カード|カード.{0,12}(付属|付き|つき|付録|ふろく)"),
 ]
+#: 権利の表記や、日替わりの「ほかの商品」の日付だけの行は、変わっても意味がない
+NOISE = re.compile(r"^(©|\(C\)|（C）)|^\d{4}\.\d+(\.\d+)?発[売送]$|^販売価格:$|^\(税込\)$", re.I)
 MAX_EVENTS, NEW_LINKS = 300, 6
 
 
@@ -48,7 +50,7 @@ def lines_of(r: dict) -> list[str]:
     out: list[str] = []
     for x in r["text"].split("\n"):
         x = re.sub(r"\s+", " ", x).strip()[:300]
-        if x and RELEVANT.search(x) and not (len(x) > 3 and x in joined) and x not in out:
+        if x and RELEVANT.search(x) and not NOISE.search(x) and not (len(x) > 3 and x in joined) and x not in out:
             out.append(x)
     return out
 
@@ -122,7 +124,7 @@ def main() -> int:
         total += 1
         r = get(s["url"])
         rx = re.compile(s["include"], re.I)
-        found = {h.split("#")[0]: l for h, l in r["links"] if rx.search(h + " " + l)}
+        found = {h.split("#")[0].rstrip("/"): l for h, l in r["links"] if rx.search(h + " " + l)}
         if not r["ok"] or (not found and not r["links"]):
             print(f"× {s['url']} {r['why']}")
             continue

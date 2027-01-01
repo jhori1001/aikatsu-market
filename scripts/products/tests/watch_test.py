@@ -7,7 +7,7 @@ P=lambda t,l=():{"ok":True,"why":"許可","status":200,"url":"","title":"題","t
 j=lambda n:json.loads((d/n).read_text())
 (d/"products.json").write_text(json.dumps({"products":[{"slug":"a","watch":["A"]}]}))
 (d/"sources.json").write_text(json.dumps([{"id":"s","name":"S","url":"L","mode":"links","include":"goods","auto":True},{"id":"n","auto":False,"url":"N"}]))
-W["A"]=P("発売日 1月1日\n関係ない行\n別の記事の発売",[("x","別の記事の発売")]); W["L"]=P("",[("goods1","一"),("z","他")])
+W["A"]=P("発売日 1月1日\n関係ない行\n©円谷プロ\n2026.1.26発売\n別の記事の発売",[("x","別の記事の発売")]); W["L"]=P("",[("goods1","一"),("z","他")])
 n=0
 def ok(c,m):
     global n; n+=1; print("OK" if c else "NG",m); assert c
