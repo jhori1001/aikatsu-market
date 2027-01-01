@@ -52,7 +52,10 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-const NAV: { href: string; label: string }[] = [{ href: "/cards", label: "カード" }];
+const NAV: { href: string; label: string }[] = [
+  { href: "/cards", label: "カード" },
+  { href: "/album", label: "アルバム" },
+];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -1211,6 +1211,7 @@ button:active {
   grid-template-areas:
     "head  head"
     "art   price"
+    "own   own"
     "buy   buy"
     "chart chart";
   column-gap: 12px;
@@ -1280,6 +1281,7 @@ button:active {
     grid-template-areas:
       "art head"
       "art price"
+      "art own"
       "art buy"
       "art chart";
     column-gap: 24px;
@@ -4780,7 +4782,7 @@ th.num {
     bottom: 0;
     z-index: 30;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     padding: 3px 4px env(safe-area-inset-bottom);
     background: rgba(255, 255, 255, 0.94);
     -webkit-backdrop-filter: blur(10px);
@@ -4901,4 +4903,120 @@ th.num {
   .rk2-row { grid-template-columns: 28px 52px minmax(0, 1fr) auto; padding: 10px 16px; }
   .rk2-row.has-spark { grid-template-columns: 28px 52px minmax(0, 1fr) 110px 110px; gap: 14px; }
   .rk2-art, .rk2-art img { width: 52px; max-width: 52px; height: 72px; max-height: 72px; }
+}
+
+/* ---------------- アルバム（2027-01-01〜） ---------------- */
+.al-sum { display: flex; align-items: center; gap: 18px; margin-top: 10px; padding: 16px; background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); }
+.al-ring { position: relative; flex: none; width: 118px; height: 118px; }
+.al-ring svg { display: block; width: 100%; height: 100%; }
+.al-ring > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.al-ring b { font-size: 27px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.al-ring small { font-size: 11px; color: var(--text-dim); }
+.al-sum dl { margin: 0; min-width: 0; }
+.al-sum dt { font-size: 11.5px; color: var(--text-dim); }
+.al-sum dd { margin: 0 0 8px; font-size: 13px; font-weight: 700; line-height: 1.35; }
+.al-sum dd:last-child { margin-bottom: 0; }
+.al-sum dd b { margin-right: 2px; font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.al-sum dd small { display: block; font-size: 11px; font-weight: 500; color: var(--text-dim); }
+.al-hint { margin: 12px 0; padding: 10px 14px; border-radius: 14px; background: var(--accent-soft); font-size: 13px; }
+
+.al-bar { display: block; height: 8px; margin-top: 6px; overflow: hidden; border-radius: 9px; background: #ffe6f1; }
+.al-bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--accent), var(--lavender)); transition: width 0.3s; }
+
+.al-sets { display: grid; gap: 10px; }
+.al-set { display: flex; align-items: center; gap: 13px; padding: 10px 14px 10px 10px; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-sm); }
+.al-cover { position: relative; flex: none; width: 112px; height: 80px; overflow: hidden; border-radius: 12px; }
+.al-cover.c0 { background: linear-gradient(135deg, #ff8fbf, #ff5fa2); }
+.al-cover.c1 { background: linear-gradient(135deg, #b9a3ff, #8f76f0); }
+.al-cover.c2 { background: linear-gradient(135deg, #ffd27a, #f5a623); }
+.al-cover img { position: absolute; top: 9px; left: 33px; height: 66px; border: 1.5px solid #fff; border-radius: 4px; z-index: 2; }
+.al-cover img:nth-child(2) { left: 8px; z-index: 1; transform: rotate(-9deg); }
+.al-cover img:nth-child(3) { left: 58px; z-index: 1; transform: rotate(9deg); }
+.al-cover.none img { opacity: 0.45; }
+.al-set-main { flex: 1; min-width: 0; }
+.al-set-main b { margin-right: 8px; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; }
+.al-set-main small { color: var(--text-dim); font-size: 12px; }
+.al-set-pct { width: 46px; text-align: right; font-size: 17px; font-weight: 800; color: var(--accent-dark); }
+
+.al-best { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; max-width: 520px; text-align: center; }
+.al-best span { display: flex; align-items: center; justify-content: center; aspect-ratio: 5 / 7; }
+.al-best img { max-width: 100%; max-height: 100%; border-radius: 6px; }
+.al-best b { font-size: 12.5px; }
+
+.al-line { margin: 28px 0 12px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
+.al-line h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 15px; }
+.al-line p { margin: 0 0 10px; font-size: 13px; color: var(--text-dim); }
+.al-line small { display: block; font-size: 11.5px; color: var(--text-dim); }
+.al-line small a { text-decoration: underline; }
+.al-line .al-notice { margin-bottom: 12px; padding: 9px 12px; border-radius: 12px; background: var(--lavender-soft); color: var(--text); }
+.al-sync { padding: 2px 10px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); font-size: 11px; }
+.al-sync.saving { background: var(--surface-2); color: var(--text-dim); }
+.al-sync.failed { background: var(--gold-soft); color: #8a5a00; }
+.al-line-btn { display: block; max-width: 340px; margin: 0 0 8px; padding: 13px; border-radius: 12px; background: #06c755; color: #fff; text-align: center; font-weight: 800; }
+.al-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.al-links button { min-height: 36px; padding: 0; border: 0; background: none; color: var(--text-dim); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+.al-sub { display: block; width: 100%; margin: 10px 0 0; padding: 11px; border: 1.5px solid var(--border-strong); border-radius: 12px; background: #fff; color: var(--accent-dark); font: inherit; font-size: 13.5px; font-weight: 800; text-align: center; cursor: pointer; }
+
+.al-head { display: flex; align-items: flex-end; gap: 16px; }
+.al-head .page-title { flex: none; margin: 0; }
+.al-head > div { flex: 1; max-width: 420px; margin-left: auto; text-align: right; font-size: 12.5px; color: var(--text-dim); }
+.al-head > div b { font-size: 20px; color: var(--accent-dark); }
+.al-head .al-bar { margin-top: 2px; }
+.al-tabs { display: flex; margin: 14px 0; padding: 4px; border-radius: 99px; background: var(--surface-2); }
+.al-tabs button { flex: 1; min-height: 36px; border: 0; border-radius: 99px; background: none; color: var(--text-dim); font: 800 12.5px "Zen Maru Gothic", sans-serif; cursor: pointer; }
+.al-tabs .on { background: #fff; color: var(--accent-dark); box-shadow: var(--shadow-sm); }
+
+.al-page { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; padding: 11px; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); }
+.al-pocket { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 5 / 7; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: #faf5f8; cursor: pointer; }
+.al-pocket.has { background: var(--bg); }
+.al-pocket img { max-width: 100%; max-height: 100%; border-radius: 6px; filter: grayscale(1); opacity: 0.2; }
+.al-pocket.has img { filter: none; opacity: 1; }
+.al-pocket em { position: absolute; font-style: normal; font-size: 17px; font-weight: 800; color: #97808d; }
+.al-pocket s { position: absolute; top: 2px; left: 4px; color: #8f6df0; font-size: 13px; text-decoration: none; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.al-pocket u { position: absolute; right: -4px; bottom: -4px; padding: 0 7px; border: 2px solid #fff; border-radius: 99px; background: var(--accent-dark); color: #fff; font-size: 11px; font-weight: 800; text-decoration: none; }
+.al-pocket i { position: absolute; top: -5px; right: -5px; width: 22px; height: 22px; border: 2px solid #fff; border-radius: 99px; background: var(--accent-dark); color: #fff; font-size: 11px; font-style: normal; font-weight: 800; line-height: 18px; }
+.al-page.bulk { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+.al-page.bulk .al-pocket { touch-action: manipulation; }
+.al-page.bulk .al-pocket:not(.has) img { opacity: 0.45; }
+.al-noimg { font-size: 10px; color: var(--text-dim); }
+.al-fab { position: sticky; bottom: 16px; z-index: 20; margin: 16px 0 0; text-align: center; pointer-events: none; }
+.al-fab button { padding: 12px 30px; border: 0; border-radius: 99px; background: var(--accent-dark); color: #fff; font: 900 15px "Zen Maru Gothic", sans-serif; box-shadow: 0 6px 18px rgba(232, 64, 138, 0.4); pointer-events: auto; cursor: pointer; }
+
+.al-step { display: flex; align-items: center; gap: 8px; }
+.al-step b { min-width: 24px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; }
+.al-step button { width: 38px; height: 38px; padding: 0; border: 1.5px solid var(--border-strong); border-radius: 50%; background: #fff; color: var(--accent-dark); font-size: 17px; font-weight: 800; touch-action: manipulation; cursor: pointer; }
+.al-step button.plus { border-color: var(--accent-dark); background: var(--accent-dark); color: #fff; }
+.al-step button:disabled { opacity: 0.35; cursor: default; }
+
+.al-own { display: flex; align-items: center; justify-content: space-between; gap: 12px; grid-area: own; min-height: 66px; padding: 12px 14px; border: 1.5px dashed var(--border-strong); border-radius: 16px; background: #fff; }
+.al-own.has { border: 1.5px solid transparent; background: linear-gradient(90deg, #ffe3ef, #efe7ff); }
+.al-own > div:first-child b { display: block; font-size: 14px; }
+.al-own small { font-size: 11.5px; color: var(--text-dim); }
+.al-own small a { text-decoration: underline; }
+.al-add { flex: none; height: 42px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--accent-dark); color: #fff; font: 900 14px "Zen Maru Gothic", sans-serif; cursor: pointer; }
+.al-mates { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+.al-mate { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+.al-mate + .al-mate { border-top: 1px solid var(--surface-2); }
+.al-mate > a { display: flex; flex: 1; align-items: center; gap: 11px; min-width: 0; }
+.al-mate-img { display: flex; flex: none; align-items: center; justify-content: center; width: 42px; height: 58px; }
+.al-mate-img img { max-width: 100%; max-height: 100%; border-radius: 4px; }
+.al-mate-name { font-size: 13px; font-weight: 700; }
+
+.al-sheet-bg { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(58, 34, 51, 0.45); }
+.al-sheet { position: relative; width: 100%; max-width: 480px; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: #fff; }
+.al-close { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border: 0; background: none; color: var(--text-dim); font-size: 24px; cursor: pointer; }
+.al-sheet-row { display: flex; align-items: center; gap: 14px; padding-right: 32px; }
+.al-sheet-img { display: flex; flex: none; align-items: center; justify-content: center; width: 104px; height: 140px; }
+.al-sheet-img img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+.al-sheet-row b { display: block; font-size: 16px; line-height: 1.35; }
+.al-sheet-row small { color: var(--text-dim); font-size: 12px; }
+.al-sheet-price { display: block; margin-top: 4px; color: var(--accent-dark); font-size: 20px; font-weight: 800; }
+.al-sheet-own { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: var(--bg); font-size: 13px; font-weight: 700; }
+@media (min-width: 820px) {
+  .al-page { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .al-sheet-bg { align-items: center; }
+  .al-sheet { border-radius: 22px; }
+}
+@media (max-width: 819px) {
+  .al-fab { bottom: calc(62px + env(safe-area-inset-bottom)); }
 }
