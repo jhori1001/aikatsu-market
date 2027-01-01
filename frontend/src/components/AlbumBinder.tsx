@@ -101,7 +101,7 @@ export function AlbumBinder({ slug, cards, sets, bulk, count, onTap, index, memo
               key={c.official_code}
               type="button"
               tabIndex={live ? undefined : -1}
-              className={`bd-pocket ${n ? "has" : ""} ${c.is_landscape ? "wide" : ""}`}
+              className={`bd-pocket ${n ? "has" : ""} ${bulk ? "bulk" : ""} ${c.is_landscape ? "wide" : ""}`}
               aria-pressed={bulk ? n > 0 : undefined}
               aria-label={`${c.name ?? c.official_code}${c.is_parallel ? " パラレル" : ""} ${n ? `${n}枚` : "まだ"}`}
               onClick={() => {
@@ -109,11 +109,10 @@ export function AlbumBinder({ slug, cards, sets, bulk, count, onTap, index, memo
                 if (!swiped.current) onTap(c);
               }}
             >
-              {n || bulk ? (
-                <span className="bd-card">
-                  <AlbumImg card={c} eager />
-                </span>
-              ) : null}
+              {/* まだのカードも、うすく見せる（2027-01-01、ユーザー指示「背景ないから薄く表示したい 全体を見る時みたいに」） */}
+              <span className="bd-card">
+                <AlbumImg card={c} eager />
+              </span>
               {n ? null : (
                 <em>
                   {no(c)}
