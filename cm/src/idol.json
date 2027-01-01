@@ -1,6 +1,6 @@
 {
  "idol": "有栖川おとめ",
- "date": "2026-12-30",
+ "date": "2027-01-01",
  "count": 15,
  "title": "トロピカルバスケット",
  "brand": "ハッピーレインボー",
@@ -11,7 +11,7 @@
    "category": "トップス",
    "rarity": "PR",
    "wide": false,
-   "price": 680
+   "price": 650
   },
   {
    "code": "E2-67_PR",
@@ -19,7 +19,7 @@
    "category": "ボトムス",
    "rarity": "PR",
    "wide": false,
-   "price": 730
+   "price": 720
   },
   {
    "code": "E2-68_PR",
@@ -27,7 +27,7 @@
    "category": "シューズ",
    "rarity": "PR",
    "wide": false,
-   "price": 740
+   "price": 730
   },
   {
    "code": "E2-69_PR",
@@ -35,7 +35,7 @@
    "category": "アクセサリー",
    "rarity": "PR",
    "wide": true,
-   "price": 690
+   "price": 670
   }
  ],
  "parallel": [
@@ -45,7 +45,7 @@
    "category": "トップス",
    "rarity": "PR",
    "wide": false,
-   "price": 4300
+   "price": 4070
   },
   {
    "code": "E2-67_PR_p1",
@@ -61,7 +61,7 @@
    "category": "シューズ",
    "rarity": "PR",
    "wide": false,
-   "price": 3930
+   "price": 3920
   },
   {
    "code": "E2-69_PR_p1",
@@ -69,11 +69,11 @@
    "category": "アクセサリー",
    "rarity": "PR",
    "wide": true,
-   "price": 4440
+   "price": 4320
   }
  ],
- "normal_total": 2840,
- "parallel_total": 17170,
+ "normal_total": 2770,
+ "parallel_total": 16810,
  "top": {
   "code": "E2-67_PR_p1",
   "name": "トロピカルバスケットスカート",
@@ -137,6 +137,14 @@
    {
     "date": "2026-12-30",
     "price": 4500
+   },
+   {
+    "date": "2026-12-31",
+    "price": 4480
+   },
+   {
+    "date": "2027-01-01",
+    "price": 4500
    }
   ],
   "first": {
@@ -144,7 +152,7 @@
    "price": 13070
   },
   "change_ratio": -66,
-  "days": 13
+  "days": 15
  },
  "display": "トロピカルバスケット"
 }
