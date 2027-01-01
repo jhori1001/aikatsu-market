@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useAlbum } from "@/lib/album";
+import { MAX_COUNT, useAlbum } from "@/lib/album";
 import { yen } from "@/lib/format";
 import { AlbumBinder } from "@/components/AlbumBinder";
 import { ALL, AlbumGroups, AlbumIndex, useGroups, type Filter, type Kind } from "@/components/AlbumIndex";
@@ -18,7 +18,12 @@ const EMPTY: Partial<Record<Kind, string>> = {
 };
 const no = (c: AlbumCard) => (c.official_code.split("-")[1] ?? "").split("_")[0];
 
-/** 弾ごとのページ: 「バインダー」（めくる）と「全体」（1画面に全部）を切りかえられる。タップで枚数、「まとめて登録」中はタップだけで出し入れ */
+/**
+ * 弾ごとのページ: 「バインダー」（めくる）と「全体」（1画面に全部）を切りかえられる。タップで枚数。
+ * 「まとめて登録」中は、タップするたびに1枚ずつ足す（「−1枚」に切りかえると1枚ずつへらす）。
+ * 2027-01-01、ひとことポスト id 6「まとめて登録する時にも枚数を追加できるようにしてほしい」→ ユーザー「これ採用」。
+ * それまでは、タップで 0 ⇔ 1 の出し入れだけだった
+ */
 export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: AlbumCard[]; mates: AlbumCard[]; sets: { slug: string; label: string }[] }) {
   const label = sets.find((s) => s.slug === slug)?.label ?? "";
   const { items, ready, set } = useAlbum();
@@ -27,6 +32,8 @@ export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: Al
   const groups = useGroups(cards, mates);
   const [view, setView] = useState<View>("binder");
   const [bulk, setBulk] = useState(false);
+  // まとめて登録のときの、1回のタップで足す枚数（+1 か −1）
+  const [step, setStep] = useState<1 | -1>(1);
   const [open, setOpen] = useState<AlbumCard | null>(null);
   const count = (c: AlbumCard) => (ready ? (items[c.official_code] ?? 0) : 0);
   const group = filter.kind === "brand" || filter.kind === "coord" ? groups[filter.kind].find((g) => g.value === filter.value) : undefined;
@@ -80,7 +87,7 @@ export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: Al
       // 覚えられなくても切りかえはできる
     }
   };
-  const tap = (c: AlbumCard) => (bulk ? set(c.official_code, count(c) ? 0 : 1) : setOpen(c));
+  const tap = (c: AlbumCard) => (bulk ? set(c.official_code, Math.max(0, Math.min(MAX_COUNT, count(c) + step))) : setOpen(c));
 
   useEffect(() => {
     if (!open) return;
@@ -92,6 +99,8 @@ export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: Al
   const bulkButton = (
     <button type="button" className="al-bulk" onClick={() => {
         if (!bulk && byCount(filter.kind)) sift(ALL);
+        // 始めるときは、いつも「＋1枚」から
+        if (!bulk) setStep(1);
         setBulk(!bulk);
       }}>
       {bulk ? "登録をおわる" : "✓ まとめて登録"}
@@ -134,7 +143,25 @@ export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: Al
       </div>
 
       {bulk ? (
-        <p className="al-hint">もっているカードをタップしてください。もう一度タップすると外れます。</p>
+        <div className="al-hint al-steps">
+          <div className="al-steps-sw" role="group" aria-label="タップしたときの枚数">
+            {(
+              [
+                [1, "＋1枚"],
+                [-1, "−1枚"],
+              ] as [1 | -1, string][]
+            ).map(([k, t]) => (
+              <button key={k} type="button" aria-pressed={step === k} className={step === k ? "on" : ""} onClick={() => setStep(k)}>
+                {t}
+              </button>
+            ))}
+          </div>
+          <p>
+            {step === 1
+              ? "もっているカードをタップしてください。タップするたびに1枚ずつふえます。"
+              : "へらしたいカードをタップしてください。タップするたびに1枚ずつへり、0枚で外れます。"}
+          </p>
+        </div>
       ) : null}
 
       {view === "all" ? index : null}

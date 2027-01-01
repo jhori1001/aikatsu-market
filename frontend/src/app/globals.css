@@ -4888,6 +4888,12 @@ th.num {
 
 /* ---------------- アルバム（2027-01-01〜） ---------------- */
 .al-hint { margin: 12px 0; padding: 10px 14px; border-radius: 14px; background: var(--accent-soft); font-size: 13px; }
+/* まとめて登録の「＋1枚／−1枚」（2027-01-01） */
+.al-steps { display: flex; align-items: center; gap: 10px; }
+.al-steps p { margin: 0; flex: 1; min-width: 0; }
+.al-steps-sw { display: inline-flex; flex: none; padding: 3px; border-radius: 99px; background: #fff; }
+.al-steps-sw button { padding: 6px 12px; border: 0; border-radius: 99px; background: transparent; color: var(--accent-dark); font: 900 13px "Zen Maru Gothic", sans-serif; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.al-steps-sw button.on { background: var(--accent-dark); color: #fff; }
 
 .al-bar { display: block; height: 8px; margin-top: 6px; overflow: hidden; border-radius: 9px; background: #ffe6f1; }
 .al-bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--accent), var(--lavender)); transition: width 0.3s; }
