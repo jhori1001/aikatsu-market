@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MAX_COUNT, useAlbum } from "@/lib/album";
 import { yen } from "@/lib/format";
 import { AlbumBinder } from "@/components/AlbumBinder";
 import { ALL, AlbumGroups, AlbumIndex, useGroups, type Filter, type Kind } from "@/components/AlbumIndex";
 import { AlbumImg, Stepper } from "@/components/AlbumParts";
+import { SORTS, isSort, sortCards, type Sort } from "@/lib/albumSort";
 import type { AlbumCard } from "@/lib/albumCards";
 
 type View = "binder" | "all";
 const VIEW = "aikatsu.album.view";
+const SORT = "aikatsu.album.sort";
 const EMPTY: Partial<Record<Kind, string>> = {
   own: "まだ入っていません。「まとめて登録」から入れられます",
   yet: "全部そろっています！",
@@ -31,6 +33,9 @@ export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: Al
   const [choosing, setChoosing] = useState<"brand" | "coord" | null>(null);
   const groups = useGroups(cards, mates);
   const [view, setView] = useState<View>("binder");
+  const [sort, setSort] = useState<Sort>("no");
+  // アイドル順は、番号の若いカードが出てくる順
+  const idols = useMemo(() => [...new Set(cards.map((c) => c.idol_name).filter((n): n is string => !!n))], [cards]);
   const [bulk, setBulk] = useState(false);
   // まとめて登録のときの、1回のタップで足す枚数（+1 か −1）
   const [step, setStep] = useState<1 | -1>(1);
@@ -41,8 +46,9 @@ export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: Al
   const base = group?.cards ?? cards;
   const own = base.filter((c) => count(c) > 0).length;
   const least = { own: 1, dup: 2 }[filter.kind as string];
-  const shown = least ? cards.filter((c) => count(c) >= least) : filter.kind === "yet" ? cards.filter((c) => count(c) === 0) : base;
-  const memory = filter.kind === "all" ? slug : `${slug}.${filter.kind}.${filter.value ?? ""}`;
+  const picked = least ? cards.filter((c) => count(c) >= least) : filter.kind === "yet" ? cards.filter((c) => count(c) === 0) : base;
+  const shown = sortCards(picked, sort, idols);
+  const memory = `${filter.kind === "all" ? slug : `${slug}.${filter.kind}.${filter.value ?? ""}`}${sort === "no" ? "" : `.${sort}`}`;
 
   // カードのページから戻ってきたとき、同じしぼりこみで開く
   const keep = `aikatsu.album.filter.${slug}`;
@@ -75,6 +81,8 @@ export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: Al
   useEffect(() => {
     try {
       if (window.localStorage.getItem(VIEW) === "all") setView("all");
+      const s = window.localStorage.getItem(SORT);
+      if (isSort(s)) setSort(s);
     } catch {
       // 読めなければバインダー
     }
@@ -85,6 +93,17 @@ export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: Al
       window.localStorage.setItem(VIEW, v);
     } catch {
       // 覚えられなくても切りかえはできる
+    }
+  };
+  const arrange = (v: string) => {
+    if (!isSort(v)) return;
+    setSort(v);
+    try {
+      window.localStorage.setItem(SORT, v);
+      // 並べかえたら、どのしぼりこみも1ページ目から見せる
+      for (const k of Object.keys(window.sessionStorage)) if (k.startsWith("aikatsu.album.page.")) window.sessionStorage.removeItem(k);
+    } catch {
+      // 覚えられなくても並べかえはできる
     }
   };
   const tap = (c: AlbumCard) => (bulk ? set(c.official_code, Math.max(0, Math.min(MAX_COUNT, count(c) + step))) : setOpen(c));
@@ -129,17 +148,29 @@ export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: Al
         </div>
       </div>
 
-      <div className="al-tabs al-view">
-        {(
-          [
-            ["binder", "バインダー"],
-            ["all", "全体を見る"],
-          ] as [View, string][]
-        ).map(([k, t]) => (
-          <button key={k} type="button" aria-pressed={view === k} className={view === k ? "on" : ""} onClick={() => choose(k)}>
-            {t}
-          </button>
-        ))}
+      <div className="al-tools">
+        <div className="al-tabs al-view">
+          {(
+            [
+              ["binder", "バインダー"],
+              ["all", "全体を見る"],
+            ] as [View, string][]
+          ).map(([k, t]) => (
+            <button key={k} type="button" aria-pressed={view === k} className={view === k ? "on" : ""} onClick={() => choose(k)}>
+              {t}
+            </button>
+          ))}
+        </div>
+        <label className={`al-sort ${sort === "no" ? "" : "on"}`}>
+          <span aria-hidden="true">{SORTS.find(([k]) => k === sort)?.[1]}</span>
+          <select aria-label="並べかえ" value={sort} onChange={(e) => arrange(e.target.value)}>
+            {SORTS.map(([k, t]) => (
+              <option key={k} value={k}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {bulk ? (
