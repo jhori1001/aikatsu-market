@@ -21,10 +21,10 @@ export function Stepper({ code, count, set, name }: { code: string; count: numbe
   );
 }
 
-export function AlbumImg({ card }: { card: Pick<AlbumCard, "official_code" | "name" | "has_front" | "has_back" | "img_ver" | "code_suffix" | "is_parallel" | "is_landscape"> }) {
+export function AlbumImg({ card, eager = false }: { eager?: boolean; card: Pick<AlbumCard, "official_code" | "name" | "has_front" | "has_back" | "img_ver" | "code_suffix" | "is_parallel" | "is_landscape"> }) {
   const src = thumbUrl(card);
   // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt={card.name ?? card.official_code} loading="lazy" decoding="async" /> : <span className="al-noimg">画像なし</span>;
+  return src ? <img src={src} alt={card.name ?? card.official_code} loading={eager ? "eager" : "lazy"} draggable={false} decoding="async" /> : <span className="al-noimg">画像なし</span>;
 }
 
 const MESSAGE: Record<string, string> = {

@@ -21,14 +21,15 @@ export async function generateMetadata({ params }: { params: Promise<{ set: stri
 
 export default async function AlbumSetPage({ params }: { params: Promise<{ set: string }> }) {
   const { set } = await params;
-  const cards = (await getAlbumCards()).filter((c) => c.set === set);
+  const all = await getAlbumCards();
+  const cards = all.filter((c) => c.set === set);
   if (cards.length === 0) notFound();
   return (
     <>
       <p className="breadcrumb">
         <Link href="/album">アルバム</Link>
       </p>
-      <AlbumSet label={setLabel(set)} cards={cards} />
+      <AlbumSet slug={set} cards={cards} sets={albumSets(all).map((slug) => ({ slug, label: setLabel(slug) }))} />
     </>
   );
 }

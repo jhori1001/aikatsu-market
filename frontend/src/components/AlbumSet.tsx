@@ -4,21 +4,44 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAlbum } from "@/lib/album";
 import { yen } from "@/lib/format";
+import { AlbumBinder } from "@/components/AlbumBinder";
 import { AlbumImg, Stepper } from "@/components/AlbumParts";
 import type { AlbumCard } from "@/lib/albumCards";
 
 type Tab = "all" | "own" | "yet";
+type View = "binder" | "all";
+const VIEW = "aikatsu.album.view";
 const no = (c: AlbumCard) => (c.official_code.split("-")[1] ?? "").split("_")[0];
 
-/** 弾ごとのページ: ポケットにカードが並ぶ。タップで枚数、「まとめて登録」中はタップだけで出し入れ */
-export function AlbumSet({ label, cards }: { label: string; cards: AlbumCard[] }) {
+/** 弾ごとのページ: 「バインダー」（めくる）と「全体」（1画面に全部）を切りかえられる。タップで枚数、「まとめて登録」中はタップだけで出し入れ */
+export function AlbumSet({ slug, cards, sets }: { slug: string; cards: AlbumCard[]; sets: { slug: string; label: string }[] }) {
+  const label = sets.find((s) => s.slug === slug)?.label ?? "";
   const { items, ready, set } = useAlbum();
   const [tab, setTab] = useState<Tab>("all");
+  const [view, setView] = useState<View>("binder");
   const [bulk, setBulk] = useState(false);
   const [open, setOpen] = useState<AlbumCard | null>(null);
   const count = (c: AlbumCard) => (ready ? (items[c.official_code] ?? 0) : 0);
   const own = cards.filter((c) => count(c) > 0).length;
   const shown = bulk || tab === "all" ? cards : cards.filter((c) => (tab === "own" ? count(c) > 0 : count(c) === 0));
+
+  // 前に選んだ見かたで開く
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(VIEW) === "all") setView("all");
+    } catch {
+      // 読めなければバインダー
+    }
+  }, []);
+  const choose = (v: View) => {
+    setView(v);
+    try {
+      window.localStorage.setItem(VIEW, v);
+    } catch {
+      // 覚えられなくても切りかえはできる
+    }
+  };
+  const tap = (c: AlbumCard) => (bulk ? set(c.official_code, count(c) ? 0 : 1) : setOpen(c));
 
   useEffect(() => {
     if (!open) return;
@@ -41,10 +64,23 @@ export function AlbumSet({ label, cards }: { label: string; cards: AlbumCard[] }
         </div>
       </div>
 
+      <div className="al-tabs al-view">
+        {(
+          [
+            ["binder", "バインダー"],
+            ["all", "全体を見る"],
+          ] as [View, string][]
+        ).map(([k, t]) => (
+          <button key={k} type="button" aria-pressed={view === k} className={view === k ? "on" : ""} onClick={() => choose(k)}>
+            {t}
+          </button>
+        ))}
+      </div>
+
       {bulk ? (
         <p className="al-hint">もっているカードをタップしてください。もう一度タップすると外れます。</p>
-      ) : (
-        <div className="al-tabs">
+      ) : view === "all" ? (
+        <div className="al-filter">
           {(
             [
               ["all", "すべて"],
@@ -57,9 +93,11 @@ export function AlbumSet({ label, cards }: { label: string; cards: AlbumCard[] }
             </button>
           ))}
         </div>
-      )}
+      ) : null}
 
-      {shown.length ? (
+      {view === "binder" ? (
+        <AlbumBinder key={slug} slug={slug} cards={cards} sets={sets} bulk={bulk} count={count} onTap={tap} />
+      ) : shown.length ? (
         <div className={`al-page ${bulk ? "bulk" : ""}`}>
           {shown.map((c) => {
             const n = count(c);
@@ -70,7 +108,7 @@ export function AlbumSet({ label, cards }: { label: string; cards: AlbumCard[] }
                 className={`al-pocket ${n ? "has" : ""}`}
                 aria-pressed={bulk ? n > 0 : undefined}
                 aria-label={`${c.name ?? c.official_code}${c.is_parallel ? " パラレル" : ""} ${n ? `${n}枚` : "まだ"}`}
-                onClick={() => (bulk ? set(c.official_code, n ? 0 : 1) : setOpen(c))}
+                onClick={() => tap(c)}
               >
                 <AlbumImg card={c} />
                 {n ? null : <em>{no(c)}</em>}
@@ -85,7 +123,7 @@ export function AlbumSet({ label, cards }: { label: string; cards: AlbumCard[] }
         <div className="empty">{tab === "own" ? "この弾のカードはまだ入っていません。" : "この弾は全部そろっています！"}</div>
       )}
 
-      <div className="al-fab">
+      <div className={`al-fab ${view === "binder" && !bulk ? "still" : ""}`}>
         <button type="button" onClick={() => setBulk(!bulk)}>
           {bulk ? "登録をおわる" : "✓ まとめて登録"}
         </button>

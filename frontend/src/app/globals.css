@@ -5024,3 +5024,57 @@ th.num {
 @media (max-width: 819px) {
   .al-fab { bottom: calc(62px + env(safe-area-inset-bottom)); }
 }
+
+/* 見かたの切りかえ（バインダー／全体）と、全体のときの絞り込み */
+.al-view { max-width: 420px; margin: 10px auto 12px; }
+.al-filter { display: flex; gap: 8px; margin: 0 0 12px; }
+.al-filter button { min-height: 34px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 99px; background: #fff; color: var(--text-dim); font: 700 12.5px "Zen Maru Gothic", sans-serif; cursor: pointer; }
+.al-filter .on { border-color: var(--accent-dark); background: var(--accent-soft); color: var(--accent-dark); }
+
+/* ---------------- リングバインダー（AlbumBinder。2027-01-01〜） ---------------- */
+.bd-wrap { overflow-x: clip; margin: 0 -14px; padding: 0 14px 26px; }
+.bd { position: relative; z-index: 0; max-width: 500px; margin: 0 auto; padding-right: 23px; --c1: #ff86b8; --c2: #f0508f; --c3: #d83b7c; --sh: rgba(190, 40, 110, 0.3); }
+.bd-1 { --c1: #b9a3ff; --c2: #8f76f0; --c3: #6d54cf; --sh: rgba(90, 60, 180, 0.3); }
+.bd-2 { --c1: #ffd27a; --c2: #f5a623; --c3: #d98508; --sh: rgba(180, 110, 10, 0.3); }
+.bd-cover { position: relative; padding: 14px 12px 14px 9px; border-radius: 10px 18px 18px 10px; background: radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.35), transparent 42%), repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 5px), linear-gradient(120deg, var(--c1), var(--c2) 70%, var(--c3)); box-shadow: 0 14px 26px var(--sh), inset 0 0 0 1px rgba(255, 255, 255, 0.35); touch-action: pan-y; }
+.bd-cover::after { content: ""; position: absolute; inset: 6px; border: 1.3px dashed rgba(255, 255, 255, 0.65); border-radius: 8px 14px 14px 8px; pointer-events: none; }
+.bd-sheets { position: relative; margin-left: 15px; perspective: 1400px; }
+.bd-sheet { position: relative; padding: 10px 8px 10px 25px; border-radius: 5px 9px 9px 5px; background: linear-gradient(90deg, #d9cfe2 0, #f5eff8 7%, #fdfaff 40%, #f1eaf6); box-shadow: 3px 2px 0 #efe6f3, 4px 3px 0 #cdbfd6, 7px 5px 0 #efe6f3, 8px 6px 0 #c5b6cf, 0 8px 16px rgba(80, 0, 50, 0.35); }
+.bd-turn { position: absolute; inset: 0; z-index: 2; transform-origin: 0 50%; box-shadow: 10px 4px 22px rgba(60, 20, 60, 0.3); pointer-events: none; will-change: transform; }
+.bd-turn.next { animation: bd-next 0.48s cubic-bezier(0.45, 0.05, 0.6, 1) forwards; }
+.bd-turn.prev { animation: bd-prev 0.48s cubic-bezier(0.3, 0, 0.4, 1) backwards; }
+@keyframes bd-next { 70% { opacity: 1; } to { transform: rotateY(-112deg); opacity: 0; } }
+@keyframes bd-prev { from { transform: rotateY(-112deg); opacity: 0; } 30% { opacity: 1; } to { transform: none; } }
+.bd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+
+.bd-pocket { position: relative; display: block; width: 100%; aspect-ratio: 63 / 89; padding: 0; border: 0; border-radius: 5px; background: rgba(214, 200, 224, 0.2); font: inherit; -webkit-tap-highlight-color: transparent; }
+button.bd-pocket { cursor: pointer; }
+.bd-card { position: absolute; inset: 3.5% 4%; overflow: hidden; border-radius: 4px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.18); }
+.bd-card img { position: absolute; top: 50%; left: 50%; width: 100%; height: 100%; object-fit: cover; transform: translate(-50%, -50%); }
+.bd-pocket.wide .bd-card img { width: 141.3%; height: 70.8%; max-width: none; transform: translate(-50%, -50%) rotate(90deg); }
+.bd-pocket:not(.has) .bd-card { box-shadow: none; opacity: 0.4; filter: grayscale(1); }
+.bd-film { position: absolute; inset: 0; border-radius: 5px; background: linear-gradient(118deg, rgba(255, 255, 255, 0.5) 0, rgba(255, 255, 255, 0.12) 17%, transparent 30%, transparent 62%, rgba(255, 255, 255, 0.24) 70%, transparent 80%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), inset 0 2px 0 rgba(255, 255, 255, 0.9), inset 0 -5px 7px -5px rgba(60, 30, 60, 0.3), 0 0 0 0.5px rgba(90, 60, 100, 0.25); pointer-events: none; }
+.bd-pocket em { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; color: #8d7a93; font: 900 17px "Zen Maru Gothic", sans-serif; }
+.bd-pocket em s { color: #8f6df0; font-size: 11px; text-decoration: none; }
+.bd-pocket u { position: absolute; right: -3px; bottom: -3px; z-index: 2; padding: 0 7px; border: 2px solid #fff; border-radius: 99px; background: var(--accent-dark); color: #fff; font-size: 11px; font-weight: 800; text-decoration: none; }
+.bd-pocket i { position: absolute; top: -4px; right: -4px; z-index: 2; width: 22px; height: 22px; border: 2px solid #fff; border-radius: 99px; background: var(--accent-dark); color: #fff; font-size: 11px; font-style: normal; font-weight: 800; line-height: 18px; text-align: center; }
+
+.bd-ring { position: absolute; left: -24px; z-index: 3; width: 42px; height: 17px; pointer-events: none; }
+.bd-ring::before { content: ""; position: absolute; top: 3px; right: -5px; width: 11px; height: 11px; border-radius: 50%; background: #6b4a68; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6); }
+.bd-ring::after { content: ""; position: absolute; inset: 0 0 6px; border-radius: 12px 12px 8px 8px; background: linear-gradient(#fafafa, #9fa3ad 35%, #f4f5f8 55%, #70747e 85%, #b6bac3); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35); }
+.bd-ring.r1 { top: 10%; }
+.bd-ring.r2 { top: calc(50% - 8px); }
+.bd-ring.r3 { bottom: 9%; }
+
+.bd-tabs { position: absolute; top: 34px; right: 0; z-index: -1; display: grid; gap: 7px; }
+.bd-tabs a { display: flex; align-items: center; justify-content: center; justify-self: start; width: 30px; height: 72px; margin-left: -8px; padding-left: 8px; border-radius: 0 9px 9px 0; color: #fff; font: 900 12.5px "Zen Maru Gothic", sans-serif; writing-mode: vertical-rl; box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.18); }
+.bd-tabs .t0 { background: #e8408a; }
+.bd-tabs .t1 { background: #7a5fe0; }
+.bd-tabs .t2 { background: #b86e00; }
+.bd-tabs .on { background: #fff; color: var(--accent-dark); }
+
+.bd-pager { display: flex; align-items: center; justify-content: center; gap: 20px; font: 900 14px "Zen Maru Gothic", sans-serif; }
+.bd-pager span { min-width: 96px; text-align: center; }
+.bd-pager button { width: 46px; height: 46px; border: 0; border-radius: 50%; background: #fff; color: var(--accent-dark); font-size: 22px; line-height: 1; box-shadow: 0 3px 9px rgba(120, 40, 80, 0.2); touch-action: manipulation; cursor: pointer; }
+.bd-pager button:disabled { opacity: 0.35; cursor: default; }
+.al-fab.still { position: static; }
