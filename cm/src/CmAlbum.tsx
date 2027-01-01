@@ -197,12 +197,14 @@ const Line: React.FC = () => {
   return (
     <AbsoluteFill style={{ opacity: 1 - bye }}>
       <Head k="line" lines={[{ t: "LINEでログインすれば", size: 84 }, { t: "機種変更しても安心！", size: 100, hl: "#fff" }]} />
-      <Img src={shot("line")} style={{ position: "absolute", left: 540 - W / 2, top: 490, width: W, filter: "drop-shadow(0 20px 22px rgba(0,90,40,0.2))", transform: `scale(${0.5 + 0.5 * s(3)})`, opacity: Math.min(1, s(3) * 2) }} />
-      <div style={{ position: "absolute", left: 60, right: 60, top: 1080, background: INK, border: "11px solid #fff", borderRadius: 50, padding: "20px 0 34px", textAlign: "center", transform: `scale(${s(no, 10, 170)}) rotate(-2deg)` }}>
+      <div style={{ position: "absolute", left: 540 - W / 2, top: 560, width: W, boxSizing: "border-box", padding: "44px 40px 40px", borderRadius: 50, background: "#fff", boxShadow: "0 20px 26px rgba(0,90,40,0.2)", transform: `scale(${0.5 + 0.5 * s(3)})`, opacity: Math.min(1, s(3) * 2) }}>
+        <Img src={shot("line")} style={{ width: "100%", display: "block" }} />
+      </div>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1010, background: INK, border: "11px solid #fff", borderRadius: 50, padding: "20px 0 34px", textAlign: "center", transform: `scale(${s(no, 10, 170)}) rotate(-2deg)` }}>
         <div style={{ ...text, color: "#fff", fontSize: 58 }}>名前・メールなどの</div>
         <div style={{ ...text, color: POP, fontSize: 88, lineHeight: 1.2 }}>個人情報は取りません</div>
       </div>
-      <div style={{ ...text, position: "absolute", left: 0, right: 0, top: 1375, textAlign: "center", fontSize: 42, opacity: s(no + 14) }}>ログインしなくても使えます</div>
+      <div style={{ ...text, position: "absolute", left: 0, right: 0, top: 1315, textAlign: "center", fontSize: 46, opacity: s(no + 14) }}>ログインしなくても使えます</div>
     </AbsoluteFill>
   );
 };
