@@ -20,6 +20,7 @@ import { RealSalesTable } from "@/components/RealSalesTable";
 import { ShopRef } from "@/components/ShopRef";
 import { ShopPriceSection } from "@/components/ShopPriceSection";
 import { ProtectionGoods } from "@/components/ProtectionGoods";
+import { CardProducts } from "@/components/CardProducts";
 import { RareStrip, getRareStrip } from "@/components/RareStrip";
 
 // 毎日の更新のあとに1回だけ作り、あとは作り置きを出す（カドソバの F2 と同じ、2026-11-05）。
@@ -276,6 +277,8 @@ export default async function CardDetailPage({
           }))}
         />
       ) : null}
+
+      <CardProducts code={card.official_code} />
 
       {/* 相場とグラフを見終わった直後、一番関心が高いタイミングで出す（カドソバと同じ場所） */}
       <ProtectionGoods />

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllCardCodes } from "@/lib/cards";
 import { PAGES, SITE, indexableCode } from "@/lib/site";
+import { PRODUCTS } from "@/lib/products";
 import { IDOLS, idolIndexable } from "@/lib/idols";
 import { GUIDES } from "@/lib/guides";
 import { COLUMN_ARTICLES } from "@/lib/column";
@@ -23,7 +24,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE.url, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${SITE.url}/cards`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE.url}/ranking`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
-    ...PAGES.map((page) => ({
+    // 予約・新商品情報（2027-01-01〜）
+    { url: `${SITE.url}/products`, lastModified: now, changeFrequency: "daily" as const, priority: 0.9 },
+    ...PRODUCTS.map((p) => ({
+      url: `${SITE.url}/products/${p.slug}`,
+      lastModified: new Date(p.checkedAt),
+      changeFrequency: "daily" as const,
+      priority: 0.8,
+    })),
+    ...PAGES.filter((page) => page.href !== "/products").map((page) => ({
       url: `${SITE.url}${page.href}`,
       lastModified: now,
       changeFrequency: "yearly" as const,

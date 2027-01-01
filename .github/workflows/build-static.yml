@@ -34,6 +34,9 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       NEXT_TELEMETRY_DISABLED: "1"
+      # アフィリエイトの ID（Settings → Secrets and variables → Actions → Variables）。空なら lib/affiliate.ts の既定
+      NEXT_PUBLIC_AMAZON_TAG: ${{ vars.AMAZON_TAG }}
+      NEXT_PUBLIC_RAKUTEN_AFFILIATE_ID: ${{ vars.RAKUTEN_AFFILIATE_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
