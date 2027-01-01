@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useAlbum } from "@/lib/album";
 import { drawTrade, tradeText, type TradeItem } from "@/lib/tradeImage";
 import { AlbumImg, Stepper } from "@/components/AlbumParts";
@@ -172,11 +172,8 @@ function Picker({ side, cards, sets, own, draft, toggle, close }: {
         </div>
         {picked.size ? (
           <div className="tr-picked" role="group" aria-label="えらんだカード">
-            <p>
-              えらんだカード <b>{picked.size}</b> / {MAX}
-              <small>タップで外す</small>
-            </p>
-            <div>
+            {/* 1段のまま全部見えるように、入りきらない分は少しずつ重ねる */}
+            <div style={{ "--gap": `calc((100% - 46px) / ${Math.max(1, picked.size - 1)} - 46px)` } as CSSProperties}>
               {cards
                 .filter((c) => picked.has(c.official_code))
                 .sort((a, b) => order.indexOf(a.official_code) - order.indexOf(b.official_code))
@@ -190,9 +187,18 @@ function Picker({ side, cards, sets, own, draft, toggle, close }: {
           </div>
         ) : null}
         <div className="tr-picker-foot">
-          <span>{full ? `${MAX}種類までです` : "カードをタップして選ぶ"}</span>
+          <span>
+            {picked.size ? (
+              <>
+                えらんだ <b>{picked.size}</b> / {MAX}種類
+                <small>{full ? "いっぱいです・" : ""}×で外せます</small>
+              </>
+            ) : (
+              "カードをタップして選ぶ"
+            )}
+          </span>
           <button type="button" className="tr-main" onClick={close}>
-            決定（{picked.size}）
+            決定
           </button>
         </div>
       </div>
