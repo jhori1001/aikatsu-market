@@ -4951,7 +4951,8 @@ th.num {
 .al-sub { display: block; width: 100%; margin: 10px 0 0; padding: 11px; border: 1.5px solid var(--border-strong); border-radius: 12px; background: #fff; color: var(--accent-dark); font: inherit; font-size: 13.5px; font-weight: 800; text-align: center; cursor: pointer; }
 
 .al-head { display: flex; align-items: flex-end; gap: 16px; }
-.al-head .page-title { flex: none; margin: 0; }
+.al-head .page-title { display: flex; flex: none; align-items: center; margin: 0; }
+.al-head .page-title a { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 0 4px 0 -12px; color: var(--accent-dark); font-size: 30px; line-height: 1; }
 .al-head > div { flex: 1; max-width: 420px; margin-left: auto; text-align: right; font-size: 12.5px; color: var(--text-dim); }
 .al-head > div b { font-size: 20px; color: var(--accent-dark); }
 .al-head .al-bar { margin-top: 2px; }
@@ -4973,7 +4974,7 @@ th.num {
 .al-page.bulk .al-pocket:not(.has) img { opacity: 0.45; }
 .al-noimg { font-size: 10px; color: var(--text-dim); }
 .al-fab { position: sticky; bottom: 16px; z-index: 20; margin: 16px 0 0; text-align: center; pointer-events: none; }
-.al-fab button { padding: 12px 30px; border: 0; border-radius: 99px; background: var(--accent-dark); color: #fff; font: 900 15px "Zen Maru Gothic", sans-serif; box-shadow: 0 6px 18px rgba(232, 64, 138, 0.4); pointer-events: auto; cursor: pointer; }
+.al-bulk { padding: 12px 30px; border: 0; border-radius: 99px; background: var(--accent-dark); color: #fff; font: 900 15px "Zen Maru Gothic", sans-serif; box-shadow: 0 6px 18px rgba(232, 64, 138, 0.4); pointer-events: auto; white-space: nowrap; cursor: pointer; }
 
 .al-step { display: flex; align-items: center; gap: 8px; }
 .al-step b { min-width: 24px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; }
@@ -5015,7 +5016,8 @@ th.num {
 }
 
 /* 見かたの切りかえ（バインダー／全体）と、全体のときの絞り込み */
-.al-view { max-width: 420px; margin: 10px auto 12px; }
+.al-view { max-width: 420px; margin: 8px auto 10px; }
+.al-view button { min-height: 32px; }
 .al-filter { display: flex; gap: 8px; margin: 0 0 12px; }
 .al-filter button { min-height: 34px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 99px; background: #fff; color: var(--text-dim); font: 700 12.5px "Zen Maru Gothic", sans-serif; cursor: pointer; }
 .al-filter .on { border-color: var(--accent-dark); background: var(--accent-soft); color: var(--accent-dark); }
@@ -5062,11 +5064,14 @@ button.bd-pocket { cursor: pointer; }
 .bd-tabs .t2 { background: #b86e00; }
 .bd-tabs .on { background: #fff; color: var(--accent-dark); }
 
-.bd-pager { display: flex; align-items: center; justify-content: center; gap: 20px; font: 900 14px "Zen Maru Gothic", sans-serif; }
-.bd-pager span { min-width: 96px; text-align: center; }
-.bd-pager button { width: 46px; height: 46px; border: 0; border-radius: 50%; background: #fff; color: var(--accent-dark); font-size: 22px; line-height: 1; box-shadow: 0 3px 9px rgba(120, 40, 80, 0.2); touch-action: manipulation; cursor: pointer; }
-.bd-pager button:disabled { opacity: 0.35; cursor: default; }
-.al-fab.still { position: static; }
+/* ページ送りと「まとめて登録」。開いたときから見えるように、画面の下（ナビの上）に留める（2027-01-01、ユーザー指示） */
+.bd-pager { position: sticky; bottom: 14px; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 4px; width: fit-content; max-width: 100%; margin: -16px auto 0; padding: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 5px 18px rgba(120, 40, 80, 0.26); font: 900 15px "Zen Maru Gothic", sans-serif; }
+.bd-pager > span { min-width: 58px; text-align: center; white-space: nowrap; }
+.bd-pager small { display: block; margin-top: -3px; color: var(--text-dim); font-size: 9.5px; }
+.bd-pager > button:not(.al-bulk) { flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--accent-soft); color: var(--accent-dark); font-size: 22px; line-height: 1; touch-action: manipulation; cursor: pointer; }
+.bd-pager > button:disabled { opacity: 0.35; cursor: default; }
+.bd-pager .al-bulk { min-height: 42px; margin-left: 8px; padding: 0 20px; font-size: 14px; box-shadow: none; }
+@media (max-width: 819px) { .bd-pager { bottom: calc(66px + env(safe-area-inset-bottom)); } }
 
 /* ---------------- 本棚（AlbumTop。2027-01-01〜） ---------------- */
 .bs { max-width: 620px; margin: 0 auto; }
@@ -5099,11 +5104,6 @@ button.bd-pocket { cursor: pointer; }
 .bs-book .bs-bar i { background: #fff; }
 .bs-book small { display: block; font: 700 12px/1.3 "Zen Maru Gothic", sans-serif; white-space: nowrap; }
 .bs-hint { margin: 24px 4px 0; font-size: 13px; }
-.bs-best h2 { margin: 30px 4px 10px; font: 900 17px "Zen Maru Gothic", sans-serif; }
-.bs-best > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
-.bs-best a { position: relative; aspect-ratio: 63 / 88; overflow: hidden; border-radius: 7px; background: #fff; box-shadow: 0 5px 12px rgba(120, 30, 80, 0.22); }
-.bs-best img { position: absolute; top: 50%; left: 50%; width: 100%; height: 100%; max-width: none; object-fit: cover; transform: translate(-50%, -50%); }
-.bs-best .wide img { width: 139.7%; height: 71.6%; transform: translate(-50%, -50%) rotate(90deg); }
 .bs-trade { display: flex; align-items: center; gap: 12px; margin-top: 24px; padding: 13px 16px; border: 2px solid #ffc3da; border-radius: 16px; background: #fff; font: 900 15.5px/1.35 "Zen Maru Gothic", sans-serif; }
 .bs-trade > span:first-child { display: flex; gap: 3px; }
 .bs-trade b { width: 32px; height: 32px; border-radius: 50%; background: #e8408a; color: #fff; font: 900 16px/32px "Zen Maru Gothic", sans-serif; text-align: center; }
@@ -5149,15 +5149,19 @@ button.bd-pocket { cursor: pointer; }
 .tr-text p { margin: 0 0 8px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tr-text button { min-height: 36px; padding: 0 15px; border: 1.5px solid var(--border-strong); border-radius: 99px; background: #fff; color: var(--accent-dark); font: 900 12.5px "Zen Maru Gothic", sans-serif; cursor: pointer; }
 
-.tr-picker-bg { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(58, 34, 51, 0.45); }
-.tr-picker { display: flex; flex-direction: column; width: 100%; max-width: 620px; height: 92vh; height: 92dvh; border-radius: 22px 22px 0 0; background: #fff; }
+.tr-picker-bg { overflow: hidden; touch-action: none; position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(58, 34, 51, 0.45); }
+.tr-picker { display: flex; overflow: hidden; flex-direction: column; width: 100%; max-width: 620px; height: 92vh; height: 92dvh; border-radius: 22px 22px 0 0; background: #fff; }
 .tr-picker-head { position: relative; flex: none; padding: 15px 15px 11px; border-bottom: 1px solid var(--border); }
 .tr-picker .al-tabs { margin: 0 0 10px; }
 .tr-find { display: flex; gap: 8px; }
 .tr .tr-find input { flex: 1 1 0; width: 0; min-width: 0; padding: 0 12px; }
-.tr .tr-find select { flex: none; width: auto; padding: 0 8px; }
-.tr-picker-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px 15px; }
-.tr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 13px 10px; }
+.tr .tr-find select { flex: 1 1 0; width: 0; min-width: 0; min-height: 40px; padding: 0 6px; font: 700 16px "Zen Maru Gothic", sans-serif; text-overflow: ellipsis; }
+.tr-find button { flex: none; min-height: 44px; padding: 0 13px; border: 1.5px solid var(--border-strong); border-radius: 12px; background: #fff; color: var(--text-dim); font: 900 13px "Zen Maru Gothic", sans-serif; white-space: nowrap; cursor: pointer; }
+.tr .tr-find .on { border-color: var(--c); background: var(--accent-soft); color: var(--accent-dark); }
+.tr .want .tr-find .on { background: var(--lavender-soft); color: #6246c4; }
+.tr-selects { margin-top: 8px; }
+.tr-picker-list { flex: 1; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; touch-action: pan-y; padding: 14px 15px; }
+.tr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(74px, 100%), 1fr)); gap: 13px 10px; }
 .tr-pick.on .tr-art { box-shadow: 0 0 0 3px var(--c); }
 .tr-pick:disabled { cursor: default; }
 .tr-pick:disabled img { opacity: 0.3; }

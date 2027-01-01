@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AlbumImg } from "@/components/AlbumParts";
 import { thumbUrl } from "@/components/CardThumb";
 import type { AlbumCard } from "@/lib/albumCards";
@@ -17,6 +17,8 @@ type Props = {
   bulk: boolean;
   count: (c: AlbumCard) => number;
   onTap: (c: AlbumCard) => void;
+  /** ページ送りの右に並べるボタン */
+  children?: ReactNode;
 };
 
 const no = (c: AlbumCard) => (c.official_code.split("-")[1] ?? "").split("_")[0];
@@ -25,7 +27,7 @@ const no = (c: AlbumCard) => (c.official_code.split("-")[1] ?? "").split("_")[0]
  * リングバインダー（2027-01-01〜、ユーザー指示「カードバインダーみたいに実際に持っているかのように」→ サンプル①）。
  * 9ポケットのページを、ボタン・横スワイプ・矢印キーでめくる。横向きのカードは本物と同じく横に入れる。
  */
-export function AlbumBinder({ slug, cards, sets, bulk, count, onTap }: Props) {
+export function AlbumBinder({ slug, cards, sets, bulk, count, onTap, children }: Props) {
   const last = Math.max(0, Math.ceil(cards.length / PER_PAGE) - 1);
   const [page, setPage] = useState(0);
   // めくっている間だけ入る。from のページが to へ
@@ -177,11 +179,13 @@ export function AlbumBinder({ slug, cards, sets, bulk, count, onTap }: Props) {
           ‹
         </button>
         <span aria-live="polite">
-          {page + 1} / {last + 1}ページ
+          {page + 1} / {last + 1}
+          <small>ページ</small>
         </span>
         <button type="button" aria-label="次のページ" disabled={page === last} onClick={() => go(1)}>
           ›
         </button>
+        {children}
       </div>
     </>
   );

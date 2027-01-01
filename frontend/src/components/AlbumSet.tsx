@@ -50,10 +50,21 @@ export function AlbumSet({ slug, cards, sets }: { slug: string; cards: AlbumCard
     return () => window.removeEventListener("keydown", esc);
   }, [open]);
 
+  const bulkButton = (
+    <button type="button" className="al-bulk" onClick={() => setBulk(!bulk)}>
+      {bulk ? "登録をおわる" : "✓ まとめて登録"}
+    </button>
+  );
+
   return (
     <>
       <div className="al-head">
-        <h1 className="page-title">{label}</h1>
+        <h1 className="page-title">
+          <Link href="/album" aria-label="アルバムにもどる">
+            ‹
+          </Link>
+          {label}
+        </h1>
         <div>
           <span>
             <b>{own}</b> / {cards.length}枚
@@ -96,7 +107,9 @@ export function AlbumSet({ slug, cards, sets }: { slug: string; cards: AlbumCard
       ) : null}
 
       {view === "binder" ? (
-        <AlbumBinder key={slug} slug={slug} cards={cards} sets={sets} bulk={bulk} count={count} onTap={tap} />
+        <AlbumBinder key={slug} slug={slug} cards={cards} sets={sets} bulk={bulk} count={count} onTap={tap}>
+          {bulkButton}
+        </AlbumBinder>
       ) : shown.length ? (
         <div className={`al-page ${bulk ? "bulk" : ""}`}>
           {shown.map((c) => {
@@ -123,11 +136,7 @@ export function AlbumSet({ slug, cards, sets }: { slug: string; cards: AlbumCard
         <div className="empty">{tab === "own" ? "この弾のカードはまだ入っていません。" : "この弾は全部そろっています！"}</div>
       )}
 
-      <div className={`al-fab ${view === "binder" && !bulk ? "still" : ""}`}>
-        <button type="button" onClick={() => setBulk(!bulk)}>
-          {bulk ? "登録をおわる" : "✓ まとめて登録"}
-        </button>
-      </div>
+      {view === "all" ? <div className="al-fab">{bulkButton}</div> : null}
 
       {open ? (
         <div className="al-sheet-bg" onClick={() => setOpen(null)}>

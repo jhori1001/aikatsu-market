@@ -19,6 +19,8 @@ const NAMES: Record<Side, { kanji: string; title: string }> = {
   give: { kanji: "譲", title: "おゆずりできる" },
   want: { kanji: "求", title: "さがしている" },
 };
+const RARES = ["ER", "PR", "R", "N"];
+const count = (cards: AlbumCard[], idol: string) => cards.filter((c) => c.idol_name === idol).length;
 const EMPTY: Draft = { give: [], want: [], tags: [], note: "" };
 
 /** ひらがなでもカタカナでも探せるように */
@@ -58,27 +60,38 @@ function Picker({ side, cards, sets, own, draft, toggle, close }: {
   const registered = cards.some((c) => own[c.official_code]);
   const [mine, setMine] = useState(registered);
   const [set, setSet] = useState("");
+  const [rare, setRare] = useState("");
+  const [idol, setIdol] = useState("");
+  const [parallel, setParallel] = useState(false);
   const [q, setQ] = useState("");
+  const idols = useMemo(() => [...new Set(cards.map((c) => c.idol_name).filter((n): n is string => !!n))].sort((a, b) => count(cards, b) - count(cards, a)), [cards]);
   const picked = new Set(draft[side].map(([c]) => c));
   const other = new Set(draft[side === "give" ? "want" : "give"].map(([c]) => c));
   const word = plain(q);
   const shown = cards
     .filter((c) => (!mine || (side === "give" ? own[c.official_code] : !own[c.official_code])) && (!set || c.set === set))
+    .filter((c) => (!rare || c.code_suffix === rare) && (!idol || c.idol_name === idol) && (!parallel || c.is_parallel))
     .filter((c) => !word || plain(`${c.name ?? ""}${c.idol_name ?? ""}${c.official_code}`).includes(word));
   // ゆずるカードは、だぶっているものを先に
   if (mine && side === "give") shown.sort((a, b) => Number(own[b.official_code] > 1) - Number(own[a.official_code] > 1));
   const full = picked.size >= MAX;
+  const shut = useRef(close);
+  shut.current = close;
 
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && shut.current();
     window.addEventListener("keydown", esc);
-    const before = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // iPhone は overflow: hidden だけだと後ろのページが動くので、その場に留める
+    const { style } = document.body;
+    const before = style.cssText;
+    const at = window.scrollY;
+    style.cssText += `;position:fixed;top:${-at}px;left:0;right:0;overflow:hidden`;
     return () => {
       window.removeEventListener("keydown", esc);
-      document.body.style.overflow = before;
+      style.cssText = before;
+      window.scrollTo({ top: at, behavior: "instant" });
     };
-  }, [close]);
+  }, []);
 
   return (
     <div className="tr-picker-bg" onClick={close}>
@@ -100,12 +113,29 @@ function Picker({ side, cards, sets, own, draft, toggle, close }: {
           </div>
           <div className="tr-find">
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="カード名・アイドル名" aria-label="カード名・アイドル名でさがす" />
-            <select value={set} onChange={(e) => setSet(e.target.value)} aria-label="弾">
-              <option value="">すべての弾</option>
+            <button type="button" aria-pressed={parallel} className={parallel ? "on" : ""} onClick={() => setParallel(!parallel)}>
+              ★パラレル
+            </button>
+          </div>
+          <div className="tr-find tr-selects">
+            <select value={set} className={set ? "on" : ""} onChange={(e) => setSet(e.target.value)} aria-label="弾">
+              <option value="">弾 ▾</option>
               {sets.map((s) => (
                 <option key={s.slug} value={s.slug}>
                   {s.label}
                 </option>
+              ))}
+            </select>
+            <select value={rare} className={rare ? "on" : ""} onChange={(e) => setRare(e.target.value)} aria-label="レアリティ">
+              <option value="">レア ▾</option>
+              {RARES.map((r) => (
+                <option key={r}>{r}</option>
+              ))}
+            </select>
+            <select value={idol} className={idol ? "on" : ""} onChange={(e) => setIdol(e.target.value)} aria-label="アイドル">
+              <option value="">アイドル ▾</option>
+              {idols.map((n) => (
+                <option key={n}>{n}</option>
               ))}
             </select>
           </div>
