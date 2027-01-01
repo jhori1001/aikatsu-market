@@ -5,9 +5,9 @@ const OUT = path.join(__dirname, '../public/shots/album') + '/'; fs.mkdirSync(OU
 const B = 'https://kadosoba.com/aikatsu/album';
 (async () => {
   const b = await chromium.launch(); const meta = {};
-  const open = async (url, own) => {
+  const open = async (url, own, api) => {
     const c = await b.newContext({ viewport: { width: 390, height: 1500 }, deviceScaleFactor: 3, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', isMobile: true, hasTouch: true });
-    await c.route(/googletag|googlesynd|cloudflareinsights|\/api\//, (r) => r.abort());
+    await c.route(api ? /googletag|googlesynd|cloudflareinsights/ : /googletag|googlesynd|cloudflareinsights|\/api\//, (r) => r.abort());
     await c.addInitScript((o) => localStorage.setItem('aikatsu.album.v1', JSON.stringify(o)), own);
     const p = await c.newPage(); await p.goto(B + url, { waitUntil: 'load', timeout: 45000 }); await p.waitForTimeout(900);
     await p.addStyleTag({ content: 'html,body,main,.page-wrap{background:transparent!important}header,.bottom-nav,.al-fab{display:none!important}.bd-cover{box-shadow:none!important}' });
@@ -24,7 +24,8 @@ const B = 'https://kadosoba.com/aikatsu/album';
   const top = async () => { const e2 = { ...own, 'E2-40_ER_p1': [1, 1], 'E2-40_ER': [1, 1], 'E2-66_PR': [1, 1], 'E2-67_PR': [1, 1], 'E2-68_PR': [1, 1], 'E2-69_PR': [1, 1] }; const p = await open('', e2); await snap(p, '.al-sum', 'sum'); await snap(p, '.al-best', 'best'); await snap(p, '.al-sets', 'sets'); meta.sum = (await p.locator('.al-sum').innerText()).split('\n').filter(Boolean); };
   const pages = async () => { const p = await open('/e1', own); for (let i = 1; i <= 3; i++) { await snap(p, '.bd', `bd${i}`); await snap(p, '.bd-sheet', `sheet${i}`); await p.getByLabel('次のページ').click(); await p.waitForTimeout(800); }
     await p.getByRole('button', { name: '全体を見る' }).click(); await p.waitForTimeout(500); await p.setViewportSize({ width: 390, height: 4200 }); await p.waitForTimeout(1500); await snap(p, '.al-page', 'all'); const r = await p.locator('.al-page').boundingBox(); meta.all = [r.width, r.height]; meta.own = Object.keys(own).length; };
-  await Promise.all([top(), pages()]);
+  const line = async () => { const p = await open('', own, true); await p.getByText('LINEでログイン', { exact: true }).waitFor(); await snap(p, '.al-line', 'line'); };
+  await Promise.all([top(), pages(), line()]);
   meta.codes = codes.slice(0, 9); meta.wide = await p0.evaluate(() => [...document.querySelectorAll('.bd-pocket')].map((e) => e.classList.contains('wide')));
   fs.writeFileSync(path.join(__dirname, '../src/album-shots.json'), JSON.stringify(meta, null, 1)); console.log(JSON.stringify(meta)); await b.close();
 })();

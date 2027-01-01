@@ -8,13 +8,14 @@ import { CUTE, Dots, HOT, INK, PALE, POP, SEXY, VF, card, clamp, io, out } from 
 /*
  * 「アルバム機能」の紹介（縦型 1080×1920、約30秒）。2027-01-01（ユーザー指示「このアルバム機能の実装を動画にしたい
  * 1月1日アップデートしたよって」）。部品は本物のサイトから撮る（tools/shoot_album.js → public/shots/album、リポジトリには入れない）。
- * LINE のことは言わない（お知らせから LINE の文を消した指示に合わせる）。大事なものは 上 150〜下 1440px。
+ * 冒頭の日付は消し、LINE の場面を足した（同日、ユーザー指示「1月1日は消して」「LINEの登録の説明も少し」「個人情報も取らないよって」）。大事なものは 上 150〜下 1440px。
  */
-type Key = "hook" | "put" | "flip" | "all" | "sum" | "end";
+type Key = "hook" | "put" | "flip" | "all" | "sum" | "line" | "end";
 const SC = tl.scenes as { key: Key; from: number; dur: number; cues: number[] }[];
 const T = Object.fromEntries(SC.map((s) => [s.key, s])) as Record<Key, (typeof SC)[number]>;
 export const ALBUM_FRAMES = tl.frames;
-const BG: Record<Key, string> = { hook: HOT, put: CUTE, flip: SEXY, all: "#bfe3fb", sum: POP, end: PALE };
+const BG: Record<Key, string> = { hook: HOT, put: CUTE, flip: SEXY, all: "#bfe3fb", sum: POP, line: "#bdf0cd", end: PALE };
+const CUE_NO = 6; // 「名前や」の声の始まり
 const shot = (n: string) => staticFile(`shots/album/${n}.png`);
 const text: React.CSSProperties = { fontFamily, fontWeight: 900, color: INK, whiteSpace: "nowrap" };
 
@@ -64,12 +65,12 @@ const Full: React.FC<{ n: string }> = ({ n }) => <Img src={shot(n)} style={{ pos
 
 const Hook: React.FC = () => {
   const { f, s, bye } = useScene("hook");
-  const hit = T.hook.cues[3] - 2, p = s(hit, 9, 190), shake = f >= hit ? Math.max(0, 1 - (f - hit) / 9) : 0;
+  const hit = 8, p = s(hit, 9, 190), shake = f >= hit ? Math.max(0, 1 - (f - hit) / 9) : 0;
   return (
     <AbsoluteFill style={{ opacity: 1 - bye }}>
       <div style={{ ...text, position: "absolute", top: 185, left: 0, right: 0, textAlign: "center", color: "#fff", transform: `scale(${s(-8)})` }}>
-        <div style={{ display: "inline-block", fontSize: 78, color: INK, background: POP, borderRadius: 99, padding: "4px 54px 16px", border: `9px solid ${INK}`, transform: "rotate(-3deg)" }}>1月1日</div>
-        <div style={{ fontSize: 124, lineHeight: 1.25 }}>アップデート！</div>
+        <div style={{ display: "inline-block", fontSize: 58, color: INK, background: POP, borderRadius: 99, padding: "4px 46px 14px", border: `8px solid ${INK}`, transform: "rotate(-3deg)" }}>アイカツカードの相場サイト</div>
+        <div style={{ fontSize: 150, lineHeight: 1.25 }}>カド<span style={{ color: POP }}>ソバ</span></div>
       </div>
       <AbsoluteFill style={{ transform: `translate(${Math.sin(f * 2.4) * shake * 16}px, ${Math.cos(f * 3.1) * shake * 12}px)` }}>
         <div style={{ position: "absolute", left: BX, top: BY + 20, width: BW * K, height: BH * K, filter: SHADOW, transform: `translateY(${(1 - s(2, 14, 90)) * 1400}px) rotate(${-4 + Math.sin(f / 18) * 1.2}deg) scale(0.9)` }}>
@@ -78,7 +79,7 @@ const Hook: React.FC = () => {
         {f >= hit ? (
           <div style={{ position: "absolute", left: 50, right: 50, top: 1090, transform: `scale(${2 - p}) rotate(${-4 * p}deg)`, background: INK, border: "13px solid #fff", borderRadius: 60, padding: "16px 0 34px", textAlign: "center" }}>
             <div style={{ ...text, color: POP, fontSize: 148, lineHeight: 1.15 }}>アルバム機能</div>
-            <div style={{ ...text, color: "#fff", fontSize: 72, lineHeight: 1.15 }}>できました！</div>
+            <div style={{ ...text, color: "#fff", fontSize: 72, lineHeight: 1.15 }}>実装しました！</div>
           </div>
         ) : null}
       </AbsoluteFill>
@@ -168,6 +169,23 @@ const Sum: React.FC = () => {
   );
 };
 
+/** LINE ログインの説明。箱は本物の画面 */
+const Line: React.FC = () => {
+  const { s, bye } = useScene("line");
+  const W = 960, no = T.line.cues[CUE_NO] - 4;
+  return (
+    <AbsoluteFill style={{ opacity: 1 - bye }}>
+      <Head k="line" lines={[{ t: "LINEでログインすれば", size: 84 }, { t: "機種変更しても安心！", size: 100, hl: "#fff" }]} />
+      <Img src={shot("line")} style={{ position: "absolute", left: 540 - W / 2, top: 490, width: W, filter: "drop-shadow(0 20px 22px rgba(0,90,40,0.2))", transform: `scale(${0.5 + 0.5 * s(3)})`, opacity: Math.min(1, s(3) * 2) }} />
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1080, background: INK, border: "11px solid #fff", borderRadius: 50, padding: "20px 0 34px", textAlign: "center", transform: `scale(${s(no, 10, 170)}) rotate(-2deg)` }}>
+        <div style={{ ...text, color: "#fff", fontSize: 58 }}>名前・メールなどの</div>
+        <div style={{ ...text, color: POP, fontSize: 88, lineHeight: 1.2 }}>個人情報は取りません</div>
+      </div>
+      <div style={{ ...text, position: "absolute", left: 0, right: 0, top: 1375, textAlign: "center", fontSize: 42, opacity: s(no + 14) }}>ログインしなくても使えます</div>
+    </AbsoluteFill>
+  );
+};
+
 const End: React.FC = () => {
   const { f, s } = useScene("end");
   const word = "カドソバ アイカツ", typed = word.slice(0, Math.max(0, Math.floor((f - T.end.cues[2]) / 4)));
@@ -190,9 +208,9 @@ const End: React.FC = () => {
   );
 };
 
-const VIEW: Record<Key, React.FC> = { hook: Hook, put: Put, flip: Flip, all: All, sum: Sum, end: End };
+const VIEW: Record<Key, React.FC> = { hook: Hook, put: Put, flip: Flip, all: All, sum: Sum, line: Line, end: End };
 const SFX: [string, number, number][] = [
-  ["sfx-tap", T.hook.cues[3] - 2, 0.7], ["sfx-pop", T.hook.cues[3] - 1, 0.6],
+  ["sfx-tap", 8, 0.7], ["sfx-pop", 9, 0.6],
   ...SC.slice(1).map((s): [string, number, number] => ["sfx-swoosh", s.from - 4, 0.45]),
   ...Array.from({ length: 9 }, (_, i): [string, number, number] => ["sfx-pop", T.put.from + PUT0 + i * STEP, 0.42]),
   ...FLIPS.map((x): [string, number, number] => ["sfx-swoosh", T.flip.from + x, 0.6]),
