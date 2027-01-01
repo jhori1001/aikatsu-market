@@ -270,11 +270,14 @@ const SFX: [string, number, number][] = [
   ["sfx-pop", T.trade.from + T.trade.cues[1] - 4, 0.5], ["sfx-swoosh", T.trade.from + T.trade.cues[3] - 6, 0.5], ["sfx-swoosh", T.trade.from + T.trade.cues[5] - 6, 0.5], ["sfx-pop", T.trade.from + DONE + 2, 0.6], ["sfx-tap", T.trade.from + T.trade.cues[11] - 2, 0.7], ["sfx-pop", T.end.from + NAV + 12, 0.5], ["sfx-pop", T.end.from + 17, 0.45],
 ];
 
+const JOIN = 1372;
 export const CmAlbum: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: HOT }}>
-      <Audio src={staticFile("audio/bgm-long-a.mp3")} volume={(x) => 0.22 * interpolate(x, [ALBUM_FRAMES - 45, ALBUM_FRAMES - 2], [1, 0], clamp)} />
+      {/* ほかのアイカツの動画と同じ曲（2027-01-01、ユーザー指示「アイカツのbgmにしてよ」）。曲が46.7秒で動画より短いので、終わる前に曲の途中へ重ねてつなぐ */}
+      <Audio src={staticFile("audio/bgm-aikatsu.mp3")} volume={(x) => 0.22 * interpolate(x, [JOIN, JOIN + 24], [1, 0], clamp)} />
+      <Sequence from={JOIN}><Audio src={staticFile("audio/bgm-aikatsu.mp3")} trimBefore={600} volume={(x) => 0.22 * interpolate(x, [0, 24, ALBUM_FRAMES - JOIN - 40, ALBUM_FRAMES - JOIN - 2], [0, 1, 1, 0], clamp)} /></Sequence>
       {SFX.map(([n, from, v], i) => <Sequence key={i} from={from} durationInFrames={15}><Audio src={staticFile(`audio/${n}.wav`)} volume={v} /></Sequence>)}
       {SC.map((s) => <Sequence key={s.key} from={s.from + tl.lead}><Audio src={staticFile(`audio/narr-al-${s.key}.wav`)} /></Sequence>)}
       <VF.Provider value={f}>
