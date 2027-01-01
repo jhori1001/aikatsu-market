@@ -118,7 +118,7 @@ export function AlbumLine() {
               <small>
                 ログインしない場合は、この端末の中だけに保存されます。
                 <br />
-                LINEの名前・アイコン・友だちは受け取りません。<Link href="/privacy">くわしく</Link>
+                名前・メールなどの個人情報は一切取りません。<Link href="/privacy#album">詳しく</Link>
               </small>
             </>
           )}
