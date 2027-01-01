@@ -4438,7 +4438,9 @@ th.num {
 
 .new-cards-item {
   display: block;
-  color: var(--text);
+  /* 押せると分かるように色をつける（2027-01-01、ユーザー指示「リンクかどうか判断できないから、色つけて」） */
+  color: var(--accent-dark);
+  font-weight: 700;
   text-decoration: none;
   font-size: 13.5px;
   line-height: 1.5;
@@ -4447,13 +4449,12 @@ th.num {
 .new-cards-item::after {
   content: " ›";
   font-weight: 800;
-  color: var(--text-dim);
+  color: inherit;
 }
 
 @media (hover: hover) {
-  .new-cards-item:hover,
-  .new-cards-item:hover::after {
-    color: var(--accent);
+  .new-cards-item:hover {
+    text-decoration: underline;
   }
 }
 
