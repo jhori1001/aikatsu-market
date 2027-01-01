@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { displayCode, getAllCardCodes, getCard } from "@/lib/cards";
+import { displayCode, getAllCardCodes, getAllCards, getCard, type Card } from "@/lib/cards";
+import { coordSets } from "@/lib/coordSets";
 import { idolHref } from "@/lib/idols";
 import { SITE, indexableCode } from "@/lib/site";
 import { RARITY_SHORT_LABEL, rarityClass } from "@/lib/rarity";
@@ -11,6 +12,7 @@ import { DetailPrice, DetailPriceFromUrl } from "@/components/DetailPrice";
 import { getLatestShopPrices, getShopHistory, type ShopPricePoint } from "@/lib/shopPrice";
 import { yen, num, dayLabel, mercariSearchUrl, yahooSearchUrl, searchKeyword } from "@/lib/format";
 import { CardArtFlip } from "@/components/CardArtFlip";
+import { AlbumCoord, AlbumOwn } from "@/components/AlbumOwn";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { PriceSection } from "@/components/PriceSection";
 import { MiniChange } from "@/components/PriceBadges";
@@ -32,6 +34,14 @@ export const dynamicParams = false;
 export async function generateStaticParams(): Promise<{ id: string }[]> {
   const codes = await getAllCardCodes();
   return codes.map((id) => ({ id }));
+}
+
+/** 同じコーデのカード（通常版どうし・パラレルどうし）。全カードは書き出しの間に1回だけ読む（Neon の転送量を増やさない） */
+let allCards: Promise<Card[]> | null = null;
+async function coordOf(card: Card) {
+  allCards ??= getAllCards();
+  const sets = coordSets((await allCards).map((c) => ({ ...c, price: null })), card.is_parallel);
+  return sets.find((s) => s.items.some((c) => c.id === card.id)) ?? null;
 }
 
 // フリマの相場を追跡しているのはER・PR(26枚)だけ。
@@ -81,6 +91,7 @@ export default async function CardDetailPage({
   // 帯に流すきらめくレアカード（2026-11-26〜。書き出しの間に1回だけ読む）
   const rare = await getRareStrip();
   const keyword = searchKeyword(card);
+  const coord = await coordOf(card);
 
   let priceSeries: { date: string; price: number }[] = [];
   let summary: Awaited<ReturnType<typeof getRealSummary>> | null = null;
@@ -163,6 +174,8 @@ export default async function CardDetailPage({
         <div className="detail-art-col">
           <CardArtFlip card={card} />
         </div>
+
+        <AlbumOwn code={card.official_code} name={card.name ?? card.official_code} />
 
         <div className="buy-row">
           <a
@@ -247,6 +260,22 @@ export default async function CardDetailPage({
           </div>
         )}
       </div>
+
+      {coord ? (
+        <AlbumCoord
+          series={`${coord.series}（${card.is_parallel ? "パラレル" : "通常版"}）`}
+          cards={coord.items.map((c) => ({
+            official_code: c.official_code,
+            name: c.name,
+            code_suffix: c.code_suffix,
+            is_parallel: c.is_parallel,
+            is_landscape: c.is_landscape,
+            has_front: c.has_front,
+            has_back: c.has_back,
+            img_ver: c.img_ver,
+          }))}
+        />
+      ) : null}
 
       {/* 相場とグラフを見終わった直後、一番関心が高いタイミングで出す（カドソバと同じ場所） */}
       <ProtectionGoods />

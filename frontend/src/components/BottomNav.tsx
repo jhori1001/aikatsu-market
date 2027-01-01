@@ -17,6 +17,12 @@ const ICON = {
     </>
   ),
   rank: <path d="M4 19h16M7 19v-5M12 19V8M17 19v-8" />,
+  album: (
+    <>
+      <rect x="4" y="4.5" width="16" height="15" rx="2" />
+      <path d="M12 4.5v15M4 12h16" />
+    </>
+  ),
   heart: <path d="M12 19.5s-7-4.3-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" />,
 };
 
@@ -24,6 +30,7 @@ const TABS: { href: string; label: string; icon: keyof typeof ICON }[] = [
   { href: "/", label: "ホーム", icon: "home" },
   { href: "/cards", label: "カード", icon: "cards" },
   { href: "/ranking", label: "ランキング", icon: "rank" },
+  { href: "/album", label: "アルバム", icon: "album" },
   { href: "/mylist", label: "マイリスト", icon: "heart" },
 ];
 
