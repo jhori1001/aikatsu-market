@@ -13,7 +13,6 @@ import { getLatestShopPrices, getShopHistory, type ShopPricePoint } from "@/lib/
 import { yen, num, dayLabel, mercariSearchUrl, yahooSearchUrl, searchKeyword } from "@/lib/format";
 import { CardArtFlip } from "@/components/CardArtFlip";
 import { AlbumCoord, AlbumOwn } from "@/components/AlbumOwn";
-import { FavoriteButton } from "@/components/FavoriteButton";
 import { PriceSection } from "@/components/PriceSection";
 import { MiniChange } from "@/components/PriceBadges";
 import { RealSalesTable } from "@/components/RealSalesTable";
@@ -169,7 +168,6 @@ export default async function CardDetailPage({
               )}
             </div>
           </div>
-          <FavoriteButton code={card.official_code} />
         </div>
 
         <div className="detail-art-col">

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMyList } from "@/lib/mylist";
 
 /**
+ * 2027-01-01: マイリストを外して「新商品」を入れた（アルバムができたため。ユーザー指示「おけ外して」）
+ *
  * スマホの下に固定する小さなタブ（2026-12-26、ユーザー指示「上側にホームとか置くんじゃなくて下側に」
  * 「なるべく小さく邪魔にならないサイズで」。カドソバ＝日輪と同じ）。コラムは 12/26 にユーザー指示「コラムは表示しなくていいよ」で外した。819px 以下だけ出し、そのときはヘッダーの文字のリンクを隠す。
  */
@@ -23,21 +24,19 @@ const ICON = {
       <path d="M12 4.5v15M4 12h16" />
     </>
   ),
-  heart: <path d="M12 19.5s-7-4.3-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" />,
+  gift: <path d="M4.5 9v11h15V9M3.5 5.500h17V9h-17zM12 5.500V20M12 5.500C10 2 6.500 2.500 7.500 5.500M12 5.500C14 2 17.500 2.500 16.500 5.500" />,
 };
 
 const TABS: { href: string; label: string; icon: keyof typeof ICON }[] = [
   { href: "/", label: "ホーム", icon: "home" },
   { href: "/cards", label: "カード", icon: "cards" },
   { href: "/ranking", label: "ランキング", icon: "rank" },
+  { href: "/products", label: "新商品", icon: "gift" },
   { href: "/album", label: "アルバム", icon: "album" },
-  { href: "/mylist", label: "マイリスト", icon: "heart" },
 ];
 
 export function BottomNav() {
   const path = usePathname() || "/";
-  const { items, ready } = useMyList();
-  const kinds = Object.keys(items).length;
   return (
     <nav className="bottom-nav" aria-label="メニュー">
       {TABS.map((t) => {
@@ -48,7 +47,6 @@ export function BottomNav() {
               {ICON[t.icon]}
             </svg>
             <span>{t.label}</span>
-            {t.icon === "heart" && ready && kinds > 0 ? <em className="bottom-nav-count">{kinds}</em> : null}
           </Link>
         );
       })}

@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: Props) {
         ) : null}
       </div>
       <p className="pd-pr">
-        <b>PR</b> {RAKUTEN_IS_AFFILIATE ? "上のボタンは広告リンクです。" : "Amazonのボタンは広告リンクです。"}Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。値段・在庫・売り手は、お店のページで確かめてください。
+        <b>PR</b>
       </p>
         </>
       )}

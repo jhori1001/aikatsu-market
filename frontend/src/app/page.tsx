@@ -17,8 +17,6 @@ import { IdolRow } from "@/components/IdolFace";
 import { IDOLS } from "@/lib/idols";
 import { RareStrip } from "@/components/RareStrip";
 import { NewSeriesNotice } from "@/components/NewSeriesNotice";
-import { ProductTabs } from "@/components/ProductTabs";
-import { FEATURED, NEWEST, PRODUCTS, RESTOCK, UPCOMING, toRow } from "@/lib/products";
 import { HomeBlogTop } from "@/components/BlogSidebar";
 
 // 毎日の更新のあとに1回だけ作り、あとは作り置きを出す（カドソバの F2 と同じ、2026-11-05）。
@@ -206,27 +204,6 @@ export default async function HomePage() {
           <div className="empty">まだ価格データがありません。記録が溜まると表示されます。</div>
         </section>
       )}
-
-      {/* 予約・新商品（2027-01-01〜、ユーザー指示） */}
-      <section className="rank-section">
-        <div className="section-head accent-pink">
-          <h2 className="section-head-title">
-            予約・新商品 <small>カードつき商品など</small>
-          </h2>
-          <Link href="/products" className="section-more">
-            すべて見る
-          </Link>
-        </div>
-        <ProductTabs
-          rows={PRODUCTS.map(toRow)}
-          lists={{
-            pick: FEATURED.map((p) => p.slug),
-            soon: UPCOMING.filter((p) => p.statusBy !== "ended").map((p) => p.slug),
-            new: NEWEST.map((p) => p.slug),
-            back: RESTOCK.map((p) => p.slug),
-          }}
-        />
-      </section>
 
       {landscapeTop.length > 0 ? (
         <section className="rank-section">

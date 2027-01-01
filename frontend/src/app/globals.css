@@ -5221,7 +5221,7 @@ button.bd-pocket { cursor: pointer; }
 .pd-page { max-width: 760px; margin: 0 auto; }
 .pd-page .page-sub { margin-bottom: 12px; line-height: 1.7; }
 .pd-watched { display: block; font-size: 11.5px; color: var(--text-dim); }
-.pd-rows, .pd-panel { display: grid; gap: 8px; }
+.pd-rows { display: grid; gap: 8px; }
 .pd-row { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 9px 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); }
 .pd-row-body { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .pd-row-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
@@ -5245,12 +5245,6 @@ button.bd-pocket { cursor: pointer; }
 .pd-thumb.n2 img + img { margin-left: -6%; }
 .pd-thumb.n3 img + img { margin-left: -20%; }
 
-.pd-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; margin-bottom: 10px; padding: 3px; border-radius: 999px; background: var(--accent-soft); }
-.pd-tabs button { min-height: 34px; padding: 0; border: 0; border-radius: 999px; background: none; color: #96486d; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-.pd-tabs .is-on { background: #fff; color: var(--accent-dark); box-shadow: var(--shadow-sm); }
-.pd-panel h3 { margin: 0; font-size: 13px; }
-.pd-panel h3 small { display: block; font-size: 11px; font-weight: 500; color: var(--text-dim); }
-.pd-none { margin: 0; padding: 22px 10px; border: 1px dashed var(--border-strong); border-radius: 14px; text-align: center; font-size: 13px; color: var(--text-dim); }
 .pd-all { display: block; padding: 10px; text-align: center; font-size: 13px; font-weight: 800; color: var(--accent-dark); }
 .pd-more-link { display: block; margin: 14px 0; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--accent-dark); }
 
@@ -5285,7 +5279,7 @@ button.bd-pocket { cursor: pointer; }
 .pd-btn.is-amazon { background: #ffd66e; color: #3b2a00; }
 .pd-btn.is-rakuten { background: #bf0000; color: #fff; }
 .pd-buy .pd-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.pd-pr { margin: 8px 0 14px; font-size: 11.5px; line-height: 1.7; color: var(--text-dim); }
+.pd-pr { margin: 6px 0 12px; font-size: 11.5px; line-height: 1.7; color: var(--text-dim); }
 .pd-pr b { padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; font-size: 10.5px; }
 .pd-only { margin: 0 0 14px; }
 .pd-facts { display: grid; grid-template-columns: 7.4em minmax(0, 1fr); margin: 0; border: 1px solid var(--border); border-radius: 14px; background: #fff; overflow: hidden; font-size: 13.5px; }
@@ -5304,6 +5298,11 @@ button.bd-pocket { cursor: pointer; }
 .pd-cards a { display: grid; gap: 2px; min-width: 0; color: var(--text); font-size: 11.5px; line-height: 1.4; }
 .pd-cards b { font-size: 13.5px; }
 @media (min-width: 720px) {
-  .pd-page .pd-rows, .pd-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pd-panel h3, .pd-panel .pd-all, .pd-none { grid-column: 1 / -1; }
+  .pd-page .pd-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+/* 幅の小さいスマホ（360px 未満）で、期間の切り替えが画面からはみ出さないように（2027-01-01） */
+@media (max-width: 359px) {
+  .segmented { max-width: 100%; }
+  .segmented button, .segmented a { min-width: 0; padding-left: 6px; padding-right: 6px; font-size: 12px; }
 }

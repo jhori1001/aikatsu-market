@@ -119,9 +119,7 @@ const waiting = PRODUCTS.filter((p) => !p.released);
 /** これから発売（早い順）。受付が終わって店に並ばない商品は後ろ */
 export const UPCOMING = [...waiting.filter((p) => p.statusBy !== "ended").sort(byRelease), ...waiting.filter((p) => p.statusBy === "ended")];
 export const RELEASED = PRODUCTS.filter((p) => p.released).sort((a, b) => byRelease(b, a));
-export const FEATURED = UPCOMING.filter((p) => p.featured);
 export const NEWEST = [...PRODUCTS].sort((a, b) => b.announced.localeCompare(a.announced));
-export const RESTOCK = PRODUCTS.filter((p) => p.restock || p.status === "再入荷");
 
 /** 一覧やホームの行に出すぶんだけ（画面のデータを軽くするため） */
 export interface ProductRow {

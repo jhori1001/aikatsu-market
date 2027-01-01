@@ -23,10 +23,10 @@ export function MyListView({ cards }: { cards: Card[] }) {
       <div className="mylist-empty">
         <p>まだ1枚も登録されていません。</p>
         <p className="mylist-empty-note">
-          カードの一覧や詳細のページにある「♡ すきに追加」を押すと、ここに溜まります。
+          持っているカードは「アルバム」に登録できます。
         </p>
-        <Link href="/cards" className="hero-cta">
-          カードを探す <span aria-hidden="true">→</span>
+        <Link href="/album" className="hero-cta">
+          アルバムを開く <span aria-hidden="true">→</span>
         </Link>
       </div>
     );

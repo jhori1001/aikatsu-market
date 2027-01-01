@@ -4,7 +4,6 @@ import Script from "next/script";
 import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { HeaderSearch } from "@/components/HeaderSearch";
-import { MyListLink } from "@/components/MyListLink";
 import { BlogSidebar } from "@/components/BlogSidebar";
 import { AlbumClaim } from "@/components/AlbumParts";
 import { BottomNav } from "@/components/BottomNav";
@@ -121,9 +120,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   {item.label}
                 </Link>
               ))}
-              <MyListLink />
             </nav>
-            {/* 相手のサイト（カドソバ＝日輪とアイカツ）へのバナー。マイリストの横に小さなボタンの大きさで
+            {/* 相手のサイト（カドソバ＝日輪とアイカツ）へのバナー。メニューの横に小さなボタンの大きさで
                 置く（2026-11-05、ユーザー指示）。相手のサイトの道なので next/link ではなく <a> */}
             <a className="sister-btn" href="https://kadosoba.com/" aria-label="バトスラ（日輪）の相場はこちら">
               {/* eslint-disable-next-line @next/next/no-img-element */}

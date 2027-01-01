@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useAlbum } from "@/lib/album";
+import { useMyList } from "@/lib/mylist";
 import { num } from "@/lib/format";
 import { AlbumImg, AlbumLine } from "@/components/AlbumParts";
 import { PostBox } from "@/components/PostBox";
@@ -23,6 +24,7 @@ const PER_SHELF = 3;
  */
 export function AlbumTop({ cards, sets }: { cards: AlbumCard[]; sets: { slug: string; label: string }[] }) {
   const { items, ready } = useAlbum();
+  const old = Object.keys(useMyList().items).length;
   const own = ready ? cards.filter((c) => items[c.official_code]) : [];
   const copies = own.reduce((s, c) => s + items[c.official_code], 0);
   const total = own.reduce((s, c) => s + (c.price ?? 0) * items[c.official_code], 0);
@@ -102,6 +104,12 @@ export function AlbumTop({ cards, sets }: { cards: AlbumCard[]; sets: { slug: st
         <i aria-hidden="true">›</i>
       </Link>
       <PostBox />
+      {/* マイリストはメニューから外した（2027-01-01）。前に登録した人の端末にだけ入口を出す */}
+      {old > 0 ? (
+        <Link href="/mylist" className="pd-more-link">
+          前のマイリストを見る（{old}枚） <span aria-hidden="true">›</span>
+        </Link>
+      ) : null}
       <p className="bs-note">※ 総資産は、フリマで販売中の出品の平均（無いカードはショップの参考価格）×枚数の合計です。</p>
     </div>
   );
