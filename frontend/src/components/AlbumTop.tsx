@@ -40,8 +40,8 @@ export function AlbumTop({ cards, sets }: { cards: AlbumCard[]; sets: { slug: st
       <div className="bs-news">
         <b>アルバムの機能に以下を実装しました！</b>
         <ul>
-          <li>まとめて登録で枚数も入力OK</li>
-          <li>レアリティ順などの並べかえ</li>
+          <li>「まとめて登録」で、カードの枚数も登録できるようになりました。</li>
+          <li>カードを、レアリティ順やアイドル順などに並べかえられるようになりました。</li>
         </ul>
       </div>
 
