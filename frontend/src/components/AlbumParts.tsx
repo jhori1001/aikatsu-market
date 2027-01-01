@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { checkLogin, deleteServerData, loginUrl, logout, syncAlbum, useAlbum, MAX_COUNT } from "@/lib/album";
+import { checkLogin, confirmLogin, deleteServerData, logout, claimLogin, pendingLogin, startLogin, syncAlbum, useAlbum, MAX_COUNT } from "@/lib/album";
 import { thumbUrl } from "@/components/CardThumb";
 import type { AlbumCard } from "@/lib/albumCards";
 
@@ -33,18 +33,44 @@ const MESSAGE: Record<string, string> = {
   error: "LINEログインがうまくいきませんでした。もう一度おためしください。",
 };
 
+/** ログインを始めた画面に戻ってきたら、別の画面ですんだログインを受け取る（どのページでも。全ページの下に置く） */
+export function AlbumClaim() {
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stop = false;
+    const look = async () => {
+      clearTimeout(timer);
+      if (stop || document.visibilityState !== "visible" || !pendingLogin()) return;
+      if (!(await claimLogin()) && !stop) timer = setTimeout(() => void look(), 4000);
+    };
+    const wake = () => void look();
+    wake();
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("pageshow", wake);
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("pageshow", wake);
+    };
+  }, []);
+  return null;
+}
+
 /** LINE連携の箱（アルバムのトップのいちばん上。2027-01-01、ユーザー指示「一番上に設置して」）。LINE の設定がまだのあいだは、端末だけの保存だと伝える */
 export function AlbumLine() {
   const { linked, sync } = useAlbum();
   const [state, setState] = useState<"loading" | "off" | "on">("loading");
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const result = q.get("line");
     if (result) {
       setNotice(MESSAGE[result] ?? null);
+      setAsking(result === "confirm");
       window.history.replaceState(null, "", window.location.pathname);
     }
     void checkLogin().then((me) => {
@@ -66,7 +92,26 @@ export function AlbumLine() {
           {notice}
         </p>
       ) : null}
-      {state === "on" && linked ? (
+      {asking ? (
+        <div className="al-ask">
+          <h2>ログインをつづけますか？</h2>
+          <p>ホーム画面のカドソバなど、別の画面で始めたLINEログインです。ご自分で始めたものなら「はい」を押してください。</p>
+          <button
+            type="button"
+            className="al-line-btn"
+            disabled={busy}
+            onClick={() => {
+              setAsking(false);
+              void run(confirmLogin, "ログインできました。ホーム画面のカドソバに戻ると、そちらでもつながっています。");
+            }}
+          >
+            はい、ログインする
+          </button>
+          <button type="button" className="al-sub" onClick={() => setAsking(false)}>
+            いいえ
+          </button>
+        </div>
+      ) : state === "on" && linked ? (
         <>
           <h2>
             LINE連携中
@@ -112,9 +157,9 @@ export function AlbumLine() {
             <small>LINE連携は準備中です。いまはこの端末の中に保存されます。</small>
           ) : (
             <>
-              <a className="al-line-btn" href={loginUrl("/album")} rel="nofollow">
+              <button type="button" className="al-line-btn" disabled={busy} onClick={() => void startLogin("/album")}>
                 LINEでログイン
-              </a>
+              </button>
               <small>
                 ログインしない場合は、この端末の中だけに保存されます。
                 <br />

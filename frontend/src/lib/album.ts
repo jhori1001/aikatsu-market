@@ -137,13 +137,71 @@ export async function checkLogin(): Promise<{ ready: boolean; user: boolean }> {
     if (!res.ok) return { ready: false, user: false };
     const me = (await res.json()) as { ready: boolean; user: boolean };
     setLinked(me.user);
+    if (me.user) clearHandoff();
     return me;
   } catch {
     return { ready: false, user: isLinked() };
   }
 }
 
-export const loginUrl = (to: string) => `${API}/login?to=${encodeURIComponent(to)}`;
+// ホーム画面に追加したカドソバから LINE へ行くと、戻ってくるのは Safari になることがある（クッキーが別なのでログインが届かない）。
+// 始めた画面が合言葉を持っておき、ログインがすんだら自分で受け取りに行く（2027-01-01、ユーザー指摘「ログインがうまくいきませんでした」）
+const HANDOFF = "aikatsu.album.handoff";
+const HANDOFF_MS = 10 * 60 * 1000;
+const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+/** LINE のログイン画面へ。to はすんだあとに開くページ */
+export async function startLogin(to: string): Promise<void> {
+  let h = "";
+  try {
+    const secret = b64(crypto.getRandomValues(new Uint8Array(32)));
+    h = b64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret))));
+    window.localStorage.setItem(HANDOFF, JSON.stringify([secret, Date.now()]));
+  } catch {
+    // 合言葉が作れなくても、同じ画面に戻ってくればログインできる
+  }
+  window.location.href = `${API}/login?to=${encodeURIComponent(to)}&h=${h}`;
+}
+
+const clearHandoff = () => {
+  try {
+    window.localStorage.removeItem(HANDOFF);
+  } catch {
+    // 10分で使えなくなる
+  }
+};
+
+/** 途中のログインがあるか */
+export function pendingLogin(): string | null {
+  try {
+    const [secret, at] = JSON.parse(window.localStorage.getItem(HANDOFF) ?? "[]") as [string, number];
+    if (secret && Date.now() - at < HANDOFF_MS) return secret;
+    if (secret) clearHandoff();
+  } catch {
+    // 無いのと同じ
+  }
+  return null;
+}
+
+/** 別の画面ですんだログインを受け取る。受け取れたら true */
+export async function claimLogin(): Promise<boolean> {
+  const secret = pendingLogin();
+  if (!secret) return false;
+  const res = await post("/claim", { secret }).catch(() => null);
+  if (!res?.ok || !((await res.json()) as { ok: boolean }).ok) return false;
+  clearHandoff();
+  setLinked(true);
+  void syncAlbum();
+  return true;
+}
+
+/** 戻ってきた画面で「はい」を押したとき */
+export async function confirmLogin(): Promise<boolean> {
+  const res = await post("/confirm", {}).catch(() => null);
+  if (!res?.ok) return false;
+  setLinked(true);
+  return syncAlbum();
+}
 
 /** ログアウト。先に最後の分を保存し、できたときだけ、この端末のアルバムを片付ける（次の人とまざらないように） */
 export async function logout(): Promise<boolean> {

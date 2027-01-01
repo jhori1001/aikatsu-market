@@ -4968,7 +4968,7 @@ th.num {
 .al-sync { padding: 2px 10px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); font-size: 11px; }
 .al-sync.saving { background: var(--surface-2); color: var(--text-dim); }
 .al-sync.failed { background: var(--gold-soft); color: #8a5a00; }
-.al-line-btn { display: block; max-width: 420px; margin: 0 0 8px; padding: 13px; border-radius: 12px; background: #06c755; color: #fff; text-align: center; font-weight: 800; }
+.al-line-btn { display: block; width: 100%; max-width: 420px; border: 0; font: inherit; cursor: pointer; margin: 0 0 8px; padding: 13px; border-radius: 12px; background: #06c755; color: #fff; text-align: center; font-weight: 800; }
 .al-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .al-links button { min-height: 36px; padding: 0; border: 0; background: none; color: var(--text-dim); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
 .al-sub { display: block; width: 100%; margin: 10px 0 0; padding: 11px; border: 1.5px solid var(--border-strong); border-radius: 12px; background: #fff; color: var(--accent-dark); font: inherit; font-size: 13.5px; font-weight: 800; text-align: center; cursor: pointer; }

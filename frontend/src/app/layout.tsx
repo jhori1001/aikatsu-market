@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { HeaderSearch } from "@/components/HeaderSearch";
 import { MyListLink } from "@/components/MyListLink";
 import { BlogSidebar } from "@/components/BlogSidebar";
+import { AlbumClaim } from "@/components/AlbumParts";
 import { BottomNav } from "@/components/BottomNav";
 import { SITE, asset } from "@/lib/site";
 
@@ -142,6 +143,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         {/* スマホだけ、下に小さなタブ（2026-12-26、カドソバと同じ） */}
         <BottomNav />
+        <AlbumClaim />
       </body>
     </html>
   );
