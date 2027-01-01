@@ -85,9 +85,12 @@ export default async function ProductPage({ params }: Props) {
             {p.asins.length > 1 ? <small>{a.label}</small> : null}
           </BuyLink>
         ))}
-        <BuyLink item={p.slug} shop="rakuten" href={rakutenUrl(p.keyword)} className="pd-btn is-rakuten" ad={RAKUTEN_IS_AFFILIATE}>
-          楽天市場でさがす
-        </BuyLink>
+        {/* 楽天は、アフィリエイトの ID を入れるまで出さない（2027-01-01、ユーザー指示「楽天のリンク消して」） */}
+        {RAKUTEN_IS_AFFILIATE ? (
+          <BuyLink item={p.slug} shop="rakuten" href={rakutenUrl(p.keyword)} className="pd-btn is-rakuten" ad>
+            楽天市場でさがす
+          </BuyLink>
+        ) : null}
       </div>
       <p className="pd-pr">
         <b>PR</b> {RAKUTEN_IS_AFFILIATE ? "上のボタンは広告リンクです。" : "Amazonのボタンは広告リンクです。"}Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。値段・在庫・売り手は、お店のページで確かめてください。

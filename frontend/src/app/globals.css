@@ -5284,7 +5284,7 @@ button.bd-pocket { cursor: pointer; }
 .pd-btn small { font-size: 11px; font-weight: 700; }
 .pd-btn.is-amazon { background: #ffd66e; color: #3b2a00; }
 .pd-btn.is-rakuten { background: #bf0000; color: #fff; }
-.pd-buy .is-rakuten:nth-child(odd) { grid-column: 1 / -1; }
+.pd-buy .pd-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .pd-pr { margin: 8px 0 14px; font-size: 11.5px; line-height: 1.7; color: var(--text-dim); }
 .pd-pr b { padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; font-size: 10.5px; }
 .pd-only { margin: 0 0 14px; }
