@@ -6,7 +6,7 @@ import { getLatestShopPrices } from "@/lib/shopPrice";
 /** アルバムに渡すカード（ページを軽くするため要る分だけ） */
 export type AlbumCard = Pick<
   Card,
-  "official_code" | "card_number" | "name" | "idol_name" | "code_suffix" | "is_parallel" | "is_landscape" | "has_front" | "has_back" | "img_ver"
+  "official_code" | "card_number" | "name" | "idol_name" | "brand" | "category" | "code_suffix" | "is_parallel" | "is_landscape" | "has_front" | "has_back" | "img_ver"
 > & {
   /** 弾の道（e1・e2・promo） */
   set: string;
@@ -29,6 +29,8 @@ export async function getAlbumCards(): Promise<AlbumCard[]> {
       card_number: c.card_number,
       name: c.name,
       idol_name: c.idol_name,
+      brand: c.brand,
+      category: c.category,
       code_suffix: c.code_suffix,
       is_parallel: c.is_parallel,
       is_landscape: c.is_landscape,

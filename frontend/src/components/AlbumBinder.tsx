@@ -17,6 +17,12 @@ type Props = {
   bulk: boolean;
   count: (c: AlbumCard) => number;
   onTap: (c: AlbumCard) => void;
+  /** 上の見出しタブ */
+  index?: ReactNode;
+  /** 見ていたページを覚える名前（しぼりこみごと） */
+  memory: string;
+  /** カードが1枚もないときの文 */
+  empty?: string;
   /** ページ送りの右に並べるボタン */
   children?: ReactNode;
 };
@@ -27,7 +33,7 @@ const no = (c: AlbumCard) => (c.official_code.split("-")[1] ?? "").split("_")[0]
  * リングバインダー（2027-01-01〜、ユーザー指示「カードバインダーみたいに実際に持っているかのように」→ サンプル①）。
  * 9ポケットのページを、ボタン・横スワイプ・矢印キーでめくる。横向きのカードは本物と同じく横に入れる。
  */
-export function AlbumBinder({ slug, cards, sets, bulk, count, onTap, children }: Props) {
+export function AlbumBinder({ slug, cards, sets, bulk, count, onTap, index, memory, empty, children }: Props) {
   const last = Math.max(0, Math.ceil(cards.length / PER_PAGE) - 1);
   const [page, setPage] = useState(0);
   // めくっている間だけ入る。from のページが to へ
@@ -35,7 +41,7 @@ export function AlbumBinder({ slug, cards, sets, bulk, count, onTap, children }:
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
-  const key = `aikatsu.album.page.${slug}`;
+  const key = `aikatsu.album.page.${memory}`;
 
   // カードのページから戻ってきたとき、見ていたページを開く
   useEffect(() => {
@@ -147,6 +153,7 @@ export function AlbumBinder({ slug, cards, sets, bulk, count, onTap, children }:
               </Link>
             ))}
           </nav>
+          {index}
           <div
             className="bd-cover"
             onTouchStart={(e) => {
@@ -167,6 +174,7 @@ export function AlbumBinder({ slug, cards, sets, bulk, count, onTap, children }:
             <div className="bd-sheets">
               <div className="bd-sheet">{pockets(under, !turn)}</div>
               {over !== null ? <div className={`bd-sheet bd-turn ${forward ? "next" : "prev"}`}>{pockets(over, false)}</div> : null}
+              {cards.length === 0 && empty ? <p className="bd-empty">{empty}</p> : null}
               <span className="bd-ring r1" />
               <span className="bd-ring r2" />
               <span className="bd-ring r3" />

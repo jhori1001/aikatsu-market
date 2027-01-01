@@ -5016,11 +5016,8 @@ th.num {
 }
 
 /* 見かたの切りかえ（バインダー／全体）と、全体のときの絞り込み */
-.al-view { max-width: 420px; margin: 8px auto 10px; }
-.al-view button { min-height: 32px; }
-.al-filter { display: flex; gap: 8px; margin: 0 0 12px; }
-.al-filter button { min-height: 34px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 99px; background: #fff; color: var(--text-dim); font: 700 12.5px "Zen Maru Gothic", sans-serif; cursor: pointer; }
-.al-filter .on { border-color: var(--accent-dark); background: var(--accent-soft); color: var(--accent-dark); }
+.al-view { max-width: 420px; margin: 6px auto 8px; padding: 3px; }
+.al-view button { min-height: 30px; }
 
 /* ---------------- リングバインダー（AlbumBinder。2027-01-01〜） ---------------- */
 .bd-wrap { overflow-x: clip; margin: 0 -14px; padding: 0 14px 26px; }
@@ -5057,7 +5054,7 @@ button.bd-pocket { cursor: pointer; }
 .bd-ring.r2 { top: calc(50% - 8px); }
 .bd-ring.r3 { bottom: 9%; }
 
-.bd-tabs { position: absolute; top: 34px; right: 0; z-index: -1; display: grid; gap: 7px; }
+.bd-tabs { position: absolute; top: 68px; right: 0; z-index: -1; display: grid; gap: 7px; }
 .bd-tabs a { display: flex; align-items: center; justify-content: center; justify-self: start; width: 30px; height: 72px; margin-left: -8px; padding-left: 8px; border-radius: 0 9px 9px 0; color: #fff; font: 900 12.5px "Zen Maru Gothic", sans-serif; writing-mode: vertical-rl; box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.18); }
 .bd-tabs .t0 { background: #e8408a; }
 .bd-tabs .t1 { background: #7a5fe0; }
@@ -5072,6 +5069,38 @@ button.bd-pocket { cursor: pointer; }
 .bd-pager > button:disabled { opacity: 0.35; cursor: default; }
 .bd-pager .al-bulk { min-height: 42px; margin-left: 8px; padding: 0 20px; font-size: 14px; box-shadow: none; }
 @media (max-width: 819px) { .bd-pager { bottom: calc(66px + env(safe-area-inset-bottom)); } }
+
+/* ---------------- 見出しタブ（AlbumIndex。2027-01-01〜） ---------------- */
+.bd .ix { z-index: -1; }
+.ix { position: relative; display: flex; gap: 3px; margin: 0 7px -5px 5px; }
+.ix button { --t: #a67c00; --b: #fff0c4; flex: 1 1 auto; min-width: 0; height: 37px; padding: 0 0 5px; border: 1.5px solid var(--t); border-bottom: 0; border-radius: 9px 9px 0 0; background: var(--b); color: #4a3340; font: 800 clamp(9px, 2.9vw, 12.5px) "Zen Maru Gothic", sans-serif; white-space: nowrap; touch-action: manipulation; cursor: pointer; }
+.ix .ix-own { --t: #d5347c; --b: #ffdbe9; }
+.ix .ix-yet { --t: #6b7a90; --b: #e6ebf2; }
+.ix .ix-dup { --t: #c25e13; --b: #ffe1c9; }
+.ix .ix-brand { --t: #7356d8; --b: #e7e0ff; }
+.ix .ix-coord { --t: #1f8a6a; --b: #d3f3e6; }
+.ix .on { background: var(--t); color: #fff; }
+.ix .ix-all.on { background: #ffc93c; color: #3a2233; }
+.ix + .al-page { position: relative; }
+.bd-empty { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; margin: 0; padding: 20px 30px 20px 46px; color: #6d5162; font: 800 14px/1.7 "Zen Maru Gothic", sans-serif; text-align: center; }
+.al-of { margin-right: 7px; color: var(--accent-dark); font: 800 12px "Zen Maru Gothic", sans-serif; }
+.al-sheet.gr { display: flex; flex-direction: column; max-height: 80vh; max-height: 80dvh; padding: 16px 0 0; }
+.gr h2 { flex: none; margin: 0 18px 10px; font: 900 16px "Zen Maru Gothic", sans-serif; }
+.gr-list { display: grid; gap: 9px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 3px 15px calc(18px + env(safe-area-inset-bottom)); }
+.gr-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px 10px; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 15px; background: #fff; color: var(--text); font: 700 13px "Zen Maru Gothic", sans-serif; text-align: left; cursor: pointer; }
+.gr-item.on { border-color: var(--accent-dark); background: var(--accent-soft); }
+.gr-name b { display: block; font-size: 14.5px; font-weight: 900; line-height: 1.35; }
+.gr-name small { color: var(--text-dim); font-size: 11.5px; }
+.gr-count { display: flex; align-items: center; gap: 8px; color: #c2410c; font-size: 11.5px; white-space: nowrap; }
+.gr-count.done { color: var(--accent-dark); }
+.gr-count span { color: var(--text-dim); font-size: 12.5px; }
+.gr-count span b { color: var(--accent-dark); font-size: 18px; font-weight: 900; }
+.gr-item > .bs-bar, .gr-cards { grid-column: 1 / -1; }
+.gr-item > .bs-bar { height: 7px; }
+.gr-cards { display: flex; gap: 7px; }
+.gr-cards > span { display: flex; align-items: center; justify-content: center; width: 48px; height: 67px; }
+.gr-cards img { max-width: 100%; max-height: 100%; border-radius: 4px; box-shadow: 0 1px 4px rgba(120, 40, 80, 0.25); }
+.gr-cards .yet img { filter: grayscale(1); opacity: 0.35; }
 
 /* ---------------- 本棚（AlbumTop。2027-01-01〜） ---------------- */
 .bs { max-width: 620px; margin: 0 auto; }

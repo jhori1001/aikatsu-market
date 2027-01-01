@@ -5,25 +5,64 @@ import { useEffect, useState } from "react";
 import { useAlbum } from "@/lib/album";
 import { yen } from "@/lib/format";
 import { AlbumBinder } from "@/components/AlbumBinder";
+import { ALL, AlbumGroups, AlbumIndex, useGroups, type Filter, type Kind } from "@/components/AlbumIndex";
 import { AlbumImg, Stepper } from "@/components/AlbumParts";
 import type { AlbumCard } from "@/lib/albumCards";
 
-type Tab = "all" | "own" | "yet";
 type View = "binder" | "all";
 const VIEW = "aikatsu.album.view";
+const EMPTY: Partial<Record<Kind, string>> = {
+  own: "まだ入っていません。「まとめて登録」から入れられます",
+  yet: "全部そろっています！",
+  dup: "2枚以上もっているカードが、ここにならびます",
+};
 const no = (c: AlbumCard) => (c.official_code.split("-")[1] ?? "").split("_")[0];
 
 /** 弾ごとのページ: 「バインダー」（めくる）と「全体」（1画面に全部）を切りかえられる。タップで枚数、「まとめて登録」中はタップだけで出し入れ */
 export function AlbumSet({ slug, cards, sets }: { slug: string; cards: AlbumCard[]; sets: { slug: string; label: string }[] }) {
   const label = sets.find((s) => s.slug === slug)?.label ?? "";
   const { items, ready, set } = useAlbum();
-  const [tab, setTab] = useState<Tab>("all");
+  const [filter, setFilter] = useState<Filter>(ALL);
+  const [choosing, setChoosing] = useState<"brand" | "coord" | null>(null);
+  const groups = useGroups(cards);
   const [view, setView] = useState<View>("binder");
   const [bulk, setBulk] = useState(false);
   const [open, setOpen] = useState<AlbumCard | null>(null);
   const count = (c: AlbumCard) => (ready ? (items[c.official_code] ?? 0) : 0);
-  const own = cards.filter((c) => count(c) > 0).length;
-  const shown = bulk || tab === "all" ? cards : cards.filter((c) => (tab === "own" ? count(c) > 0 : count(c) === 0));
+  const group = filter.kind === "brand" || filter.kind === "coord" ? groups[filter.kind].find((g) => g.value === filter.value) : undefined;
+  // 枚数と帯は、ブランド・コーデを選んでいるあいだはその中の数にする
+  const base = group?.cards ?? cards;
+  const own = base.filter((c) => count(c) > 0).length;
+  const least = { own: 1, dup: 2 }[filter.kind as string];
+  const shown = least ? cards.filter((c) => count(c) >= least) : filter.kind === "yet" ? cards.filter((c) => count(c) === 0) : base;
+  const memory = filter.kind === "all" ? slug : `${slug}.${filter.kind}.${filter.value ?? ""}`;
+
+  // カードのページから戻ってきたとき、同じしぼりこみで開く
+  const keep = `aikatsu.album.filter.${slug}`;
+  useEffect(() => {
+    try {
+      const f = JSON.parse(window.sessionStorage.getItem(keep) ?? "null") as Filter | null;
+      if (f?.kind) setFilter((f.kind === "brand" || f.kind === "coord") && !f.value ? ALL : f);
+    } catch {
+      // 読めなければ「すべて」
+    }
+  }, [keep]);
+  const sift = (f: Filter) => {
+    setFilter(f);
+    setChoosing(null);
+    try {
+      window.sessionStorage.setItem(keep, JSON.stringify(f));
+    } catch {
+      // 覚えられなくても、しぼりこみはできる
+    }
+  };
+  const byCount = (k: Kind) => k === "own" || k === "yet" || k === "dup";
+  const pick = (k: Kind) => {
+    if (k === "brand" || k === "coord") return setChoosing(k);
+    // 登録中に枚数でしぼると、タップしたカードがその場で消えてしまうので、登録をおわる
+    if (byCount(k)) setBulk(false);
+    sift({ kind: k });
+  };
 
   // 前に選んだ見かたで開く
   useEffect(() => {
@@ -51,10 +90,15 @@ export function AlbumSet({ slug, cards, sets }: { slug: string; cards: AlbumCard
   }, [open]);
 
   const bulkButton = (
-    <button type="button" className="al-bulk" onClick={() => setBulk(!bulk)}>
+    <button type="button" className="al-bulk" onClick={() => {
+        if (!bulk && byCount(filter.kind)) sift(ALL);
+        setBulk(!bulk);
+      }}>
       {bulk ? "登録をおわる" : "✓ まとめて登録"}
     </button>
   );
+
+  const index = <AlbumIndex filter={filter} groups={groups} onPick={pick} />;
 
   return (
     <>
@@ -67,10 +111,11 @@ export function AlbumSet({ slug, cards, sets }: { slug: string; cards: AlbumCard
         </h1>
         <div>
           <span>
-            <b>{own}</b> / {cards.length}枚
+            {group ? <small className="al-of">{group.label}</small> : null}
+            <b>{own}</b> / {base.length}枚
           </span>
           <span className="al-bar">
-            <i style={{ width: `${(own / cards.length) * 100}%` }} />
+            <i style={{ width: `${(own / base.length) * 100}%` }} />
           </span>
         </div>
       </div>
@@ -90,24 +135,11 @@ export function AlbumSet({ slug, cards, sets }: { slug: string; cards: AlbumCard
 
       {bulk ? (
         <p className="al-hint">もっているカードをタップしてください。もう一度タップすると外れます。</p>
-      ) : view === "all" ? (
-        <div className="al-filter">
-          {(
-            [
-              ["all", "すべて"],
-              ["own", `もってる ${own}`],
-              ["yet", `まだ ${cards.length - own}`],
-            ] as [Tab, string][]
-          ).map(([k, t]) => (
-            <button key={k} type="button" aria-pressed={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>
-              {t}
-            </button>
-          ))}
-        </div>
       ) : null}
 
+      {view === "all" ? index : null}
       {view === "binder" ? (
-        <AlbumBinder key={slug} slug={slug} cards={cards} sets={sets} bulk={bulk} count={count} onTap={tap}>
+        <AlbumBinder key={memory} slug={slug} memory={memory} index={index} empty={EMPTY[filter.kind]} cards={shown} sets={sets} bulk={bulk} count={count} onTap={tap}>
           {bulkButton}
         </AlbumBinder>
       ) : shown.length ? (
@@ -133,10 +165,12 @@ export function AlbumSet({ slug, cards, sets }: { slug: string; cards: AlbumCard
           })}
         </div>
       ) : (
-        <div className="empty">{tab === "own" ? "この弾のカードはまだ入っていません。" : "この弾は全部そろっています！"}</div>
+        <div className="empty">{EMPTY[filter.kind]}</div>
       )}
 
       {view === "all" ? <div className="al-fab">{bulkButton}</div> : null}
+
+      {choosing ? <AlbumGroups kind={choosing} groups={groups[choosing]} value={filter.kind === choosing ? filter.value : undefined} count={count} onPick={(value) => sift({ kind: choosing, value })} onClose={() => setChoosing(null)} /> : null}
 
       {open ? (
         <div className="al-sheet-bg" onClick={() => setOpen(null)}>
