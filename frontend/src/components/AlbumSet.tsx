@@ -19,12 +19,12 @@ const EMPTY: Partial<Record<Kind, string>> = {
 const no = (c: AlbumCard) => (c.official_code.split("-")[1] ?? "").split("_")[0];
 
 /** 弾ごとのページ: 「バインダー」（めくる）と「全体」（1画面に全部）を切りかえられる。タップで枚数、「まとめて登録」中はタップだけで出し入れ */
-export function AlbumSet({ slug, cards, sets }: { slug: string; cards: AlbumCard[]; sets: { slug: string; label: string }[] }) {
+export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: AlbumCard[]; mates: AlbumCard[]; sets: { slug: string; label: string }[] }) {
   const label = sets.find((s) => s.slug === slug)?.label ?? "";
   const { items, ready, set } = useAlbum();
   const [filter, setFilter] = useState<Filter>(ALL);
   const [choosing, setChoosing] = useState<"brand" | "coord" | null>(null);
-  const groups = useGroups(cards);
+  const groups = useGroups(cards, mates);
   const [view, setView] = useState<View>("binder");
   const [bulk, setBulk] = useState(false);
   const [open, setOpen] = useState<AlbumCard | null>(null);

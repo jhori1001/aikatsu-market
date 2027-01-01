@@ -3,8 +3,8 @@
     python3 tools/make_coord_data.py
 
 公開サイトのカード一覧（作り置きのページ）だけを読む（GitHub Actions も DB も使わない）。
-同じブランド・同じアイドルで、カード名の頭（5文字）がそろう通常版カードを1つのコーデとする
-（サイトのガイド「コーデをそろえる前に」と同じまとめ方）。3枚以上そろい、全部に値段が出ているものだけ。
+コーデは、カードの裏面に載っている組み合わせ（frontend/src/lib/coords.json、サイトと同じ表）。
+通常版のブランドのあるカードで、3枚以上、全部に値段が出ているものだけ。
 値段はフリマ相場（販売中の平均）、無ければショップ参考価格。
 
 取り上げるのは4コーデ: 手ごろなものから高いものへ。アイドルがかぶらないように選ぶ。
@@ -54,11 +54,16 @@ def prefix(names: list[str]) -> str:
     return p
 
 
+def title(items: list[dict]) -> str:
+    p = prefix([x["name"] for x in items if x["category"] != "アクセサリー"])
+    return p if len(p) >= 5 else items[0]["name"]
+
+
 def main() -> None:
-    sets: dict[str, list[dict]] = {}
+    cards: dict[str, dict] = {}
     for r in rows():
         c = r["card"]
-        if c["is_parallel"] or not c.get("brand") or c["brand"] == "ノーブランド" or not c.get("idol_name"):
+        if c["is_parallel"] or not c.get("idol_name"):
             continue
         price = r.get("price") or (r.get("shop") or {}).get("price")
         item = {
@@ -72,14 +77,16 @@ def main() -> None:
             "price": price,
             "basis": "flea" if r.get("price") else "shop",
         }
-        sets.setdefault(f'{c["brand"]}|{c["idol_name"]}|{c["name"][:5]}', []).append(item)
+        cards[c["official_code"].split("_")[0]] = item
     coords = []
-    for items in sets.values():
-        if len(items) < 3 or any(x["price"] is None for x in items):
+    table = json.load(open(os.path.join(ROOT, "..", "frontend", "src", "lib", "coords.json"), encoding="utf-8"))
+    for codes in table:
+        items = [cards[n] for n in codes if n in cards]
+        if len(codes) < 3 or len(items) < len(codes) or items[0]["brand"] in (None, "ノーブランド") or any(x["price"] is None for x in items):
             continue
         items.sort(key=lambda x: ORDER.index(x["category"]) if x["category"] in ORDER else 99)
         coords.append({
-            "title": prefix([x["name"] for x in items]),
+            "title": title(items),
             "idol": items[0]["idol"],
             "brand": items[0]["brand"],
             "items": items,

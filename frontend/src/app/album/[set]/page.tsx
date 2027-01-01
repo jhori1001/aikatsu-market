@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AlbumSet } from "@/components/AlbumSet";
 import { albumSets, getAlbumCards, setLabel, setSlug } from "@/lib/albumCards";
 import { getAllCards } from "@/lib/cards";
+import { coordMates } from "@/lib/coordSets";
 import { SITE } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -23,7 +24,9 @@ export default async function AlbumSetPage({ params }: { params: Promise<{ set: 
   const all = await getAlbumCards();
   const cards = all.filter((c) => c.set === set);
   if (cards.length === 0) notFound();
+  const need = coordMates(cards.map((c) => c.official_code));
+  const mates = all.filter((c) => c.set !== set && need.has(c.official_code.split("_")[0]));
   return (
-    <AlbumSet slug={set} cards={cards} sets={albumSets(all).map((slug) => ({ slug, label: setLabel(slug) }))} />
+    <AlbumSet slug={set} cards={cards} mates={mates} sets={albumSets(all).map((slug) => ({ slug, label: setLabel(slug) }))} />
   );
 }

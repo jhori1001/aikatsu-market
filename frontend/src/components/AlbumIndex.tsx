@@ -25,12 +25,15 @@ const TABS: [Kind, string][] = [
 
 const NO_BRAND = "ノーブランド";
 
-export function useGroups(cards: AlbumCard[]): Record<"brand" | "coord", Group[]> {
+/** mates: 弾をまたぐコーデ（レジェンダリールージュなど）のための、ほかの弾のカード */
+export function useGroups(cards: AlbumCard[], mates: AlbumCard[]): Record<"brand" | "coord", Group[]> {
   return useMemo(() => {
     const brands = [...new Set(cards.map((c) => c.brand).filter((b): b is string => !!b))].sort((a, b) => Number(a === NO_BRAND) - Number(b === NO_BRAND));
     const coords = [false, true].flatMap((parallel) =>
-      coordSets(cards, parallel).map((s) => ({
-        value: `${s.brand}|${s.idol}|${s.series}|${parallel ? "p" : ""}`,
+      coordSets([...cards, ...mates], parallel)
+        .filter((s) => s.items.some((c) => c.set === cards[0]?.set))
+        .map((s) => ({
+        value: `${s.items[0].official_code.split("_")[0]}|${parallel ? "p" : ""}`,
         label: `${parallel ? "★" : ""}${s.series}`,
         sub: `${s.idol}${parallel ? "・パラレル" : ""}`,
         cards: s.items,
@@ -42,7 +45,7 @@ export function useGroups(cards: AlbumCard[]): Record<"brand" | "coord", Group[]
       brand: brands.map((b) => ({ value: b, label: b, cards: cards.filter((c) => c.brand === b) })),
       coord: [...coords].sort((a, b) => (at(a) < 0 ? 999 : at(a)) - (at(b) < 0 ? 999 : at(b)) || Number(a.value.endsWith("p")) - Number(b.value.endsWith("p"))),
     };
-  }, [cards]);
+  }, [cards, mates]);
 }
 
 export function AlbumIndex({ filter, groups, onPick }: { filter: Filter; groups: Record<"brand" | "coord", Group[]>; onPick: (k: Kind) => void }) {
@@ -77,13 +80,13 @@ export function AlbumGroups({ kind, groups, value, count, onPick, onClose }: { k
             const own = g.cards.filter((c) => count(c) > 0).length;
             const left = g.cards.length - own;
             return (
-              <button key={g.value} type="button" className={`gr-item ${value === g.value ? "on" : ""}`} aria-pressed={value === g.value} onClick={() => onPick(g.value)}>
+              <button key={g.value} type="button" className={`gr-item ${left === 0 ? "done" : ""} ${value === g.value ? "on" : ""}`} aria-pressed={value === g.value} onClick={() => onPick(g.value)}>
                 <span className="gr-name">
                   <b>{g.label}</b>
                   {g.sub ? <small>{g.sub}</small> : null}
                 </span>
-                <span className={`gr-count ${left === 0 ? "done" : ""}`}>
-                  {left === 0 ? "コンプ！" : left === 1 ? "あと1枚" : null}
+                <span className="gr-count">
+                  {left === 0 ? <em>complete!</em> : left === 1 ? "あと1枚" : null}
                   <span>
                     <b>{own}</b> / {g.cards.length}
                   </span>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useAlbum } from "@/lib/album";
 import { num } from "@/lib/format";
 import { AlbumImg, AlbumLine } from "@/components/AlbumParts";
+import { PostBox } from "@/components/PostBox";
 import type { AlbumCard } from "@/lib/albumCards";
 
 const RANK: Record<string, number> = { ER: 3, PR: 2, R: 1 };
@@ -100,6 +101,7 @@ export function AlbumTop({ cards, sets }: { cards: AlbumCard[]; sets: { slug: st
         </span>
         <i aria-hidden="true">›</i>
       </Link>
+      <PostBox />
       <p className="bs-note">※ 総資産は、フリマで販売中の出品の平均（無いカードはショップの参考価格）×枚数の合計です。</p>
     </div>
   );

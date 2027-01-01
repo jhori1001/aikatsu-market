@@ -47,7 +47,7 @@ export default async function Page() {
   const brands = [...new Set(normal.map((c) => c.brand).filter((b): b is string => !!b && b !== "ノーブランド"))]
     .map((b) => ({ b, n: normal.filter((c) => c.brand === b).length }))
     .sort((a, b) => b.n - a.n);
-  const sets = coordSets(cards).filter((s) => s.missing === 0);
+  const sets = coordSets(cards).filter((s) => s.missing === 0 && s.items.length >= 3);
   const pricey = [...sets].sort((a, b) => b.total - a.total)[0];
   const easy = [...sets].sort((a, b) => a.total - b.total)[0];
 
@@ -118,7 +118,7 @@ export default async function Page() {
 
       <h2>3. 一式そろえると、いくら？</h2>
       <p>
-        同じブランド・同じアイドルで、名前の頭がそろっているカード（例: 「〇〇トップス」「〇〇スカート」「〇〇ブーツ」）を1つのコーデと考えて、そろえたときの合計の目安を計算しました。
+        カードの裏面には、いっしょに着るトップス・ボトムス・シューズ・アクセサリーが載っています。この組み合わせを1つのコーデとして、3枚以上のコーデをそろえたときの合計の目安を計算しました。
         いちばん合計が高いコーデと、いちばん手ごろなコーデを紹介します。
       </p>
       {pricey ? <SetFigure set={pricey} caption="合計がいちばん高いコーデ" /> : null}
