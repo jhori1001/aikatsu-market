@@ -146,6 +146,12 @@ export default async function ProductPage({ params }: Props) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={asset(`/quote/${photo.file}`)} width={photo.w} height={photo.h} alt={`${p.short}（公式サイトの写真）`} loading="lazy" decoding="async" />
             <figcaption>
+              {p.quote.note ? (
+                <>
+                  {p.quote.note}
+                  <br />
+                </>
+              ) : null}
               引用元：
               <a href={p.quote.page} target="_blank" rel="noopener noreferrer">
                 {p.quote.from}

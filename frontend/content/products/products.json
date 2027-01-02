@@ -85,7 +85,12 @@
    ],
    "exact": false,
    "only": null,
-   "quote": null
+   "quote": {
+    "src": "https://dcd.aikatsu.com/encore/images/news/012/img_001.webp",
+    "page": "https://dcd.aikatsu.com/encore/news/012.php",
+    "from": "データカードダス「アイカツ！アンコール」公式サイト",
+    "credit": "©BNP/BANDAI, DENTSU, TV TOKYO"
+   }
   },
   {
    "slug": "ciao-2027-03",
@@ -236,7 +241,12 @@
    ],
    "exact": false,
    "only": null,
-   "quote": null
+   "quote": {
+    "src": "https://dcd.aikatsu.com/encore/images/news/017/img_001.webp",
+    "page": "https://dcd.aikatsu.com/encore/news/017.php",
+    "from": "データカードダス「アイカツ！アンコール」公式サイト",
+    "credit": "©BNP/BANDAI, DENTSU, TV TOKYO"
+   }
   },
   {
    "slug": "official-fanbook-encore1",
@@ -323,7 +333,12 @@
    ],
    "exact": true,
    "only": null,
-   "quote": null
+   "quote": {
+    "src": "https://dcd.aikatsu.com/encore/images/news/021/kv.webp",
+    "page": "https://dcd.aikatsu.com/encore/news/021.php",
+    "from": "データカードダス「アイカツ！アンコール」公式サイト",
+    "credit": "©BNP/BANDAI, DENTSU, TV TOKYO"
+   }
   },
   {
    "slug": "perfume-hand",
@@ -402,7 +417,12 @@
    ],
    "exact": true,
    "only": null,
-   "quote": null
+   "quote": {
+    "src": "https://dcd.aikatsu.com/encore/images/news/007/img_001.webp",
+    "page": "https://dcd.aikatsu.com/encore/news/007.php",
+    "from": "データカードダス「アイカツ！アンコール」公式サイト",
+    "credit": "©BNP/BANDAI, DENTSU, TV TOKYO"
+   }
   },
   {
    "slug": "aikatsuphone-encore",
@@ -541,7 +561,12 @@
    ],
    "exact": true,
    "only": null,
-   "quote": null
+   "quote": {
+    "src": "https://dcd.aikatsu.com/encore/images/news/007/img_006.webp",
+    "page": "https://dcd.aikatsu.com/encore/news/007.php",
+    "from": "データカードダス「アイカツ！アンコール」公式サイト",
+    "credit": "©BNP/BANDAI, DENTSU, TV TOKYO"
+   }
   },
   {
    "slug": "aikatsuphone-debut-set",
@@ -706,7 +731,13 @@
    ],
    "exact": true,
    "only": null,
-   "quote": null
+   "quote": {
+    "src": "https://dcd.aikatsu.com/encore/images/news/007/img_007.webp",
+    "page": "https://dcd.aikatsu.com/encore/news/007.php",
+    "from": "データカードダス「アイカツ！アンコール」公式サイト",
+    "credit": "©BNP/BANDAI, DENTSU, TV TOKYO",
+    "note": "写真はキュートタイプです。"
+   }
   },
   {
    "slug": "one-pocket-file",
@@ -771,7 +802,12 @@
    ],
    "exact": true,
    "only": null,
-   "quote": null
+   "quote": {
+    "src": "https://dcd.aikatsu.com/encore/images/news/005/img_001.webp",
+    "page": "https://dcd.aikatsu.com/encore/news/005.php",
+    "from": "データカードダス「アイカツ！アンコール」公式サイト",
+    "credit": "©BNP/BANDAI, DENTSU, TV TOKYO"
+   }
   },
   {
    "slug": "ciao-2027-02",
@@ -843,7 +879,12 @@
    ],
    "exact": true,
    "only": null,
-   "quote": null
+   "quote": {
+    "src": "https://dcd.aikatsu.com/encore/images/news/018/kv.webp",
+    "page": "https://dcd.aikatsu.com/encore/news/018.php",
+    "from": "データカードダス「アイカツ！アンコール」公式サイト",
+    "credit": "©BNP/BANDAI, DENTSU, TV TOKYO"
+   }
   },
   {
    "slug": "card-gummy",
@@ -1037,7 +1078,12 @@
    ],
    "exact": true,
    "only": null,
-   "quote": null
+   "quote": {
+    "src": "https://dcd.aikatsu.com/encore/images/news/007/img_013.webp?01",
+    "page": "https://dcd.aikatsu.com/encore/news/007.php",
+    "from": "データカードダス「アイカツ！アンコール」公式サイト",
+    "credit": "©BNP/BANDAI, DENTSU, TV TOKYO"
+   }
   },
   {
    "slug": "admission-set",
@@ -1230,7 +1276,12 @@
    ],
    "exact": true,
    "only": "しまむらのお店で売られた商品です。通販サイトへのボタンは置いていません。",
-   "quote": null
+   "quote": {
+    "src": "https://dcd.aikatsu.com/encore/images/news/007/img_011.webp",
+    "page": "https://dcd.aikatsu.com/encore/news/007.php",
+    "from": "データカードダス「アイカツ！アンコール」公式サイト",
+    "credit": "©BNP/BANDAI, DENTSU, TV TOKYO"
+   }
   }
  ],
  "perks": [

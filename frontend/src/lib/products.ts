@@ -46,7 +46,7 @@ export interface RawProduct {
   only: string | null;
   restock: { date: string; text: string } | null;
   /** 引用する公式の写真。切り抜き・加工はしない。一覧には使わない（docs/products.md） */
-  quote: { src: string; page: string; from: string; credit: string } | null;
+  quote: { src: string; page: string; from: string; credit: string; note?: string } | null;
   summary: string;
   points: string[];
   howto: string[];
