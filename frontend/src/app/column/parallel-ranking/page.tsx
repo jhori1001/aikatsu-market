@@ -158,7 +158,7 @@ export default async function Page() {
       <div className="post-body">
         <H2 id="sec-all">パラレル版 相場ランキング（全{parallel.length}枚）</H2>
         <p>
-          値段は、Yahoo!フリマでいま販売中の出品の平均です（売る人の希望の値段なので、実際に売れる値段より少し高めに出ることがあります）。
+          値段は、Yahoo!フリマでいま販売中の美品の平均です（売る人の希望の値段なので、実際に売れる値段より少し高めに出ることがあります）。
           右の札は、ちょうど7日前の平均との差です。カードを押すと、毎日の値動きのグラフが見られます。
         </p>
         <RankList rows={toRows(parallel)} noteLabel="7日間" />

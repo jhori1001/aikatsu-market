@@ -66,6 +66,23 @@ export async function getRealPriceSeries(cardPk: number, days = 90): Promise<Rea
   }));
 }
 
+/**
+ * サイトの「相場」は、どの画面でも**美品の販売中の平均**（2027-01-02、ユーザー指示「揃えよ直して」）。
+ * それまではカードのページだけ美品、ホーム・ランキング・一覧・アイドル・アルバムは傷ありもふくむ平均で、
+ * 同じカードの値段がちがって見えていた（オデットスワン★ 58,190円と 53,870円）。
+ * 美品の平均が STALE_DAYS 日出ていないカードだけ、「すべて」の平均にする。
+ * この決め方は mainGrade と getLatestPrices の2か所だけ。カードのページの最初の状態（DetailPrice）も mainGrade を使う。
+ */
+type GradeRow = { date: string; average_asking_price: number | null };
+const pricedOf = (rows: GradeRow[]) =>
+  rows.filter((r) => r.average_asking_price !== null).map((r) => ({ date: r.date, price: r.average_asking_price as number }));
+export function mainGrade(mint: GradeRow[], all: GradeRow[]): "mint" | "all" {
+  // 新しさは、カードの記録のいちばん新しい日から数える
+  const latest = all.at(-1)?.date ?? mint.at(-1)?.date ?? null;
+  if (recentPriced(pricedOf(mint), latest)) return "mint";
+  return recentPriced(pricedOf(all), latest) ? "all" : "mint";
+}
+
 /** 最新の日から STALE_DAYS 日以内で、いちばん新しく平均が出た日。無ければ null */
 function recentPriced(
   priced: { date: string; price: number }[],
@@ -138,13 +155,14 @@ export async function getTrackedData(cardPks: number[]): Promise<Map<number, Tra
   const rows = await query<{
     card_pk: number;
     date: string;
+    condition_grade: string;
     average_asking_price: number | null;
     asking_count: number;
     average_price: number | null;
   }>(
-    `select card_pk, date, average_asking_price, asking_count, average_price
+    `select card_pk, date, condition_grade, average_asking_price, asking_count, average_price
        from daily_prices
-      where card_pk = any($1::bigint[]) and condition_grade = 'all'
+      where card_pk = any($1::bigint[]) and condition_grade in ('mint', 'all')
       order by card_pk, date`,
     [cardPks],
   );
@@ -157,7 +175,10 @@ export async function getTrackedData(cardPks: number[]): Promise<Map<number, Tra
   }
 
   const result = new Map<number, TrackedCardData>();
-  for (const [cardPk, list] of byCard) {
+  for (const [cardPk, both] of byCard) {
+    const mint = both.filter((r) => r.condition_grade === "mint");
+    const all = both.filter((r) => r.condition_grade === "all");
+    const list = mint.length && mainGrade(mint, all) === "mint" ? mint : all.length ? all : mint;
     const series = list.map((r) => ({ date: r.date, price: r.average_asking_price }));
     const priced = series.filter((p): p is { date: string; price: number } => p.price !== null);
     const latest = list.at(-1)!;
@@ -190,9 +211,9 @@ export async function getLatestPrices(): Promise<Map<number, number | null>> {
     // 最新の日に平均が無くても、STALE_DAYS 日以内に出た平均を使う（詳細ページと同じ）
     `select distinct on (card_pk) card_pk, average_asking_price
        from daily_prices
-      where average_asking_price is not null and condition_grade = 'all'
+      where average_asking_price is not null and condition_grade in ('mint', 'all')
         and date >= (select max(date) from daily_prices) - ${STALE_DAYS}
-      order by card_pk, date desc`,
+      order by card_pk, (condition_grade = 'mint') desc, date desc`,
   );
   return new Map(rows.map((r) => [r.card_pk, r.average_asking_price]));
 }
@@ -278,7 +299,7 @@ export type GradeData = {
 };
 
 /** 1枚ぶんの、状態（美品・傷あり・すべて）ごとの相場（daily_prices の3つの行、0005）。 */
-export async function getGradeData(cardPk: number, days = 365): Promise<Record<Grade, GradeData>> {
+export async function getGradeData(cardPk: number, days = 365): Promise<Record<Grade, GradeData> & { main: Grade }> {
   const rows = await query<{
     date: string;
     condition_grade: string;
@@ -313,5 +334,6 @@ export async function getGradeData(cardPk: number, days = 365): Promise<Record<G
       change30: changeSince(priced, 30, latest?.date ?? null),
     };
   }
-  return out;
+  const of = (g: Grade) => rows.filter((r) => r.condition_grade === g);
+  return { ...out, main: mainGrade(of("mint"), of("all")) };
 }

@@ -62,7 +62,7 @@ export default async function Page() {
         <SourcesDiagram />
       </Figure>
       <p>
-        フリマ相場は、Yahoo!フリマでいま販売中になっている出品の値段の平均です。
+        フリマ相場は、Yahoo!フリマでいま販売中になっている美品の値段の平均です（美品の出品が足りないカードは、傷ありもふくめた平均）。
         出品の多い ER（アンコールレア）と PR（プレミアムレア）のカードを対象に、毎日1回計算し直しています。
         いまフリマ相場が出ているカードは <strong>{fleaCount}枚</strong> です。
       </p>

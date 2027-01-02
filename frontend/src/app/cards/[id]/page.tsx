@@ -95,7 +95,7 @@ export default async function CardDetailPage({
 
   let priceSeries: { date: string; price: number }[] = [];
   let summary: Awaited<ReturnType<typeof getRealSummary>> | null = null;
-  let grades: Record<Grade, GradeData> | null = null;
+  let grades: (Record<Grade, GradeData> & { main: Grade }) | null = null;
   let listings: Awaited<ReturnType<typeof getRealListings>> = [];
   const [shops, shopHistory] = await Promise.all([
     getLatestShopPrices(),
@@ -120,7 +120,7 @@ export default async function CardDetailPage({
   const hasFlea =
     tracked &&
     grades !== null &&
-    Object.values(grades).some((g) => g.current !== null || g.series.length > 0);
+    [grades.mint, grades.damaged, grades.all].some((g) => g.current !== null || g.series.length > 0);
 
   return (
     <>

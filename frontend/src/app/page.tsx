@@ -326,7 +326,7 @@ export default async function HomePage() {
             </Link>
           </div>
           <p className="sample-note">
-            ※ ★はパラレル。▲▼は前日とくらべた差です。ER・PRカードはYahoo!フリマの販売中の出品の平均、それ以外とフリマの相場が出せない
+            ※ ★はパラレル。▲▼は前日とくらべた差です。ER・PRカードはYahoo!フリマで販売中の美品の平均、それ以外とフリマの相場が出せない
             カードはカードショップ（某店）の販売価格です。
           </p>
         </section>

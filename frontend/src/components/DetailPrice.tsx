@@ -13,7 +13,7 @@ import { useUrlParams } from "@/lib/useUrlParams";
  * URL の ?condition= で開く状態を指定できる（共有したリンクもそのまま開ける）。
  */
 
-// 状態が混ざると相場がぶれるので、既定は「美品」を見せる（日輪と同じ）
+// 状態が混ざると相場がぶれるので、ふだんは「美品」を見せる（日輪と同じ）。美品の平均が出ないカードだけ「すべて」
 export const CONDITIONS: [Grade, string][] = [
   ["mint", "美品"],
   ["damaged", "傷あり"],
@@ -21,7 +21,8 @@ export const CONDITIONS: [Grade, string][] = [
 ];
 
 type Props = {
-  grades: Record<Grade, GradeData>;
+  /** main … 最初に見せる状態。ホームやランキングの値段と同じ決め方（lib/realPrice の mainGrade） */
+  grades: Record<Grade, GradeData> & { main: Grade };
   /** PC幅でパネルの右端に出すショップ参考価格（無ければ null） */
   shopAside: React.ReactNode;
   /** 狭い画面でグラフの下に出すショップ参考価格（無ければ null） */
@@ -36,7 +37,7 @@ export function DetailPriceFromUrl(props: Props) {
 
 export function DetailPrice({ grades, shopAside, shopBelow, initialCondition }: Props & { initialCondition?: string | null }) {
   const [condition, setCondition] = useState<Grade>(
-    CONDITIONS.some(([c]) => c === initialCondition) ? (initialCondition as Grade) : "mint",
+    CONDITIONS.some(([c]) => c === initialCondition) ? (initialCondition as Grade) : grades.main,
   );
 
   function pick(value: Grade) {

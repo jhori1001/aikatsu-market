@@ -309,7 +309,7 @@ export default async function IdolPage({ params }: { params: Promise<{ slug: str
           ) : null,
         )}
         <p className="sample-note">
-          ※ ★はパラレル。▲▼は前日とくらべた差です。ER・PRカードはYahoo!フリマの販売中の出品の平均、それ以外とフリマの相場が出せないカードはカードショップ（某店）の販売価格です。
+          ※ ★はパラレル。▲▼は前日とくらべた差です。ER・PRカードはYahoo!フリマで販売中の美品の平均、それ以外とフリマの相場が出せないカードはカードショップ（某店）の販売価格です。
         </p>
       </section>
 

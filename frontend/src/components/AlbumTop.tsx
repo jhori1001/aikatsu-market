@@ -123,7 +123,7 @@ export function AlbumTop({ cards, sets }: { cards: AlbumCard[]; sets: { slug: st
           前のマイリストを見る（{old}枚） <span aria-hidden="true">›</span>
         </Link>
       ) : null}
-      <p className="bs-note">※ 総資産は、フリマで販売中の出品の平均（無いカードはショップの参考価格）×枚数の合計です。</p>
+      <p className="bs-note">※ 総資産は、フリマで販売中の美品の平均（無いカードはショップの参考価格）×枚数の合計です。</p>
     </div>
   );
 }
