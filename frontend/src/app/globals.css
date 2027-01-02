@@ -5342,3 +5342,10 @@ button.bd-pocket { cursor: pointer; }
 /* アルバムでカードを押したときの「メルカリで探す」（2027-01-02、見本のB）。色はカードのページのボタンと同じ */
 .al-mercari { display: flex; align-items: center; justify-content: center; min-height: 46px; margin-top: 12px; border-radius: 12px; background: #d32f2f; color: #fff; font-size: 14px; font-weight: 800; }
 .al-mercari + .al-sub { margin-top: 8px; }
+
+/* かぶりも入れた枚数（2027-01-02） */
+.bs-all { flex: 1 0 100%; margin: 5px 0 0; color: var(--text-dim); font: 700 12.5px "Zen Maru Gothic", sans-serif; text-align: right; }
+.bs-all b { margin: 0 2px 0 4px; color: var(--accent-dark); font-size: 17px; }
+.al-head .al-copies { margin-left: 8px; color: var(--text-dim); font-size: 12px; white-space: nowrap; }
+.al-head .al-copies b { margin: 0 1px 0 2px; color: var(--accent-dark); font-size: 16px; }
+.al-head .al-of { display: block; margin: 0 0 -4px; }

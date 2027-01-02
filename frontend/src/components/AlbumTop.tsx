@@ -59,12 +59,16 @@ export function AlbumTop({ cards, sets }: { cards: AlbumCard[]; sets: { slug: st
             <i>%そろった</i>
           </strong>
           <span>
-            <b>{num(own.length)}</b> / {num(cards.length)}種類・{num(copies)}枚
+            <b>{num(own.length)}</b> / {num(cards.length)}種類
           </span>
         </div>
         <span className="bs-bar" aria-hidden="true">
           <i style={{ width: `${done}%` }} />
         </span>
+        {/* かぶりも入れた枚数（2027-01-02、ひとことポスト id 10 → ユーザー「実装」） */}
+        <p className="bs-all">
+          かぶりも入れて 全部で<b>{num(copies)}</b>枚
+        </p>
       </section>
 
       <section aria-label="弾ごとのバインダー">

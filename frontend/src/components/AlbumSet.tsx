@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { MAX_COUNT, useAlbum } from "@/lib/album";
-import { mercariSearchUrl, searchKeyword, yen } from "@/lib/format";
+import { mercariSearchUrl, num, searchKeyword, yen } from "@/lib/format";
 import { SITE } from "@/lib/site";
 import { AlbumBinder } from "@/components/AlbumBinder";
 import { ALL, AlbumGroups, AlbumIndex, useGroups, type Filter, type Kind } from "@/components/AlbumIndex";
@@ -46,6 +46,8 @@ export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: Al
   // 枚数と帯は、ブランド・コーデを選んでいるあいだはその中の数にする
   const base = group?.cards ?? cards;
   const own = base.filter((c) => count(c) > 0).length;
+  // かぶりも入れた枚数（2027-01-02、ひとことポスト id 10 → ユーザー「実装」）
+  const copies = base.reduce((s, c) => s + count(c), 0);
   const least = { own: 1, dup: 2 }[filter.kind as string];
   const picked = least ? cards.filter((c) => count(c) >= least) : filter.kind === "yet" ? cards.filter((c) => count(c) === 0) : base;
   const shown = sortCards(picked, sort, idols);
@@ -141,7 +143,10 @@ export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: Al
         <div>
           <span>
             {group ? <small className="al-of">{group.label}</small> : null}
-            <b>{own}</b> / {base.length}枚
+            <b>{own}</b> / {base.length}種類
+            <small className="al-copies">
+              全部で<b>{num(copies)}</b>枚
+            </small>
           </span>
           <span className="al-bar">
             <i style={{ width: `${(own / base.length) * 100}%` }} />
