@@ -45,6 +45,8 @@ export interface RawProduct {
   /** そのお店だけの商品。入れると Amazon・楽天のボタンの代わりにこの文を出す（転売品へ案内しない） */
   only: string | null;
   restock: { date: string; text: string } | null;
+  /** 引用する公式の写真。切り抜き・加工はしない。一覧には使わない（docs/products.md） */
+  quote: { src: string; page: string; from: string; credit: string } | null;
   summary: string;
   points: string[];
   howto: string[];

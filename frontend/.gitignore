@@ -3,3 +3,6 @@
 public/img/cards/
 out/
 .card-images-manifest.json
+
+# 予約・新商品で引用する公式の写真（書き出しのときに置く。リポジトリには入れない）
+public/quote/

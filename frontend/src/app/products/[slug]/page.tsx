@@ -6,6 +6,7 @@ import { getAlbumCards, type AlbumCard } from "@/lib/albumCards";
 import { RAKUTEN_IS_AFFILIATE, amazonUrl, rakutenUrl } from "@/lib/affiliate";
 import { SITE, asset } from "@/lib/site";
 import { yen } from "@/lib/format";
+import { quotePhoto } from "@/lib/quotePhoto";
 import { CardArt } from "@/components/CardThumb";
 import { BuyLink } from "@/components/BuyLink";
 import { ProductRowView, ProductThumb, StatusBadge } from "@/components/ProductRowView";
@@ -43,6 +44,7 @@ export default async function ProductPage({ params }: Props) {
   const got = p.cards.codes.map((c) => all.find((x) => x.official_code === c)).filter((c): c is AlbumCard => !!c);
   const priced = got.some((c) => c.price != null);
   const total = got.reduce((n, c) => n + (c.price ?? 0), 0);
+  const photo = p.quote ? quotePhoto(p.slug) : null;
   const related = PRODUCTS.filter((x) => x.slug !== p.slug)
     .map((x) => ({ x, n: (x.category === p.category ? 2 : 0) + (x.cards.game === p.cards.game ? 1 : 0) + (x.released ? 0 : 1) }))
     .sort((a, b) => b.n - a.n)
@@ -139,6 +141,20 @@ export default async function ProductPage({ params }: Props) {
       <section className="pd-group">
         <h2>どんな商品？</h2>
         <p className="pd-text">{p.summary}</p>
+        {p.quote && photo ? (
+          <figure className="pd-quote">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={asset(`/quote/${photo.file}`)} width={photo.w} height={photo.h} alt={`${p.short}（公式サイトの写真）`} loading="lazy" decoding="async" />
+            <figcaption>
+              引用元：
+              <a href={p.quote.page} target="_blank" rel="noopener noreferrer">
+                {p.quote.from}
+              </a>
+              <br />
+              {p.quote.credit}
+            </figcaption>
+          </figure>
+        ) : null}
         <ul className="pd-points">{p.points.map((x) => <li key={x}>{x}</li>)}</ul>
       </section>
 
@@ -211,7 +227,7 @@ export default async function ProductPage({ params }: Props) {
           予約・新商品をすべて見る <span aria-hidden="true">→</span>
         </Link>
       </section>
-      <p className="pd-note">非公式のファンサイトです。商品の絵はイメージで、付くカードが分かっている商品はカードの絵を出しています。</p>
+      <p className="pd-note">非公式のファンサイトです。上の商品の絵はイメージで、付くカードが分かっている商品はカードの絵を出しています。</p>
     </article>
   );
 }

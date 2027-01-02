@@ -57,6 +57,17 @@ jobs:
       # カード画像を DB から public/img/cards/<カード番号>/ に書き出す（リポジトリには入れない）
       - name: カード画像を書き出す
         run: SITE_KEY=official_code node scripts/export-images.mjs
+      # 予約・新商品で引用する写真を公式サイトから置く（リポジトリには入れない。1回取ったら取り置きを使う。2027-01-02〜）
+      - name: 引用する写真のキャッシュを戻す
+        uses: actions/cache@v4
+        with:
+          path: frontend/public/quote
+          key: quote-${{ hashFiles('frontend/content/products/products.json') }}
+          restore-keys: quote-
+      - name: 引用する写真を置く
+        continue-on-error: true
+        working-directory: .
+        run: python3 scripts/products/images.py build
       - name: 全ページを書き出す
         run: npm run build
       - name: 書き出しの中身

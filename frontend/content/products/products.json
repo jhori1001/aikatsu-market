@@ -84,7 +84,8 @@
     ]
    ],
    "exact": false,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "ciao-2027-03",
@@ -150,7 +151,8 @@
     ]
    ],
    "exact": false,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "card-holder",
@@ -233,7 +235,8 @@
     ]
    ],
    "exact": false,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "official-fanbook-encore1",
@@ -319,7 +322,8 @@
     ]
    ],
    "exact": true,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "perfume-hand",
@@ -397,7 +401,8 @@
     ]
    ],
    "exact": true,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "aikatsuphone-encore",
@@ -467,7 +472,13 @@
     ]
    ],
    "exact": true,
-   "only": null
+   "only": null,
+   "quote": {
+    "src": "https://dcd.aikatsu.com/encore/images/news/007/img_005.webp",
+    "page": "https://dcd.aikatsu.com/encore/news/007.php",
+    "from": "データカードダス「アイカツ！アンコール」公式サイト",
+    "credit": "©BNP/BANDAI, DENTSU, TV TOKYO"
+   }
   },
   {
    "slug": "aikatsuphone-carry",
@@ -529,7 +540,8 @@
     ]
    ],
    "exact": true,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "aikatsuphone-debut-set",
@@ -594,7 +606,8 @@
     ]
    ],
    "exact": true,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "ouen-starlight",
@@ -692,7 +705,8 @@
     ]
    ],
    "exact": true,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "one-pocket-file",
@@ -756,7 +770,8 @@
     ]
    ],
    "exact": true,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "ciao-2027-02",
@@ -827,7 +842,8 @@
     ]
    ],
    "exact": true,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "card-gummy",
@@ -896,7 +912,8 @@
     ]
    ],
    "exact": false,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "ichiban-kuji-aikatsu-series",
@@ -952,7 +969,8 @@
     ]
    ],
    "exact": true,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "ichiban-kuji-chokotto-encore",
@@ -1018,7 +1036,8 @@
     ]
    ],
    "exact": true,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "admission-set",
@@ -1082,7 +1101,8 @@
     ]
    ],
    "exact": false,
-   "only": "プレミアムバンダイだけの商品です。ほかの通販では、定価より高い転売品のことがあります。"
+   "only": "プレミアムバンダイだけの商品です。ほかの通販では、定価より高い転売品のことがあります。",
+   "quote": null
   },
   {
    "slug": "miniature-holder",
@@ -1147,7 +1167,8 @@
     ]
    ],
    "exact": true,
-   "only": null
+   "only": null,
+   "quote": null
   },
   {
    "slug": "shimamura-goods",
@@ -1208,7 +1229,8 @@
     ]
    ],
    "exact": true,
-   "only": "しまむらのお店で売られた商品です。通販サイトへのボタンは置いていません。"
+   "only": "しまむらのお店で売られた商品です。通販サイトへのボタンは置いていません。",
+   "quote": null
   }
  ],
  "perks": [
