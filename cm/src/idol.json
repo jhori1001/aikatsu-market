@@ -1,158 +1,166 @@
 {
- "idol": "有栖川おとめ",
- "date": "2027-01-01",
+ "idol": "大空あかり",
+ "date": "2027-01-02",
  "count": 15,
- "title": "トロピカルバスケット",
- "brand": "ハッピーレインボー",
+ "title": "オデットスワン",
+ "brand": "ドリーミークラウン",
  "normal": [
   {
-   "code": "E2-66_PR",
-   "name": "トロピカルバスケットワンショルダー",
-   "category": "トップス",
-   "rarity": "PR",
-   "wide": false,
-   "price": 650
-  },
-  {
-   "code": "E2-67_PR",
-   "name": "トロピカルバスケットスカート",
-   "category": "ボトムス",
-   "rarity": "PR",
-   "wide": false,
-   "price": 720
-  },
-  {
-   "code": "E2-68_PR",
-   "name": "トロピカルバスケットシューズ",
-   "category": "シューズ",
-   "rarity": "PR",
+   "code": "E1-30_ER",
+   "name": "オデットスワン",
+   "category": "フルコーデ",
+   "rarity": "ER",
    "wide": false,
    "price": 730
-  },
-  {
-   "code": "E2-69_PR",
-   "name": "トロピカルバスケットカチューシャ",
-   "category": "アクセサリー",
-   "rarity": "PR",
-   "wide": true,
-   "price": 670
   }
  ],
  "parallel": [
   {
-   "code": "E2-66_PR_p1",
-   "name": "トロピカルバスケットワンショルダー",
-   "category": "トップス",
-   "rarity": "PR",
+   "code": "E1-30_ER_p1",
+   "name": "オデットスワン",
+   "category": "フルコーデ",
+   "rarity": "ER",
    "wide": false,
-   "price": 4070
-  },
-  {
-   "code": "E2-67_PR_p1",
-   "name": "トロピカルバスケットスカート",
-   "category": "ボトムス",
-   "rarity": "PR",
-   "wide": false,
-   "price": 4500
-  },
-  {
-   "code": "E2-68_PR_p1",
-   "name": "トロピカルバスケットシューズ",
-   "category": "シューズ",
-   "rarity": "PR",
-   "wide": false,
-   "price": 3920
-  },
-  {
-   "code": "E2-69_PR_p1",
-   "name": "トロピカルバスケットカチューシャ",
-   "category": "アクセサリー",
-   "rarity": "PR",
-   "wide": true,
-   "price": 4320
+   "price": 58190
   }
  ],
- "normal_total": 2770,
- "parallel_total": 16810,
+ "normal_total": 730,
+ "parallel_total": 58190,
  "top": {
-  "code": "E2-67_PR_p1",
-  "name": "トロピカルバスケットスカート",
-  "category": "ボトムス",
-  "rarity": "PR",
+  "code": "E1-30_ER_p1",
+  "name": "オデットスワン",
+  "category": "フルコーデ",
+  "rarity": "ER",
   "wide": false,
-  "price": 4500,
+  "price": 58190,
   "graph": [
    {
+    "date": "2026-12-04",
+    "price": 64520
+   },
+   {
+    "date": "2026-12-05",
+    "price": 60150
+   },
+   {
+    "date": "2026-12-06",
+    "price": 55640
+   },
+   {
+    "date": "2026-12-07",
+    "price": 63910
+   },
+   {
+    "date": "2026-12-08",
+    "price": 64720
+   },
+   {
+    "date": "2026-12-09",
+    "price": 63980
+   },
+   {
+    "date": "2026-12-10",
+    "price": 62530
+   },
+   {
+    "date": "2026-12-11",
+    "price": 62190
+   },
+   {
+    "date": "2026-12-12",
+    "price": 62390
+   },
+   {
+    "date": "2026-12-13",
+    "price": 63450
+   },
+   {
+    "date": "2026-12-14",
+    "price": 62490
+   },
+   {
+    "date": "2026-12-15",
+    "price": 61950
+   },
+   {
+    "date": "2026-12-16",
+    "price": 61700
+   },
+   {
     "date": "2026-12-17",
-    "price": 13070
+    "price": 58490
    },
    {
     "date": "2026-12-18",
-    "price": 7590
+    "price": 58860
    },
    {
     "date": "2026-12-19",
-    "price": 7510
+    "price": 56760
    },
    {
     "date": "2026-12-20",
-    "price": 5650
+    "price": 58400
    },
    {
     "date": "2026-12-21",
-    "price": 5490
+    "price": 55030
    },
    {
     "date": "2026-12-22",
-    "price": 6320
+    "price": 54150
    },
    {
     "date": "2026-12-23",
-    "price": 5470
+    "price": 50840
    },
    {
     "date": "2026-12-24",
-    "price": 5360
+    "price": 52980
    },
    {
     "date": "2026-12-25",
-    "price": 5230
+    "price": 53510
    },
    {
     "date": "2026-12-26",
-    "price": 5180
+    "price": 53530
    },
    {
     "date": "2026-12-27",
-    "price": 5180
+    "price": 55500
    },
    {
     "date": "2026-12-28",
-    "price": 4870
+    "price": 57630
    },
    {
     "date": "2026-12-29",
-    "price": 4520
+    "price": 53490
    },
    {
     "date": "2026-12-30",
-    "price": 4500
+    "price": 58590
    },
    {
     "date": "2026-12-31",
-    "price": 4480
+    "price": 53970
    },
    {
     "date": "2027-01-01",
-    "price": 4500
+    "price": 58090
+   },
+   {
+    "date": "2027-01-02",
+    "price": 58190
    }
   ],
   "first": {
-   "date": "2026-12-17",
-   "price": 13070
+   "date": "2026-12-04",
+   "price": 64520
   },
-  "change_ratio": -66,
-  "days": 15
+  "change_ratio": -10,
+  "days": 29
  },
- "display": "トロピカルバスケット"
+ "display": "オデットスワン"
 }
