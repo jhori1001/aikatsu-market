@@ -85,12 +85,7 @@
    ],
    "exact": false,
    "only": null,
-   "quote": {
-    "src": "https://dcd.aikatsu.com/encore/images/news/012/img_001.webp",
-    "page": "https://dcd.aikatsu.com/encore/news/012.php",
-    "from": "データカードダス「アイカツ！アンコール」公式サイト",
-    "credit": "©BNP/BANDAI, DENTSU, TV TOKYO"
-   }
+   "quote": null
   },
   {
    "slug": "ciao-2027-03",
