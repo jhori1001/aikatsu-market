@@ -1,4 +1,6 @@
 import React from "react";
+import { CmRestock, RESTOCK_FRAMES } from "./CmRestock";
+import { CmGuide, GUIDE_FRAMES } from "./CmGuide";
 import { CmUpdate, UPDATE_FRAMES } from "./CmUpdate";
 import { ALBUM_FRAMES, CmAlbum } from "./CmAlbum";
 import { Composition } from "remotion";
@@ -53,6 +55,10 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="CmUpdate" component={CmUpdate} durationInFrames={UPDATE_FRAMES} fps={30} width={1080} height={1920} />
     {/* アルバム機能の紹介（2027-01-01、約30秒） */}
     <Composition id="CmAlbum" component={CmAlbum} durationInFrames={ALBUM_FRAMES} fps={30} width={1080} height={1920} />
+    {/* 再販・新商品の紹介（日めくりカレンダー、2027-01-02、約43秒） */}
+    <Composition id="CmRestock" component={CmRestock} durationInFrames={RESTOCK_FRAMES} fps={30} width={1080} height={1920} />
+    {/* サイト全体の使い方PV（すごろく、2027-01-02、約45秒） */}
+    <Composition id="CmGuide" component={CmGuide} durationInFrames={GUIDE_FRAMES} fps={30} width={1080} height={1920} />
     {/* YouTube 用の横長スライドショー（高いカード TOP30、約3分）と、そのサムネイル */}
     <Composition id="CmSlide30" component={CmSlide30} durationInFrames={SLIDE30_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Slide30Thumb" component={Slide30Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
