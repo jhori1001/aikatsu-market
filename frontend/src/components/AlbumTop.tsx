@@ -67,7 +67,7 @@ export function AlbumTop({ cards, sets }: { cards: AlbumCard[]; sets: { slug: st
         </span>
         {/* かぶりも入れた枚数（2027-01-02、ひとことポスト id 10 → ユーザー「実装」） */}
         <p className="bs-all">
-          かぶりも入れて 全部で<b>{num(copies)}</b>枚
+          全部で<b>{num(copies)}</b>枚
         </p>
       </section>
 
