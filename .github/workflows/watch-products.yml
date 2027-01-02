@@ -11,6 +11,10 @@ on:
         description: "読むだけ（空白区切りのURL。入れるとログに中身を出して終わる）"
         required: false
         default: ""
+      images:
+        description: "引用する写真（list URL… で画像を探す / get img URL… で取る。リポジトリには入れない）"
+        required: false
+        default: ""
   schedule:
     - cron: "20 1 * * *"    # 10:20 JST
     - cron: "20 9 * * *"    # 18:20 JST
@@ -38,11 +42,22 @@ jobs:
         env:
           URLS: ${{ inputs.urls }}
         run: python scripts/products/fetch.py $URLS
+      - name: 引用する写真
+        if: inputs.images != ''
+        env:
+          ARGS: ${{ inputs.images }}
+        run: python scripts/products/images.py $ARGS
+      - uses: actions/upload-artifact@v4
+        if: startsWith(inputs.images, 'get img ')
+        with:
+          name: product-images
+          path: img
+          retention-days: 1
       - name: 変わったところを探す
-        if: inputs.urls == ''
+        if: inputs.urls == '' && inputs.images == ''
         run: python scripts/products/watch.py
       - name: 記録を保存する
-        if: inputs.urls == ''
+        if: inputs.urls == '' && inputs.images == ''
         run: |
           git config user.name "product-watch"
           git config user.email "product-watch@users.noreply.github.com"
