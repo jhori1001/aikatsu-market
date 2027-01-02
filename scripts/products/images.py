@@ -36,6 +36,11 @@ def main() -> int:
         for u in args:
             for x in page_images(u):
                 print("IMG", x)
+            # どの写真がどの商品かを確かめるため、見出しと写真を出てくる順に
+            st, body, _, final = fetch._raw(u)
+            for m in re.finditer(r'<h[1-6][^>]*>(.*?)</h[1-6]>|<img[^>]+>', body.decode("utf-8", "replace"), re.S):
+                t = m.group(0)
+                print("ORDER", re.sub(r"<[^>]+>|\s+", " ", t).strip()[:80] if t[1] == "h" else re.sub(r"\s+", " ", t)[:220])
         return 0
     out = Path(args[0])
     out.mkdir(parents=True, exist_ok=True)
