@@ -100,7 +100,7 @@ export default function TermsPage() {
       {SITE.mercariAffiliateId ? (
         <p>
           また、株式会社メルカリが運営するアフィリエイトプログラム「メルカリアンバサダー」にも
-          参加しています。カードのページの「メルカリで探す」は広告リンクです。
+          参加しています。カードのページとアルバムの「メルカリで探す」は広告リンクです。
         </p>
       ) : null}
       {RAKUTEN_IS_AFFILIATE ? (

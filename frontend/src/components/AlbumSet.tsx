@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { MAX_COUNT, useAlbum } from "@/lib/album";
-import { yen } from "@/lib/format";
+import { mercariSearchUrl, searchKeyword, yen } from "@/lib/format";
+import { SITE } from "@/lib/site";
 import { AlbumBinder } from "@/components/AlbumBinder";
 import { ALL, AlbumGroups, AlbumIndex, useGroups, type Filter, type Kind } from "@/components/AlbumIndex";
 import { AlbumImg, Stepper } from "@/components/AlbumParts";
@@ -253,6 +254,14 @@ export function AlbumSet({ slug, cards, mates, sets }: { slug: string; cards: Al
               <span>もっている枚数</span>
               <Stepper code={open.official_code} count={count(open)} set={set} name={open.name ?? open.official_code} />
             </div>
+            <a
+              className="al-mercari"
+              href={mercariSearchUrl(searchKeyword(open), SITE.mercariAffiliateId)}
+              target="_blank"
+              rel={SITE.mercariAffiliateId ? "sponsored nofollow noreferrer" : "noreferrer"}
+            >
+              メルカリで探す
+            </a>
             <Link href={`/cards/${encodeURIComponent(open.official_code)}`} className="al-sub">
               カードのページを見る
             </Link>
